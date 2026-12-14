@@ -1,0 +1,46 @@
+# Self-hosting stack: ui (nginx + static build) -> server (Express) -> db (Postgres).
+# Only `ui` joins the external edge network (shared with cloudflared);
+# `server` and `db` are on an internal-only network.
+services:
+  ui:
+    build: ./whist-game
+    restart: unless-stopped
+    networks: [edge, internal]
+    depends_on: [server]
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://whist:${DB_PASSWORD}@db:5432/whist
+      DB_SSL: "false"
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: whist
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: whist
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U whist -d whist"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+networks:
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:-edge}
+  internal:
+    internal: true
+
+volumes:
+  pgdata:
