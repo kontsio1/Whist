@@ -7,14 +7,7 @@ require("dotenv").config({
 });
 
 if (!process.env.PGDATABASE && !process.env.DATABASE_URL) {
-  console.log(
-    process.env.NODE_ENV,
-    process.env.PGDATABASE,
-    process.env.DATABASE_URL,
-  );
   throw new Error("PGDATABASE not set");
-} else {
-  console.log(`Database set: ${ENV}`);
 }
 
 const config =
@@ -29,7 +22,6 @@ const config =
       }
     : {};
 const db = new Pool(config);
-console.log("Database config:", config.connectionString);
 
 async function testQuery() {
   const client = await db.connect();

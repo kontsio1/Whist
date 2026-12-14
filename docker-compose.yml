@@ -5,7 +5,10 @@ services:
   ui:
     build: ./whist-game
     restart: unless-stopped
-    networks: [edge, internal]
+    networks:
+      edge:
+        aliases: [whist-ui]
+      internal:
     depends_on: [server]
 
   server:
