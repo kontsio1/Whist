@@ -70,7 +70,8 @@ export const useGameData = () => {
         const cards = roundInfo(roundNo)?.cards
         const row = playerTricks?.find((t) => t.roundno === roundNo)
         if (cards !== undefined) {
-            const verdict = checkTrick(cards, othersOf(row, player, playerNames.length), value)
+            const current = (row as Record<string, number | null | undefined> | undefined)?.[player]
+            const verdict = checkTrick(cards, othersOf(row, player, playerNames.length), value, current)
             if (!verdict.ok) return verdict
         }
         const newTrick: tricksPostRequest = {roundNo, [player]: value}

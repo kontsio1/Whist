@@ -21,6 +21,8 @@ export interface cellRules {
     cards: number
     otherCalls: Cell[]
     otherTricks: Cell[]
+    // what the cell holds now: a filled cell can be corrected, only the one that completes a round is forced
+    currentTrick: Cell
 }
 
 interface tricksModalProps {
@@ -84,7 +86,7 @@ const CallsAndTricksForm = (props: tricksModalProps) => {
     const forbidden = forbiddenCall(cards, otherCalls)
     const required = requiredTricks(cards, otherTricks)
     const callVerdict = checkCall(cards, otherCalls, value)
-    const trickVerdict = checkTrick(cards, otherTricks, value)
+    const trickVerdict = checkTrick(cards, otherTricks, value, props.rules.currentTrick)
 
     const submitValues = (inputStatus: cellButton) => {
         const verdict = inputStatus === cellButton.calls ? callVerdict : trickVerdict
@@ -158,7 +160,9 @@ const CallsAndTricksForm = (props: tricksModalProps) => {
                         </RuleNote>
                     ) : required !== null && required >= 0 && (
                         <RuleNote key='trick-hint' tone='info' compact>
-                            Tricks have to add up to {cards}, so this one is {required}.
+                            {typeof props.rules.currentTrick === 'number'
+                                ? `Tricks have to add up to ${cards}: with the others, this one would be ${required}.`
+                                : `Tricks have to add up to ${cards}, so this one is ${required}.`}
                         </RuleNote>
                     )}
                 </AnimatePresence>

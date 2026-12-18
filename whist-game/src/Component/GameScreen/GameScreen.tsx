@@ -89,6 +89,7 @@ export const GameScreen = () => {
             cards: roundInfo(cell?.roundNo ?? 0)?.cards ?? 10,
             otherCalls: othersOf(callsRow, player, playerNames.length),
             otherTricks: othersOf(tricksRow, player, playerNames.length),
+            currentTrick: (tricksRow as Record<string, Cell> | undefined)?.[player],
         }
     }
     // rounds that are already entered but break a rule (for example after a number was corrected)

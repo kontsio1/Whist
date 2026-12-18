@@ -42,9 +42,12 @@ export const requiredTricks = (cards: number, others: Cell[]): number | null => 
     return total === null ? null : cards - total
 }
 
+// a whole number of tricks or calls, from 0 up to the cards (this also turns away NaN and fractions)
+const inRange = (value: number, cards: number): boolean => Number.isInteger(value) && value >= 0 && value <= cards
+
 export const checkCall = (cards: number, others: Cell[], value: number): RuleResult => {
-    if (value < 0 || value > cards) {
-        return {ok: false, message: `A call has to be between 0 and ${cards}.`}
+    if (!inRange(value, cards)) {
+        return {ok: false, message: `A call has to be a whole number between 0 and ${cards}.`}
     }
     const forbidden = forbiddenCall(cards, others)
     if (forbidden !== null && value === forbidden) {
@@ -57,10 +60,15 @@ export const checkCall = (cards: number, others: Cell[], value: number): RuleRes
     return {ok: true}
 }
 
-export const checkTrick = (cards: number, others: Cell[], value: number): RuleResult => {
-    if (value < 0 || value > cards) {
-        return {ok: false, message: `Tricks have to be between 0 and ${cards}.`}
+// `current` is what the cell holds now. A cell that is already filled can always be edited within the range:
+// when everybody else is in, the only value that fits is the one it already has, so insisting on it would make a
+// mistake impossible to fix (swapping two players' tricks, say). The round is flagged by roundIssues while it is wrong.
+// Only the cell that completes a round (empty until now) has to make the tricks add up.
+export const checkTrick = (cards: number, others: Cell[], value: number, current?: Cell): RuleResult => {
+    if (!inRange(value, cards)) {
+        return {ok: false, message: `Tricks have to be a whole number between 0 and ${cards}.`}
     }
+    if (isNumber(current)) return {ok: true}
     const required = requiredTricks(cards, others)
     if (required !== null) {
         return value === required

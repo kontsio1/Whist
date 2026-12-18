@@ -25,6 +25,39 @@ describe('calls', () => {
     })
 })
 
+describe('whole numbers only', () => {
+    test('NaN and fractions are turned away', () => {
+        expect(checkCall(5, [], NaN).ok).toBe(false)
+        expect(checkCall(5, [], 1.5).ok).toBe(false)
+        expect(checkTrick(5, [], NaN).ok).toBe(false)
+        expect(checkTrick(5, [], 2.5, 2).ok).toBe(false)
+    })
+})
+
+describe('correcting a finished round', () => {
+    // 5 cards, tricks [2,1,0,1,1] are all in: players 1 and 2 are the wrong way round
+    test('a filled cell can be changed even though the others are complete', () => {
+        const others = [1, 0, 1, 1]
+        expect(requiredTricks(5, others)).toBe(2)
+        expect(checkTrick(5, others, 1, 2).ok).toBe(true)
+        expect(checkTrick(5, [2, 0, 1, 1], 2, 1).ok).toBe(true)
+    })
+    test('a filled cell is still held to the range', () => {
+        expect(checkTrick(5, [1, 0, 1, 1], 6, 2).ok).toBe(false)
+        expect(checkTrick(5, [1, 0, 1, 1], -1, 2).ok).toBe(false)
+    })
+    test('the cell that completes a round (empty until now) must still make the tricks add up', () => {
+        const others = [1, 0, 1, 1]
+        expect(checkTrick(5, others, 1, null).ok).toBe(false)
+        expect(checkTrick(5, others, 1, undefined).ok).toBe(false)
+        expect(checkTrick(5, others, 2, null).ok).toBe(true)
+    })
+    test('after such an edit the round is flagged until it adds up again', () => {
+        expect(roundIssues(5, [1, 1, 1, 1, 0], [1, 1, 0, 1, 1]).tricks).toMatch(/add up to 4/)
+        expect(roundIssues(5, [1, 1, 1, 1, 0], [2, 1, 0, 1, 1]).tricks).toBeUndefined()
+    })
+})
+
 describe('tricks', () => {
     test('the last player must take what is left', () => {
         expect(requiredTricks(5, [1, 2, 0, 1, 0])).toBe(1)
