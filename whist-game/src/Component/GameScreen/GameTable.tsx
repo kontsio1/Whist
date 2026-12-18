@@ -122,11 +122,11 @@ export const GameTable = (props: gameTableProps) => {
                         Object.keys(roundCalls).map((player) => {
                             switch (player) {
                                 case ('roundno'):
-                                    let playerNumber = Number(props.dealersAndCards ? props.dealersAndCards[index].dealerplayer : 0)
+                                    let playerNumber = Number(props.dealersAndCards ? props.dealersAndCards[index]?.dealerplayer : 0)
                                     let playerName = props.playerNames[playerNumber - 1] ? props.playerNames[playerNumber - 1].username : ""
                                     return (
                                         <React.Fragment key={`round-header-${index}`}>
-                                            {showCards && <Td py={3} className={'stickyCol'}>{props.dealersAndCards ? props.dealersAndCards[index].cards : ""}</Td>}
+                                            {showCards && <Td py={3} className={'stickyCol'}>{props.dealersAndCards ? props.dealersAndCards[index]?.cards : ""}</Td>}
                                             {showDealer && <Td py={3} className={dealerClass} fontSize={isMobile ? 'xs' : 'sm'}>{playerName}</Td>}
                                         </React.Fragment>
                                     )

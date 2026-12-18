@@ -3,20 +3,13 @@ import {
     useToast
 } from "@chakra-ui/react";
 import {useEffect, useRef, useState} from "react";
-import {
-    callsGetRequest,
-    callsPostRequest, dealerGetRequest, dealerPostRequest,
-    scoresGetRequest,
-    tricksGetRequest,
-    tricksPostRequest,
-    user
-} from "../../Constants";
+import {dealerPostRequest} from "../../Constants";
 import {CallsAndTricksModal} from "./CallsAndTricksModal";
 import {GameTable} from "./GameTable";
 import {Link} from "react-router-dom";
 import {ArrowBackIcon, ViewIcon} from "@chakra-ui/icons";
-import api from "../../api";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
+import {useGameData} from "../../Utils/useGameData";
 
 export interface cellCoords {
     roundNo: number,
@@ -41,20 +34,13 @@ const readHiddenColumns = (): string[] => {
 }
 
 export const GameScreen = () => {
-    const initialDealerAndCardsState: dealerGetRequest[] = [{
-        roundno: 0,
-        cards: 1,
-        dealerplayer: "dealer not found"
-    }]
     const toast = useToast()
-    const [playerNames, setPlayerNames] = useState<user[]>([])
-    const [playerCalls, setPlayerCalls] = useState<callsGetRequest[]>()
-    const [playerTricks, setPlayerTricks] = useState<tricksGetRequest[]>()
+    const {
+        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading,
+        roundInfo, addCall, addTrick, addDealer
+    } = useGameData()
     const [selectedCell, setSelectedCell] = useState<cellCoords | undefined>()
-    const [playerScores, setPlayerScores] = useState<scoresGetRequest[]>()
-    const [dealerAndCards, setDealerAndCards] = useState<dealerGetRequest[]>(initialDealerAndCardsState)
     const [maxCallsTricksForCell, setMaxTricksCallsForCell] = useState<maxCallsTricksForCell>({calls: 0, tricks: 0})
-    const [loading, setLoading] = useState<boolean>(true)
     const {isOpen, onOpen, onClose} = useDisclosure()
     const tableBox = useRef<HTMLDivElement>(null)
     const [hiddenColumns, setHiddenColumns] = useState<string[]>(readHiddenColumns)
@@ -71,27 +57,6 @@ export const GameScreen = () => {
     }
 
     useEffect(() => {
-        const fetchUsersAndDealers = async () => {
-            const users = await getPlayersNames()
-            const dealersAndCards = await getDealersAndCards();
-            setDealerAndCards(dealersAndCards)
-            setPlayerNames(users)
-        }
-        const fertchCallsAndScores = async () => {
-            setLoading(true)
-            const calls = await getPlayersCalls()
-            const tricks = await getPlayersTricks()
-            const scores = await getScores()
-            setPlayerCalls(calls)
-            setPlayerTricks(tricks)
-            setPlayerScores(scores)
-            setLoading(false)
-        }
-        fetchUsersAndDealers().catch(console.error)
-        fertchCallsAndScores().catch(console.error)
-    }, []);
-
-    useEffect(() => {
         // On phones the table scrolls inside its own box: keep the current round (the last row) in view.
         // Wait a frame so the totals row, which renders after this effect, is counted.
         const box = tableBox.current
@@ -100,138 +65,30 @@ export const GameScreen = () => {
         return () => cancelAnimationFrame(frame)
     }, [loading, playerCalls?.length]);
 
-    const updateUsersAndScores = async () => {
-        // setLoading(true)
-        getPlayersCalls().then((calls: callsGetRequest[]) => {
-            setPlayerCalls(calls)
-        })
-        getPlayersTricks().then((tricks: tricksGetRequest[]) => {
-            setPlayerTricks(tricks)
-        })
-        getScores().then((scores: scoresGetRequest[]) => {
-            setPlayerScores(scores)
-        })
-        // setLoading(false)
+    const refuse = (message?: string) => toast({
+        title: 'That does not follow the rules',
+        description: message,
+        status: 'error',
+        duration: 3000,
+        isClosable: true,
+    })
+    // the dialog's stepper hands over its value as text, so make it a number before it is used
+    const submitCall = async (value: number | string, cell: cellCoords | undefined) => {
+        if (!cell) throw ReferenceError
+        const verdict = await addCall(cell.roundNo, cell.player, Number(value))
+        if (!verdict.ok) refuse(verdict.message)
     }
-    const getPlayersCalls = async (): Promise<callsGetRequest[]> => {
-        try {
-            const resp = await api.get("/calls");
-            return resp.data;
-        } catch (error) {
-            console.log(error)
-            throw error
-        }
-    }
-    const getScores = async (): Promise<scoresGetRequest[]> => {
-        try {
-            const resp = await api.get("/scores");
-            return resp.data;
-        } catch (error) {
-            console.log(error)
-            throw error
-        }
-    }
-    const getPlayersTricks = async (): Promise<tricksGetRequest[]> => {
-        try {
-            const resp = await api.get("/tricks");
-            return resp.data;
-        } catch (error) {
-            console.log(error)
-            throw error
-        }
-    }
-    const getPlayersNames = async (): Promise<user[]> => {
-        try {
-            const resp = await api.get("/users");
-            return resp.data;
-        } catch (error) {
-            console.log(error)
-            throw error
-        }
-    }
-    const getDealersAndCards = async (): Promise<dealerGetRequest[]> => {
-        try {
-            const resp = await api.get("/dealer");
-            return resp.data;
-        } catch (error) {
-            console.log("Error in get /dealer", error)
-            throw error
-        }
-    }
-    const addCall = async (value: number, cell: cellCoords | undefined) => {
-        if (cell) {
-            const newCall: callsPostRequest = {roundNo: cell.roundNo, [cell.player]: value}
-            const dealerRound = dealerAndCards.find((d: dealerGetRequest) => d.roundno === cell.roundNo)
-            let callsRound = playerCalls?.find((c: callsGetRequest) => c.roundno === cell.roundNo)
-            if (callsRound) {
-                callsRound = removeKeyFromObject(callsRound, cell.player as keyof callsGetRequest)
-                const roundValues = Object.values(callsRound) as Array<number | null | undefined>
-                const total = roundValues.reduce((acc: number, val) => {
-                    if (val == null) {
-                        return -100
-                    }
-                    return typeof val === 'number' ? acc + val : acc
-                }, -callsRound.roundno);
-                if (total + value === dealerRound?.cards) {
-                    return toast({
-                        title: 'Call sum matches total tricks',
-                        description: `Sorry can't make that call`,
-                        status: 'error',
-                        duration: 2000,
-                        isClosable: true,
-                    })
-                }
-            } else {
-                console.log("round is undefined")
-            }
-            try {
-                await api.post("/call", newCall)
-                await updateUsersAndScores()
-            } catch (error) {
-                console.log(error)
-                throw error
-            }
-        } else {
-            throw ReferenceError
-        }
-    }
-    const addTrick = async (value: number, cell: cellCoords | undefined) => {
-        if (cell) {
-            const newTrick: tricksPostRequest = {roundNo: cell.roundNo, [cell.player]: value}
-            try {
-                await api.post("/trick", newTrick)
-                await updateUsersAndScores()
-            } catch (error) {
-                console.log(error)
-                throw error
-            }
-            return {msg: 'success'}
-        } else {
-            throw ReferenceError
-        }
+    const submitTrick = async (value: number | string, cell: cellCoords | undefined) => {
+        if (!cell) throw ReferenceError
+        const verdict = await addTrick(cell.roundNo, cell.player, Number(value))
+        if (!verdict.ok) refuse(verdict.message)
+        return {msg: verdict.ok ? 'success' : 'refused'}
     }
     const onClickCell = (cell: cellCoords) => {
         setSelectedCell(cell)
-        if (dealerAndCards.length !== 0) {
-            const dealerRow = dealerAndCards.find((d: dealerGetRequest) => d.roundno === cell.roundNo)
-            setMaxTricksCallsForCell({calls: dealerRow?.cards ?? 10, tricks: dealerRow?.cards ?? 10})
-        }
+        const cards = roundInfo(cell.roundNo)?.cards ?? 10
+        setMaxTricksCallsForCell({calls: cards, tricks: cards})
         onOpen()
-    }
-    const addDealer = async (newDealer: dealerPostRequest) => {
-        try {
-            await api.post("/dealer", newDealer)
-            // await getDealersAndCards() too fast a request issue
-        } catch (error) {
-            console.log(error)
-            throw error
-        }
-    }
-
-    function removeKeyFromObject(obj: callsGetRequest, keyToRemove: keyof callsGetRequest) {
-        const newObj = {...obj};
-        delete newObj[keyToRemove as keyof callsGetRequest];
-        return newObj;
     }
 
     return (
@@ -258,7 +115,7 @@ export const GameScreen = () => {
                 <SkeletonLoader isLoaded={!loading}>
                     <Box className={'tableScroll'} ref={tableBox}>
                         <GameTable
-                            addDealer={addDealer}
+                            addDealer={(dealer: dealerPostRequest) => addDealer(dealer).catch(console.error)}
                             playerNames={playerNames}
                             playerCalls={playerCalls}
                             playerTricks={playerTricks}
@@ -271,8 +128,8 @@ export const GameScreen = () => {
                         />
                     </Box>
                 </SkeletonLoader>
-                <CallsAndTricksModal isOpen={isOpen} onClose={onClose} addCall={addCall}
-                                     addTrick={addTrick} selectedCell={selectedCell}
+                <CallsAndTricksModal isOpen={isOpen} onClose={onClose} addCall={submitCall}
+                                     addTrick={submitTrick} selectedCell={selectedCell}
                                      setSelectedCell={setSelectedCell}
                                      maxTricksAndCalls={maxCallsTricksForCell}/>
             </div>
