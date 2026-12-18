@@ -1,0 +1,101 @@
+// The two rules of the game that the app checks, as plain functions so they can be unit tested:
+//  - calls: the calls of a round must not add up to the number of cards (so somebody is always wrong)
+//  - tricks: the tricks of a finished round must add up to exactly the number of cards
+// A "cell" is one player's number for a round, null/undefined while it has not been entered.
+
+export type Cell = number | null | undefined
+
+export interface RuleResult {
+    ok: boolean
+    message?: string
+    // the one number that would break (calls) or satisfy (tricks) the rule, when it can be worked out
+    hint?: number
+}
+
+const isNumber = (cell: Cell): cell is number => typeof cell === 'number' && !Number.isNaN(cell)
+
+// the sum of the cells, or null while any of them is still missing (or there are none)
+export const totalIfComplete = (cells: Cell[]): number | null =>
+    cells.length > 0 && cells.every(isNumber) ? (cells as number[]).reduce((acc, c) => acc + c, 0) : null
+
+export const playerKeys = (playerCount: number): string[] =>
+    Array.from({length: playerCount}, (_, i) => `player${i + 1}`)
+
+// one round's numbers for everybody except `player`
+export const othersOf = (row: object | undefined, player: string, playerCount: number): Cell[] =>
+    playerKeys(playerCount).filter((key) => key !== player).map((key) => {
+        const value = (row as Record<string, Cell> | undefined)?.[key]
+        return isNumber(value) ? value : null
+    })
+
+// What the last player to call may not call. null while someone else has still to call.
+export const forbiddenCall = (cards: number, others: Cell[]): number | null => {
+    const total = totalIfComplete(others)
+    if (total === null) return null
+    const forbidden = cards - total
+    return forbidden >= 0 ? forbidden : null
+}
+
+// What the last player to take tricks must have taken. null while someone else has still to enter theirs.
+export const requiredTricks = (cards: number, others: Cell[]): number | null => {
+    const total = totalIfComplete(others)
+    return total === null ? null : cards - total
+}
+
+export const checkCall = (cards: number, others: Cell[], value: number): RuleResult => {
+    if (value < 0 || value > cards) {
+        return {ok: false, message: `A call has to be between 0 and ${cards}.`}
+    }
+    const forbidden = forbiddenCall(cards, others)
+    if (forbidden !== null && value === forbidden) {
+        return {
+            ok: false,
+            hint: forbidden,
+            message: `Can't call ${value}: the calls would add up to ${cards}, the number of cards.`
+        }
+    }
+    return {ok: true}
+}
+
+export const checkTrick = (cards: number, others: Cell[], value: number): RuleResult => {
+    if (value < 0 || value > cards) {
+        return {ok: false, message: `Tricks have to be between 0 and ${cards}.`}
+    }
+    const required = requiredTricks(cards, others)
+    if (required !== null) {
+        return value === required
+            ? {ok: true}
+            : {
+                ok: false,
+                hint: required >= 0 ? required : undefined,
+                message: required >= 0
+                    ? `The tricks have to add up to ${cards}: this one must be ${required}.`
+                    : `The others already took more than the ${cards} tricks.`
+            }
+    }
+    const taken = others.filter(isNumber).reduce((acc, c) => acc + c, 0) + value
+    if (taken > cards) {
+        return {ok: false, message: `That makes ${taken} tricks, but there are only ${cards}.`}
+    }
+    return {ok: true}
+}
+
+export interface RoundIssues {
+    calls?: string
+    tricks?: string
+}
+
+// Problems in a round that is already entered (for example after a cell was changed): only complete rounds count.
+export const roundIssues = (cards: number | undefined, calls: Cell[], tricks: Cell[]): RoundIssues => {
+    const issues: RoundIssues = {}
+    if (cards === undefined) return issues
+    const callTotal = totalIfComplete(calls)
+    if (callTotal !== null && callTotal === cards) {
+        issues.calls = `Calls add up to ${cards}, the number of cards.`
+    }
+    const trickTotal = totalIfComplete(tricks)
+    if (trickTotal !== null && trickTotal !== cards) {
+        issues.tricks = `Tricks add up to ${trickTotal}, but there are ${cards} cards.`
+    }
+    return issues
+}
