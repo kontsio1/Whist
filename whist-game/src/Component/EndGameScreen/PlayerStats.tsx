@@ -6,6 +6,7 @@ import {calculateAverage} from "../../Utils/calculateAverage";
 import {findMaxValue} from "../../Utils/findMaxValue";
 import {Radar} from "./Visuals/Radar/Radar";
 import api from "../../api";
+import {GameInsights} from "./GameInsights";
 
 export const PlayerStats = () => {
     const { player } = useParams()
@@ -68,6 +69,7 @@ export const PlayerStats = () => {
                     <Center mt={4} overflowX={'auto'}>
                         <Radar data={radarData} width={radarSize} height={radarSize}/>
                     </Center>
+                    <Box mt={8}><GameInsights player={player ?? ''}/></Box>
                 </Box>
         }
     </Box>
