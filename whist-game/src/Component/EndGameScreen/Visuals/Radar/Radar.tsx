@@ -25,10 +25,9 @@ type RadarProps = {
     width: number;
     height: number;
     data?: Data;
-    legend?: string[];
     axisConfig?: AxisConfig[];
 };
-export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => {
+export const Radar = ({width, height, data, axisConfig}: RadarProps) => {
     const outerRadius = Math.min(width, height) / 2 - MARGIN;
     
     if(!data) {
@@ -88,42 +87,12 @@ export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => 
             />
         );
     });
-    //Legend
-    var keys = legend ?? ["1 Call", "2 Calls", "3 Calls"];
-
-    const Svg = d3.select("#my_radar");
-    // Create a group for the legend
-    const legendGroup = Svg.append("g")
-        .attr("transform", "translate(10, 10)"); // Adjust translate values as needed
-
-    // Add one dot in the legend for each name
-    legendGroup.selectAll("mydots")
-        .data(keys)
-        .enter()
-        .append("circle")
-        .attr("cx", 10)
-        .attr("cy", (d, i) => 10 + i * 20) // Adjust spacing as needed
-        .attr("r", 5) // Adjust radius as needed
-        .style("fill", d => colorScale(d) as string);
-
-    // Add one text label in the legend for each name
-    legendGroup.selectAll("mylabels")
-        .data(keys)
-        .enter()
-        .append("text")
-        .attr("x", 20) // Adjust text distance from circles
-        .attr("y", (d, i) => 10 + i * 20) // Adjust spacing as needed
-        .style("fill", d => colorScale(d) as string)
-        .text(d => d)
-        .style("alignment-baseline", "middle");
-
     // The axis labels ("precision", "recall") are wider than MARGIN, so the svg gets LABEL_ROOM of extra space on
-    // each side instead of letting them spill out and be clipped. The legend svg is laid over the top-left corner,
-    // so it takes no width and the chart still fits on a 320px phone.
+    // each side instead of letting them spill out and be clipped.
     const svgWidth = width + 2 * LABEL_ROOM;
 
     return (
-        <div style={{position: 'relative', width: svgWidth}}>
+        <div style={{width: svgWidth}}>
             <svg width={svgWidth} height={height}>
                 <g transform={'translate(' + svgWidth / 2 + ',' + height / 2 + ')'}>
                     <RadarGrid
@@ -134,7 +103,6 @@ export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => 
                     {allLines}
                 </g>
             </svg>
-            <svg id={"my_radar"} height='100' width='100' style={{position: 'absolute', top: 0, left: 0}}/>
         </div>
     );
 };

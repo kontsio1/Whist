@@ -77,7 +77,8 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
     return (
         <Modal isOpen={props.isOpen} onClose={props.onClose} isCentered size={modalSize} motionPreset={'slideInBottom'}>
             <ModalOverlay/>
-            <ModalContent maxH='100dvh' overflowY='auto'>
+            {/* vh first, dvh where supported (it excludes the phone's collapsing address bar) */}
+            <ModalContent overflowY='auto' sx={{maxHeight: '100vh', '@supports (height: 100dvh)': {maxHeight: '100dvh'}}}>
                 <ModalHeader className={'borderlessHeader'} style={{display: "inline-block"}}>
                     <p>How many?</p>
                 </ModalHeader>
@@ -91,6 +92,7 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
                         </HStack>
                         {/* gap, not spacing: the landscape rule below flips the direction, and spacing's margins would not follow */}
                         <Stack direction={{base: 'column', md: 'row'}} spacing={0} gap={4} align={'center'}
+                               // 480px: a phone held sideways is about 360-430px high, and the dialog needs ~420px stacked
                                sx={{'@media (max-height: 480px) and (orientation: landscape)': {flexDirection: 'row'}}}>
                             <Circle size={circleSize} bg='brand.200' color='black' _hover={{bg: "brand.100", color: "white"}}>
                                 {
