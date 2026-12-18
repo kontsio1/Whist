@@ -138,12 +138,15 @@ export const GameScreen = () => {
                     <Link to={'/endGame'}><Button variant={'main'}>End Game</Button></Link>
                 </div>
                 <Text className={'helperText'}>On smaller screens, swipe horizontally to browse the score table.</Text>
+                {/* one note however many rounds are wrong, so it cannot push the table off a phone screen */}
                 <AnimatePresence initial={false}>
-                    {brokenRounds.map((r) => (
-                        <RuleNote key={`broken-${r.roundNo}`} tone='error'>
-                            <b>Round {r.roundNo}:</b> {[r.issues.calls, r.issues.tricks].filter(Boolean).join(' ')} Tap a number in that round to fix it.
+                    {brokenRounds.length > 0 && (
+                        <RuleNote key='broken-rounds' tone='error'>
+                            {brokenRounds.length === 1
+                                ? <>{[brokenRounds[0].issues.calls, brokenRounds[0].issues.tricks].filter(Boolean).join(' ')} Tap a number in the round with the red edge to fix it.</>
+                                : <>{brokenRounds.length} rounds break a rule (the ones with a red edge). Tap a number in one of them to fix it.</>}
                         </RuleNote>
-                    ))}
+                    )}
                 </AnimatePresence>
                 <SkeletonLoader isLoaded={!loading}>
                     <Box className={'tableScroll'} ref={tableBox}>

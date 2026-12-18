@@ -151,7 +151,8 @@ header {
   }
 }
 
-/* a round that breaks a rule: red edge on its first cell (the banner above the table says which rule) */
+/* a round that breaks a rule: red edge on its first cell (the banner above the table says which rule),
+   keeping the 1px separator the pinned column has on its right */
 .tableScroll tr.roundBroken > :first-child {
-  box-shadow: inset 5px 0 0 #e53e3e !important;
+  box-shadow: inset 5px 0 0 var(--chakra-colors-red-500, #e53e3e), 1px 0 0 var(--chakra-colors-gray-200, #e2e8f0) !important;
 }
