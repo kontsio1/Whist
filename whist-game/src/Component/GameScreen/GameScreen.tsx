@@ -1,5 +1,5 @@
 import {Box, Button, IconButton, Text, useDisclosure, useToast} from "@chakra-ui/react";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {
     callsGetRequest,
     callsPostRequest, dealerGetRequest, dealerPostRequest,
@@ -41,6 +41,7 @@ export const GameScreen = () => {
     const [maxCallsTricksForCell, setMaxTricksCallsForCell] = useState<maxCallsTricksForCell>({calls: 0, tricks: 0})
     const [loading, setLoading] = useState<boolean>(true)
     const {isOpen, onOpen, onClose} = useDisclosure()
+    const tableBox = useRef<HTMLDivElement>(null)
     
     useEffect(() => {
         const fetchUsersAndDealers = async () => {
@@ -62,6 +63,15 @@ export const GameScreen = () => {
         fetchUsersAndDealers().catch(console.error)
         fertchCallsAndScores().catch(console.error)
     }, []);
+
+    useEffect(() => {
+        // On phones the table scrolls inside its own box: keep the current round (the last row) in view.
+        // Wait a frame so the totals row, which renders after this effect, is counted.
+        const box = tableBox.current
+        if (!box) return
+        const frame = requestAnimationFrame(() => { box.scrollTop = box.scrollHeight })
+        return () => cancelAnimationFrame(frame)
+    }, [loading, playerCalls?.length]);
 
     const updateUsersAndScores = async () => {
         // setLoading(true)
@@ -208,7 +218,7 @@ export const GameScreen = () => {
                 </div>
                 <Text className={'helperText'}>On smaller screens, swipe horizontally to browse the score table.</Text>
                 <SkeletonLoader isLoaded={!loading}>
-                    <Box className={'tableScroll'}>
+                    <Box className={'tableScroll'} ref={tableBox}>
                         <GameTable
                             addDealer={addDealer}
                             playerNames={playerNames}
