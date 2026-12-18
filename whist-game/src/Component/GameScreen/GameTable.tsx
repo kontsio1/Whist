@@ -132,7 +132,7 @@ export const GameTable = (props: gameTableProps) => {
                                     props.selectedCell.player === player
                                         ? backgroundColor
                                         : undefined}>
-                                        <div style={{...SvgContainerStyle, cursor: "pointer", whiteSpace: "nowrap"}}>
+                                        <div style={{...SvgContainerStyle, whiteSpace: "nowrap"}}>
                                             <ScoreBubbles
                                                 size={bubbleSize}
                                                 highlighted={(index + 1 === (props.playerCalls ? props.playerCalls.length : 1))}
@@ -162,7 +162,7 @@ export const GameTable = (props: gameTableProps) => {
                             props.selectedCell.player === `player${index + 1}`
                                 ? backgroundColor
                                 : undefined}>
-                                <div style={{...SvgContainerStyle, cursor: "pointer"}}>
+                                <div style={{...SvgContainerStyle}}>
                                     <Badge borderRadius={10} padding={1} fontSize={isMobile ? '0.65rem' : '0.75rem'}>New round</Badge>
                                 </div>
                             </Td>

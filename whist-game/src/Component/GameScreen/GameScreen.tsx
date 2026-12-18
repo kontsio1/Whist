@@ -212,7 +212,7 @@ export const GameScreen = () => {
             <header>Game screen</header>
             <div className={"tableContainer"}>
                 <div className={'gameActionBar'}>
-                    <Link to={'/setup'}><IconButton variant={'main'} aria-label='go back'
+                    <Link to={'/setup'}><IconButton variant={'main'} aria-label='go back' minW={{base: '44px', md: 10}}
                                                     icon={<ArrowBackIcon/>}>Back</IconButton></Link>
                     <Link to={'/endGame'}><Button variant={'main'}>End Game</Button></Link>
                 </div>

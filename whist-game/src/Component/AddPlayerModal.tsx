@@ -28,22 +28,25 @@ export const AddPlayerModal = (props: modalProps) => {
             <ModalOverlay/>
             <ModalContent>
                 <ModalHeader className={"borderlessHeader"}>Add new player</ModalHeader>
-                <ModalCloseButton/>
+                <ModalCloseButton boxSize={{base: '44px', md: 8}}/>
                 <ModalBody>
                     <Stack spacing={3}>
                         <Input variant='outline' placeholder='Player name' onChange={props.handleChange}
+                               size={{base: 'lg', md: 'md'}}
                                autoFocus enterKeyHint='done'
                                onKeyDown={(e) => {
-                                   if (e.key === 'Enter' && !props.disabled) props.addPlayer()
+                                   // isComposing: on phone keyboards Enter can confirm a composed word, which must not add the player
+                                   if (e.key === 'Enter' && !e.nativeEvent.isComposing && !props.disabled) props.addPlayer()
                                }}/>
                     </Stack>
                 </ModalBody>
 
                 <ModalFooter>
-                    <Button isDisabled={props.disabled} variant={'main'} mr={3} onClick={props.addPlayer}>
+                    <Button isDisabled={props.disabled} variant={'main'} mr={3} onClick={props.addPlayer}
+                            size={{base: 'lg', md: 'md'}}>
                         Add
                     </Button>
-                    <Button mr={3} onClick={props.onClose}>
+                    <Button mr={3} onClick={props.onClose} size={{base: 'lg', md: 'md'}}>
                         Cancel
                     </Button>
                 </ModalFooter>

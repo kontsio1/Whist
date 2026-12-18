@@ -120,6 +120,8 @@ export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => 
     return (
         <div>
             <HStack>
+            {/* Visible so a long axis label ("precision") is not cut off at the svg edge: MARGIN is narrower than
+                the label. It spills into the empty legend svg beside it, so keep that free. */}
             <svg width={width} height={height} style={{overflow: 'visible'}}>
                 <g transform={'translate(' + width / 2 + ',' + height / 2 + ')'}>
                     <RadarGrid

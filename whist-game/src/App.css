@@ -117,32 +117,36 @@ header {
   }
 }
 
-@media (max-width: 48rem) {
+/* 47.99rem, not 48rem: Chakra's md breakpoint starts at 48em, so exactly 768px counts as desktop in the JS (isMobile) */
+@media (max-width: 47.99rem) {
   /* Score table scrolls inside its own box so the header and the Cards column stay visible */
   .tableScroll {
     max-height: 68vh;
     max-height: 68dvh;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* x only: it stops a sideways swipe in the table acting as browser back, while a vertical swipe
+       that reaches the end of the box still scrolls the page */
+    overscroll-behavior-x: contain;
   }
 
   .tableScroll thead th {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: #edf2f7;
+    background: var(--chakra-colors-gray-100, #edf2f7);
   }
 
+  /* !important: it has to beat the striped-table cell background Chakra sets, or the pinned column goes see-through */
   .tableScroll .stickyCol {
     position: sticky;
     left: 0;
     z-index: 1;
-    background: #f7fafc !important;
-    box-shadow: 1px 0 0 #e2e8f0;
+    background: var(--chakra-colors-gray-50, #f7fafc) !important;
+    box-shadow: 1px 0 0 var(--chakra-colors-gray-200, #e2e8f0);
   }
 
   .tableScroll thead th.stickyCol {
     z-index: 3;
-    background: #edf2f7 !important;
+    background: var(--chakra-colors-gray-100, #edf2f7) !important;
   }
 }
