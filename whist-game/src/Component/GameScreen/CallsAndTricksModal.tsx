@@ -10,19 +10,27 @@ import {
     useBreakpointValue,
     useNumberInput
 } from "@chakra-ui/react";
+import {AnimatePresence} from "framer-motion";
 import {CSSProperties, useState} from "react";
-import {cellCoords, maxCallsTricksForCell} from "./GameScreen";
+import {cellCoords} from "./GameScreen";
+import {RuleNote} from "../RuleNote";
+import {Cell, checkCall, checkTrick, forbiddenCall, requiredTricks} from "../../Utils/gameRules";
+
+// what the rules need to know about the cell that is being filled in
+export interface cellRules {
+    cards: number
+    otherCalls: Cell[]
+    otherTricks: Cell[]
+}
 
 interface tricksModalProps {
     isOpen: boolean,
     onClose: () => void
-    handleChange?: (e: any) => void
     addCall: (n: number, cell: cellCoords | undefined) => any
     addTrick: (n: number, cell: cellCoords | undefined) => any
-    disabled?: boolean
     selectedCell?: cellCoords
     setSelectedCell: (arg0: undefined) => void
-    maxTricksAndCalls: maxCallsTricksForCell
+    rules: cellRules
 }
 
 enum cellButton {
@@ -31,48 +39,7 @@ enum cellButton {
 }
 
 export const CallsAndTricksModal = (props: tricksModalProps) => {
-    const [loading, setLoading] = useState<boolean>(false)
     const modalSize = useBreakpointValue({base: 'full', md: 'md'})
-    const circleSize = useBreakpointValue({base: '112px', md: '100px'})
-
-    const submitValues = (inputStatus: cellButton) => {
-        setLoading(true)
-        if (inputStatus === cellButton.calls) {
-            props.addCall(input.value, props.selectedCell).then(() => {
-                setLoading(false)
-                props.onClose()
-            })
-        } else if (inputStatus === cellButton.tricks) {
-            props.addTrick(input.value, props.selectedCell).then(() => {
-                setLoading(false)
-                props.onClose()
-            })
-        } else {
-            throw ReferenceError
-        }
-        props.setSelectedCell(undefined)
-        // props.onClose()
-    }
-    const {getInputProps, getIncrementButtonProps, getDecrementButtonProps} =
-        useNumberInput({
-            step: 1,
-            defaultValue: 0,
-            min: 0,
-            max: Math.max(props.maxTricksAndCalls.calls, props.maxTricksAndCalls.tricks, 13),
-            precision: 0,
-            inputMode: 'numeric',
-            allowMouseWheel: true
-        })
-    const inc = getIncrementButtonProps()
-    const dec = getDecrementButtonProps()
-    const input = getInputProps()
-
-    const containerStyle: CSSProperties = {
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-    }
 
     return (
         <Modal isOpen={props.isOpen} onClose={props.onClose} isCentered size={modalSize} motionPreset={'slideInBottom'}>
@@ -83,37 +50,119 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
                     <p>How many?</p>
                 </ModalHeader>
                 <ModalCloseButton boxSize={{base: '44px', md: 8}}/>
+                {/* its own component, so the stepper starts again at 0 every time the dialog opens */}
                 <ModalBody>
-                    <div style={containerStyle}>
-                        <HStack maxW='300px' style={{padding: 30, width: '100%', justifyContent: 'center'}}>
-                            <Button size={'lg'} {...dec}>-</Button>
-                            <Input size={'lg'} style={{textAlign: 'center'}} {...input}/>
-                            <Button size={'lg'} {...inc}>+</Button>
-                        </HStack>
-                        {/* gap, not spacing: the landscape rule below flips the direction, and spacing's margins would not follow */}
-                        <Stack direction={{base: 'column', md: 'row'}} spacing={0} gap={4} align={'center'}
-                               // 480px: a phone held sideways is about 360-430px high, and the dialog needs ~420px stacked
-                               sx={{'@media (max-height: 480px) and (orientation: landscape)': {flexDirection: 'row'}}}>
-                            <Circle size={circleSize} bg='brand.200' color='black' _hover={{bg: "brand.100", color: "white"}}>
-                                {
-                                    loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
-                                        <Button isLoading={loading} variant='unstyled' w='100%' h='100%' borderRadius='full'
-                                                fontSize={{base: 'lg', md: 'md'}}
-                                                onClick={() => submitValues(cellButton.tricks)}>Tricks</Button>
-                                }
-                            </Circle>
-                            <Circle size={circleSize} bg='brand.400' color='black' _hover={{bg: "brand.300", color: "white"}}>
-                                {
-                                    loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
-                                        <Button variant='unstyled' w='100%' h='100%' borderRadius='full'
-                                                fontSize={{base: 'lg', md: 'md'}}
-                                                onClick={() => submitValues(cellButton.calls)}>Calls</Button>
-                                }
-                            </Circle>
-                        </Stack>
-                    </div>
+                    <CallsAndTricksForm {...props}/>
                 </ModalBody>
             </ModalContent>
         </Modal>
+    )
+}
+
+const CallsAndTricksForm = (props: tricksModalProps) => {
+    const [loading, setLoading] = useState<boolean>(false)
+    // the last time a refused value was submitted, so its message shows (and shakes again on a repeat)
+    const [attempted, setAttempted] = useState<{kind: cellButton, value: number, count: number} | null>(null)
+    const circleSize = useBreakpointValue({base: '112px', md: '100px'})
+    const {cards, otherCalls, otherTricks} = props.rules
+
+    const {getInputProps, getIncrementButtonProps, getDecrementButtonProps} =
+        useNumberInput({
+            step: 1,
+            defaultValue: 0,
+            min: 0,
+            max: cards,
+            precision: 0,
+            inputMode: 'numeric',
+            allowMouseWheel: true
+        })
+    const inc = getIncrementButtonProps()
+    const dec = getDecrementButtonProps()
+    const input = getInputProps()
+    const value = Number(input.value)
+
+    const forbidden = forbiddenCall(cards, otherCalls)
+    const required = requiredTricks(cards, otherTricks)
+    const callVerdict = checkCall(cards, otherCalls, value)
+    const trickVerdict = checkTrick(cards, otherTricks, value)
+
+    const submitValues = (inputStatus: cellButton) => {
+        const verdict = inputStatus === cellButton.calls ? callVerdict : trickVerdict
+        if (!verdict.ok) {
+            setAttempted((last) => ({kind: inputStatus, value, count: (last?.count ?? 0) + 1}))
+            return
+        }
+        setLoading(true)
+        const send = inputStatus === cellButton.calls ? props.addCall : props.addTrick
+        send(value, props.selectedCell).then(() => {
+            setLoading(false)
+            props.onClose()
+        }).catch(() => setLoading(false))
+        props.setSelectedCell(undefined)
+    }
+
+    const containerStyle: CSSProperties = {
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+    }
+
+    return (
+        <div style={containerStyle}>
+            <HStack maxW='300px' style={{padding: 30, width: '100%', justifyContent: 'center'}}>
+                <Button size={'lg'} {...dec}>-</Button>
+                <Input size={'lg'} style={{textAlign: 'center'}} {...input}/>
+                <Button size={'lg'} {...inc}>+</Button>
+            </HStack>
+            {/* gap, not spacing: the landscape rule below flips the direction, and spacing's margins would not follow */}
+            <Stack direction={{base: 'column', md: 'row'}} spacing={0} gap={4} align={'center'}
+                   // 480px: a phone held sideways is about 360-430px high, and the dialog needs ~420px stacked
+                   sx={{'@media (max-height: 480px) and (orientation: landscape)': {flexDirection: 'row'}}}>
+                <Circle size={circleSize} bg='brand.200' color='black' _hover={{bg: "brand.100", color: "white"}}
+                        opacity={trickVerdict.ok ? 1 : 0.45} transition='opacity 0.2s'>
+                    {
+                        loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
+                            <Button variant='unstyled' w='100%' h='100%' borderRadius='full'
+                                    aria-disabled={!trickVerdict.ok}
+                                    fontSize={{base: 'lg', md: 'md'}}
+                                    onClick={() => submitValues(cellButton.tricks)}>Tricks</Button>
+                    }
+                </Circle>
+                <Circle size={circleSize} bg='brand.400' color='black' _hover={{bg: "brand.300", color: "white"}}
+                        opacity={callVerdict.ok ? 1 : 0.45} transition='opacity 0.2s'>
+                    {
+                        loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
+                            <Button variant='unstyled' w='100%' h='100%' borderRadius='full'
+                                    aria-disabled={!callVerdict.ok}
+                                    fontSize={{base: 'lg', md: 'md'}}
+                                    onClick={() => submitValues(cellButton.calls)}>Calls</Button>
+                    }
+                </Circle>
+            </Stack>
+            {/* below the circles on purpose: notes appearing and going must not move the buttons under a thumb */}
+            <Stack spacing={2} w='100%' maxW='320px' mt={5}>
+                <AnimatePresence initial={false}>
+                    {!callVerdict.ok ? (
+                        <RuleNote key='call-no' tone='error' attention={attempted?.kind === cellButton.calls ? attempted.count : 0}>
+                            Calls: {callVerdict.message}
+                        </RuleNote>
+                    ) : forbidden !== null && (
+                        <RuleNote key='call-hint' tone='warn' compact>
+                            You are last to call, so you can't call {forbidden}.
+                        </RuleNote>
+                    )}
+                    {!trickVerdict.ok && attempted?.kind === cellButton.tricks && attempted.value === value ? (
+                        <RuleNote key='trick-no' tone='error' attention={attempted.count}>
+                            Tricks: {trickVerdict.message}
+                        </RuleNote>
+                    ) : required !== null && required >= 0 && (
+                        <RuleNote key='trick-hint' tone='info' compact>
+                            Tricks have to add up to {cards}, so this one is {required}.
+                        </RuleNote>
+                    )}
+                </AnimatePresence>
+            </Stack>
+        </div>
     )
 }

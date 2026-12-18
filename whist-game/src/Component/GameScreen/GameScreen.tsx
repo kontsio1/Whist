@@ -4,21 +4,19 @@ import {
 } from "@chakra-ui/react";
 import {useEffect, useRef, useState} from "react";
 import {dealerPostRequest} from "../../Constants";
-import {CallsAndTricksModal} from "./CallsAndTricksModal";
+import {CallsAndTricksModal, cellRules} from "./CallsAndTricksModal";
 import {GameTable} from "./GameTable";
 import {Link} from "react-router-dom";
 import {ArrowBackIcon, ViewIcon} from "@chakra-ui/icons";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
 import {useGameData} from "../../Utils/useGameData";
+import {Cell, othersOf, playerKeys, roundIssues} from "../../Utils/gameRules";
+import {RuleNote} from "../RuleNote";
+import {AnimatePresence} from "framer-motion";
 
 export interface cellCoords {
     roundNo: number,
     player: string,
-}
-
-export interface maxCallsTricksForCell {
-    calls: number,
-    tricks: number
 }
 
 const HIDDEN_COLUMNS_KEY = 'whist.hiddenColumns'
@@ -40,7 +38,6 @@ export const GameScreen = () => {
         roundInfo, addCall, addTrick, addDealer
     } = useGameData()
     const [selectedCell, setSelectedCell] = useState<cellCoords | undefined>()
-    const [maxCallsTricksForCell, setMaxTricksCallsForCell] = useState<maxCallsTricksForCell>({calls: 0, tricks: 0})
     const {isOpen, onOpen, onClose} = useDisclosure()
     const tableBox = useRef<HTMLDivElement>(null)
     const [hiddenColumns, setHiddenColumns] = useState<string[]>(readHiddenColumns)
@@ -84,10 +81,29 @@ export const GameScreen = () => {
         if (!verdict.ok) refuse(verdict.message)
         return {msg: verdict.ok ? 'success' : 'refused'}
     }
+    const cellRulesFor = (cell: cellCoords | undefined): cellRules => {
+        const callsRow = playerCalls?.find((c) => c.roundno === cell?.roundNo)
+        const tricksRow = playerTricks?.find((t) => t.roundno === cell?.roundNo)
+        const player = cell?.player ?? ''
+        return {
+            cards: roundInfo(cell?.roundNo ?? 0)?.cards ?? 10,
+            otherCalls: othersOf(callsRow, player, playerNames.length),
+            otherTricks: othersOf(tricksRow, player, playerNames.length),
+        }
+    }
+    // rounds that are already entered but break a rule (for example after a number was corrected)
+    const brokenRounds = (playerCalls ?? []).map((callsRow) => {
+        const tricksRow = playerTricks?.find((t) => t.roundno === callsRow.roundno)
+        const keys = playerKeys(playerNames.length)
+        const cell = (row: object | undefined, key: string) => (row as Record<string, Cell> | undefined)?.[key]
+        return {
+            roundNo: callsRow.roundno,
+            issues: roundIssues(roundInfo(callsRow.roundno)?.cards,
+                keys.map((k) => cell(callsRow, k)), keys.map((k) => cell(tricksRow, k)))
+        }
+    }).filter((r) => r.issues.calls || r.issues.tricks)
     const onClickCell = (cell: cellCoords) => {
         setSelectedCell(cell)
-        const cards = roundInfo(cell.roundNo)?.cards ?? 10
-        setMaxTricksCallsForCell({calls: cards, tricks: cards})
         onOpen()
     }
 
@@ -99,7 +115,7 @@ export const GameScreen = () => {
                     <Link to={'/setup'}><IconButton variant={'main'} aria-label='go back' minW={{base: '44px', md: 10}}
                                                     icon={<ArrowBackIcon/>}>Back</IconButton></Link>
                     <Menu closeOnSelect={false}>
-                        <MenuButton as={IconButton} variant={'secondary'} aria-label='choose columns' icon={<ViewIcon/>}
+                        <MenuButton as={IconButton} variant={'main'} aria-label='choose columns' icon={<ViewIcon/>}
                                     minW={{base: '44px', md: 10}}/>
                         <MenuList minW={'11rem'}>
                             <MenuOptionGroup title='Show columns' type='checkbox' value={shownColumns}
@@ -112,6 +128,13 @@ export const GameScreen = () => {
                     <Link to={'/endGame'}><Button variant={'main'}>End Game</Button></Link>
                 </div>
                 <Text className={'helperText'}>On smaller screens, swipe horizontally to browse the score table.</Text>
+                <AnimatePresence initial={false}>
+                    {brokenRounds.map((r) => (
+                        <RuleNote key={`broken-${r.roundNo}`} tone='error'>
+                            <b>Round {r.roundNo}:</b> {[r.issues.calls, r.issues.tricks].filter(Boolean).join(' ')} Tap a number in that round to fix it.
+                        </RuleNote>
+                    ))}
+                </AnimatePresence>
                 <SkeletonLoader isLoaded={!loading}>
                     <Box className={'tableScroll'} ref={tableBox}>
                         <GameTable
@@ -125,13 +148,14 @@ export const GameScreen = () => {
                             onClickCell={onClickCell}
                             showCards={!hiddenColumns.includes('cards')}
                             showDealer={!hiddenColumns.includes('dealer')}
+                            brokenRounds={brokenRounds.map((r) => r.roundNo)}
                         />
                     </Box>
                 </SkeletonLoader>
                 <CallsAndTricksModal isOpen={isOpen} onClose={onClose} addCall={submitCall}
                                      addTrick={submitTrick} selectedCell={selectedCell}
                                      setSelectedCell={setSelectedCell}
-                                     maxTricksAndCalls={maxCallsTricksForCell}/>
+                                     rules={cellRulesFor(selectedCell)}/>
             </div>
         </Box>
     )

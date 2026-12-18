@@ -150,3 +150,8 @@ header {
     background: var(--chakra-colors-gray-100, #edf2f7) !important;
   }
 }
+
+/* a round that breaks a rule: red edge on its first cell (the banner above the table says which rule) */
+.tableScroll tr.roundBroken > :first-child {
+  box-shadow: inset 5px 0 0 #e53e3e !important;
+}

@@ -25,6 +25,7 @@ interface gameTableProps {
     addDealer: (dealer: dealerPostRequest) => void
     showCards?: boolean
     showDealer?: boolean
+    brokenRounds?: number[]
 }
 
 export const GameTable = (props: gameTableProps) => {
@@ -117,7 +118,7 @@ export const GameTable = (props: gameTableProps) => {
         </Thead>
         <Tbody>
             {props.playerCalls?.map((roundCalls, index) => (
-                <Tr key={`round-${index + 1}`}>
+                <Tr key={`round-${index + 1}`} className={props.brokenRounds?.includes(index + 1) ? 'roundBroken' : undefined}>
                     {
                         Object.keys(roundCalls).map((player) => {
                             switch (player) {
