@@ -23,9 +23,15 @@ interface gameTableProps {
     selectedCell: cellCoords | undefined,
     onClickCell: (cell: cellCoords) => void
     addDealer: (dealer: dealerPostRequest) => void
+    showCards?: boolean
+    showDealer?: boolean
 }
 
 export const GameTable = (props: gameTableProps) => {
+    const showCards = props.showCards ?? true
+    const showDealer = props.showDealer ?? true
+    // with the Cards column hidden the Dealer column takes over as the pinned first column
+    const dealerClass = showCards ? undefined : 'stickyCol'
     const tricks = useMemo(() => [...(props.playerTricks ?? [])].sort((a, b) => a.roundno - b.roundno), [props.playerTricks])
     const scores = useMemo(() => [...(props.playerScores ?? [])].sort((a, b) => a.roundNo - b.roundNo), [props.playerScores])
     const [totalScores, setTotalScores] = useState<number[]>(Array(props.playerNames.length))
@@ -94,11 +100,11 @@ export const GameTable = (props: gameTableProps) => {
             }
         }
     }
-    return <Table variant={'striped'} size={isMobile ? 'sm' : 'md'} style={{ position: "relative", minWidth: `${Math.max(640, props.playerNames.length * (isMobile ? 120 : 160) + 180)}px` }}>
+    return <Table variant={'striped'} size={isMobile ? 'sm' : 'md'} style={{ position: "relative", minWidth: `${Math.max(isMobile ? 0 : 640, props.playerNames.length * (isMobile ? 120 : 160) + (showCards ? 70 : 0) + (showDealer ? 110 : 0))}px` }}>
         <Thead>
             <Tr>
-                <Th py={3} className={'stickyCol'}>Cards</Th>
-                <Th py={3}>Dealer</Th>
+                {showCards && <Th py={3} className={'stickyCol'}>Cards</Th>}
+                {showDealer && <Th py={3} className={dealerClass}>Dealer</Th>}
                 {
                     props.playerNames.map((name, index) => (
                         <Th key={`${name.username}-${index}`} style={{textAlign: "center"}} py={3} minW={isMobile ? '6.5rem' : '8.5rem'}>
@@ -120,8 +126,8 @@ export const GameTable = (props: gameTableProps) => {
                                     let playerName = props.playerNames[playerNumber - 1] ? props.playerNames[playerNumber - 1].username : ""
                                     return (
                                         <React.Fragment key={`round-header-${index}`}>
-                                            <Td py={3} className={'stickyCol'}>{props.dealersAndCards ? props.dealersAndCards[index].cards : ""}</Td>
-                                            <Td py={3} fontSize={isMobile ? 'xs' : 'sm'}>{playerName}</Td>
+                                            {showCards && <Td py={3} className={'stickyCol'}>{props.dealersAndCards ? props.dealersAndCards[index].cards : ""}</Td>}
+                                            {showDealer && <Td py={3} className={dealerClass} fontSize={isMobile ? 'xs' : 'sm'}>{playerName}</Td>}
                                         </React.Fragment>
                                     )
                                 default:
@@ -148,8 +154,8 @@ export const GameTable = (props: gameTableProps) => {
             ))}
             <Tr>
                 {(lastRoundNo === (props.playerCalls ? props.playerCalls.length : 1)) ? <></> : <>
-                    <Td py={3} className={'stickyCol'}>{newRound.card}</Td>
-                    <Td py={3}>{newRound.dealer}</Td>
+                    {showCards && <Td py={3} className={'stickyCol'}>{newRound.card}</Td>}
+                    {showDealer && <Td py={3} className={dealerClass}>{newRound.dealer}</Td>}
                     {
                         props.playerNames?.map((user, index) => (
                             <Td key={`new-round-${user.id ?? index}`} py={2} px={isMobile ? 1 : 2} cursor={'pointer'}
@@ -173,8 +179,8 @@ export const GameTable = (props: gameTableProps) => {
         </Tbody>
         <Tfoot>
             <Tr>
-                <Th className={'stickyCol'}>Total:</Th>
-                <Td></Td>
+                {showCards && <Th className={'stickyCol'}>Total:</Th>}
+                {showDealer && <Td className={dealerClass}>{showCards ? '' : <Text fontWeight={'bold'} fontSize={'sm'}>Total:</Text>}</Td>}
                 {totalScores.map((value: number, index: number) => (
                     <Td key={`total-${index}`} style={{textAlign:"center"}} py={3}><ScoreBubble value={value}/></Td>
                 ))}
