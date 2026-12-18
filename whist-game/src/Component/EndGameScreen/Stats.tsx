@@ -1,76 +1,87 @@
-import {user} from "../../Constants";
-import {Avatar, Badge, Box, Center, Heading, SimpleGrid, Spinner, Stack, Text} from "@chakra-ui/react";
-import React, {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
-import api from "../../api";
+import {Box, Button, Heading, Skeleton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
+import React, {useState} from "react";
+import {Link, useParams} from "react-router-dom";
+import {rankPlayers, summarize} from "../../Utils/gameStats";
+import {Card, GameTab, Section} from "./GameTab";
+import {PlayersTab} from "./PlayersTab";
+import {SkillShape} from "./SkillShape";
+import {useGameData} from "./useGameData";
+import "./stats.css";
 
-export const Stats = () => {
-    const [players, setPlayers] = useState<string[]>([])
-    const [loading, setLoading] = useState(true)
-    const navigate = useNavigate()
+// Open decision: keep the original radar as a "Skill shape" card at the end of the Players tab (true), or drop it (false).
+const SHOW_SKILL_SHAPE = true
 
-    useEffect(() => {
-        const getPlayerAsync = async () => {
-            setLoading(true)
-            const users = await getPlayersNames()
-            const names = users.map(u => u.username)
-            setPlayers(names)
-            setLoading(false)
-        }
-        getPlayerAsync().catch(console.error)
-    }, []);
-    const getPlayersNames = async (): Promise<user[]> => {
-        try {
-            const resp = await api.get("/users");
-            return resp.data;
-        } catch (error) {
-            console.log(error)
-            throw error
-        }
-    }
-    const HandleBadgeClick = (player: string) => {
-        navigate(`/stats/${player}`)
-    }
-    return <Box className={'pageSection'}>
-        <Heading textAlign={'center'}>Stats</Heading>
-        <Stack spacing={3} maxW={'3xl'}>
-            <Text>Welcome to the -not that nerdy- stats page!</Text>
-            <Text>
-                Here you can view general information about the game and about individual performances as well as sneaky
-                rivalries and maybe find your biggest weakness. Tap a player to dig in.
-            </Text>
-        </Stack>
-        {loading ? (
-            <Center py={8}>
-                <Spinner thickness='5px' speed='0.65s' emptyColor='brand.200' color='brand.100' size='xl'/>
-            </Center>
-        ) : (
-            <SimpleGrid minChildWidth={{base: '9rem', md: '10rem'}} spacing={4}>
-                {players.map((player: string, index: number) => {
-                    return (
-                        <Box
-                            key={`${player}-${index}`}
-                            onClick={() => HandleBadgeClick(player)}
-                            cursor={'pointer'}
-                            bg={'teal'}
-                            p={4}
-                            color={'white'}
-                            minH={'170px'}
-                            borderRadius={20}
-                            display={'flex'}
-                            flexDirection={'column'}
-                            justifyContent={'center'}
-                            alignItems={'center'}
-                            gap={3}
-                            className={'statsCard'}
-                        >
-                            <Badge borderRadius='full' px='2' colorScheme='teal'>{`Player ${index + 1}`}</Badge>
-                            <Text textAlign={'center'} fontWeight={'semibold'} noOfLines={2}>{player}</Text>
-                            <Avatar bg='teal.500'/>
-                        </Box>
-                    )
-                })}
-            </SimpleGrid>
-        )}
+const tabStyle = {
+    minH: '44px', borderRadius: '11px', fontWeight: 'bold', fontSize: '14px', color: 'gray.600',
+    _selected: {bg: 'white', color: '#046865', boxShadow: '0 2px 8px -3px rgba(16,11,0,.35)'},
+    _focusVisible: {boxShadow: '0 0 0 3px #694873'},
+}
+
+const Loading = () => (
+    <Box aria-busy aria-label={'Loading the statistics'} role={'status'}>
+        <Skeleton h={'24px'} w={'40%'} mt={5} mb={2} borderRadius={'md'}/>
+        <Skeleton h={'170px'} borderRadius={'18px'}/>
+        <Skeleton h={'24px'} w={'40%'} mt={5} mb={2} borderRadius={'md'}/>
+        <Skeleton h={'230px'} borderRadius={'18px'}/>
     </Box>
+)
+
+/** The statistics page: "The game" and "Players" tabs. /stats/:player opens the Players tab on that player. */
+export const Stats = () => {
+    const {player: playerParam} = useParams()
+    const {data, reload} = useGameData()
+    const [selected, setSelected] = useState<number | null>(null)
+
+    let body: React.ReactNode
+    if (data.status === 'loading') {
+        body = <Loading/>
+    } else if (data.status === 'error') {
+        body = (
+            <Card mt={4} textAlign={'center'}>
+                <Text mb={3}>The statistics could not be loaded.</Text>
+                <Button variant={'main'} minH={'44px'} onClick={reload}>Try again</Button>
+            </Card>
+        )
+    } else if (data.names.length === 0 || data.playerRounds.every(rs => rs.length === 0)) {
+        body = (
+            <Card mt={4} textAlign={'center'}>
+                <Text mb={3}>{data.names.length === 0 ? 'There is no game yet.' : 'No round has been completed yet. Fill in the calls and tricks of a round and its statistics appear here.'}</Text>
+                <Link to={data.names.length === 0 ? '/setup' : '/game'}>
+                    <Button variant={'main'} minH={'44px'}>{data.names.length === 0 ? 'Start a game' : 'Back to the game'}</Button>
+                </Link>
+            </Card>
+        )
+    } else {
+        const {names, playerRounds} = data
+        const fromUrl = playerParam ? names.indexOf(decodeURIComponent(playerParam)) : -1
+        const best = rankPlayers(playerRounds.map(rs => summarize(rs).total)).order[0]
+        const current = selected !== null && selected < names.length ? selected : fromUrl >= 0 ? fromUrl : best
+        body = (
+            <Tabs isFitted isLazy defaultIndex={fromUrl >= 0 ? 1 : 0} variant={'unstyled'} mt={2}>
+                <TabList bg={'#edf2f7'} borderRadius={'14px'} p={1}>
+                    <Tab {...tabStyle}>The game</Tab>
+                    <Tab {...tabStyle}>Players</Tab>
+                </TabList>
+                <TabPanels>
+                    <TabPanel px={0} pt={0}><GameTab names={names} playerRounds={playerRounds}/></TabPanel>
+                    <TabPanel px={0} pt={3}>
+                        <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={setSelected}>
+                            {SHOW_SKILL_SHAPE && summarize(playerRounds[current]).played > 0 && (
+                                <Section title={'Skill shape'} hint={'accuracy, precision and sensitivity'}>
+                                    <Card><SkillShape player={names[current]}/></Card>
+                                </Section>
+                            )}
+                        </PlayersTab>
+                    </TabPanel>
+                </TabPanels>
+            </Tabs>
+        )
+    }
+
+    return (
+        <Box className={'pageSection'}>
+            <Heading textAlign={'center'}>Stats</Heading>
+            <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}
+        </Box>
+    )
 }

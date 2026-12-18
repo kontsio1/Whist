@@ -1,0 +1,117 @@
+import {Box, chakra, Flex, Heading, Text} from "@chakra-ui/react";
+import React, {useEffect, useMemo, useRef} from "react";
+import {ordinal, RoundResult, summarize, rankPlayers} from "../../Utils/gameStats";
+import {Card, Section} from "./GameTab";
+import {signed, tendencyLabel} from "./statsCopy";
+import {AccuracyRing, Avatar, CalledWonGrid, RateBars, TendencyGauge} from "./Visuals/Insights/Charts";
+import {colorOf} from "./Visuals/Insights/playerColors";
+import "./stats.css";
+
+interface PlayersTabProps {
+    names: string[]
+    playerRounds: RoundResult[][]
+    selected: number
+    onSelect: (player: number) => void
+    children?: React.ReactNode // extra cards at the end (the optional "Skill shape")
+}
+
+const Tile = ({value, label, delay}: { value: number, label: string, delay: number }) => (
+    <Flex className={'stats-pop'} direction={'column'} align={'center'} bg={'white'} border={'1.5px solid'}
+          borderColor={'gray.200'} borderRadius={'16px'} px={2} py={'10px'} textAlign={'center'} style={{animationDelay: `${delay}ms`}}>
+        <Text as={'b'} fontFamily={'"Lucida Console", monospace'} fontSize={'26px'} lineHeight={1.1} color={'#694873'}>{value}</Text>
+        <Text fontSize={'12px'} lineHeight={1.2} color={'#4a5568'} mt={'3px'}>{label}</Text>
+    </Flex>
+)
+
+/** "Players" tab: pick a player, then see their accuracy, streaks, calls and best and worst rounds. */
+export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: PlayersTabProps) => {
+    const summaries = useMemo(() => playerRounds.map(summarize), [playerRounds])
+    const {ranks} = useMemo(() => rankPlayers(summaries.map(s => s.total)), [summaries])
+    const rounds = playerRounds[selected]
+    const chipsRef = useRef<HTMLDivElement>(null)
+    useEffect(() => { // keep the chosen player's chip visible in the sideways-scrolling row
+        const row = chipsRef.current
+        const chip = row?.children[selected] as HTMLElement | undefined
+        if (row && chip && row.scrollTo) row.scrollTo({left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2})
+    }, [selected])
+    const s = summaries[selected]
+    const name = names[selected]
+    const tied = ranks.filter(r => r === ranks[selected]).length > 1
+    const rows = [...s.best.map(r => ({r, worst: false})), ...(s.worst ? [{r: s.worst, worst: true}] : [])]
+
+    return (
+        <Box className={'stats-fade'}>
+            <Flex ref={chipsRef} className={'stats-scroller'} gap={2} overflowX={'auto'} position={'relative'} py={'2px'} role={'group'} aria-label={'Choose a player'}>
+                {names.map((n, p) => (
+                    <chakra.button key={p} type={'button'} display={'flex'} alignItems={'center'} gap={2} flexShrink={0}
+                                   minH={'44px'} maxW={'12rem'} pl={'6px'} pr={'14px'} borderRadius={'full'} fontWeight={'bold'}
+                                   fontSize={'14px'} border={'2px solid'} aria-pressed={p === selected}
+                                   borderColor={p === selected ? '#046865' : 'gray.200'} bg={p === selected ? '#e6fffa' : 'white'}
+                                   onClick={() => onSelect(p)} _active={{transform: 'scale(.96)'}}
+                                   _focusVisible={{outline: '3px solid #694873', outlineOffset: '2px'}}>
+                        <Avatar player={p} name={n}/>
+                        <Text noOfLines={1} minW={0}>{n}</Text>
+                    </chakra.button>
+                ))}
+            </Flex>
+
+            {s.played === 0 ? (
+                <Card mt={4} textAlign={'center'}>
+                    <Text fontWeight={'bold'}>{name}</Text>
+                    <Text color={'#4a5568'}>No finished rounds yet: fill in the calls and tricks of a round to see their numbers.</Text>
+                </Card>
+            ) : (
+                <>
+                    <Flex align={'center'} gap={4} mt={4} key={selected}>
+                        <AccuracyRing value={s.accuracy} caption={'exact calls'}/>
+                        <Box minW={0}>
+                            <Heading as={'h2'} fontFamily={'"Lucida Console", "Courier New", monospace'} fontSize={'24px'}
+                                     noOfLines={2} wordBreak={'break-word'} sx={{borderLeft: `6px solid ${colorOf(selected)}`, paddingLeft: '8px'}}>{name}</Heading>
+                            <Text fontSize={'sm'} color={'#4a5568'}>{`${tied ? 'Joint ' : ''}${ordinal(ranks[selected])} place, ${s.total} points`}</Text>
+                            <Text fontSize={'sm'} color={'#4a5568'}>{`${s.hits} of ${s.played} call${s.played === 1 ? '' : 's'} on the nose`}</Text>
+                        </Box>
+                    </Flex>
+
+                    <Box display={'grid'} gridTemplateColumns={'repeat(3, minmax(0, 1fr))'} gap={2} mt={4}>
+                        <Tile value={s.longestStreak.length} label={'longest streak of exact calls'} delay={0}/>
+                        <Tile value={s.currentStreak} label={'streak right now'} delay={80}/>
+                        <Tile value={s.nearMisses} label={'missed by just one'} delay={160}/>
+                    </Box>
+
+                    <Section title={'Called vs. won'} hint={'tap a square'}>
+                        <Card><CalledWonGrid rounds={rounds}/></Card>
+                    </Section>
+
+                    <Section title={'Success by number called'}>
+                        <Card><RateBars rows={s.byCall} label={k => `Call ${k}`}/></Card>
+                    </Section>
+
+                    <Section title={'Tendency'}>
+                        <Card>
+                            <Text as={'b'} fontFamily={'"Lucida Console", monospace'}>{tendencyLabel(name, s.gap)}</Text>
+                            <Text as={'span'} color={'#4a5568'} fontSize={'sm'}>{` (${signed(s.gap)} tricks per round)`}</Text>
+                            <TendencyGauge gap={s.gap}/>
+                        </Card>
+                    </Section>
+
+                    <Section title={'Best and worst rounds'}>
+                        <Card py={'4px'}>
+                            {rows.map(({r, worst}, i) => (
+                                <Flex key={r.round} align={'center'} gap={3} py={'10px'} borderTop={i ? '1px solid' : undefined} borderColor={'gray.200'}>
+                                    <Text as={'b'} fontFamily={'"Lucida Console", monospace'} color={'#694873'} w={'36px'} flexShrink={0}>{`R${r.round}`}</Text>
+                                    <Box flex={1} minW={0} fontSize={'sm'} lineHeight={1.3}>
+                                        <Text>{`${worst ? 'Toughest' : 'Best'} round${r.cards !== undefined ? `, ${r.cards} card${r.cards === 1 ? '' : 's'}` : ''}`}</Text>
+                                        <Text color={'#4a5568'} fontSize={'xs'}>{`called ${r.call}, won ${r.tricks}${r.dealt ? ' \u00B7 was dealer' : ''}`}</Text>
+                                    </Box>
+                                    <Text as={'b'} fontFamily={'"Lucida Console", monospace'} fontSize={'20px'}
+                                          color={worst ? '#c53030' : '#2f855a'}>{r.score}</Text>
+                                </Flex>
+                            ))}
+                        </Card>
+                    </Section>
+                </>
+            )}
+            {children}
+        </Box>
+    )
+}

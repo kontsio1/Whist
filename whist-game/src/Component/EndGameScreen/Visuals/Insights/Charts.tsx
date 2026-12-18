@@ -1,162 +1,176 @@
-import {Box, Flex, Text} from "@chakra-ui/react";
-import React from "react";
-import {Bias, RateRow, RoundResult, Streak} from "../../../../Utils/gameStats";
+import {Box, chakra, Flex, Text} from "@chakra-ui/react";
+import React, {useEffect, useState} from "react";
+import {calledWonMatrix, chunk, RateRow, roundsWhere, RoundResult} from "../../../../Utils/gameStats";
+import {signed} from "../../statsCopy";
+import {colorOf, onColor} from "./playerColors";
+import "../../stats.css";
 
-// Small, dependency-free SVG/CSS charts. They scale with their container (viewBox / percentages),
-// so they stay readable from 320px phones up to desktop and never force a sideways scroll.
+// Small, dependency-free SVG/CSS charts. They scale with their container, so they stay readable from 320px phones
+// up to desktop and never force a sideways page scroll.
 
-export const HIT = '#046865'   // brand.100
-export const MISS = '#c2410c'
-export const NEUTRAL = '#a0aec0'
-const SERIES_COLORS = ['#046865', '#694873', '#c2410c', '#2b6cb0', '#b7791f', '#718096']
+const HEAD_FONT = '"Lucida Console", "Courier New", monospace'
+const MUTED = '#4a5568'
+const TEAL = '#046865'
 
-/** A dot per finished round: filled = correct call, hollow = missed; the longest streak has a ring. */
-export const StreakStrip = ({rounds, streak}: { rounds: RoundResult[], streak: Streak }) => (
-    <Flex wrap={'wrap'} gap={'6px'} role={'img'}
-          aria-label={`${rounds.filter(r => r.hit).length} of ${rounds.length} calls correct. Longest streak ${streak.length}.`}>
-        {rounds.map(r => {
-            const inStreak = streak.startRound !== null && r.round >= streak.startRound && r.round <= (streak.endRound ?? 0)
-            return (
-                <Flex key={r.round} title={`Round ${r.round}: called ${r.call}, won ${r.tricks}`}
-                      w={'24px'} h={'24px'} borderRadius={'full'} align={'center'} justify={'center'}
-                      fontSize={'11px'} fontWeight={'bold'}
-                      bg={r.hit ? HIT : 'white'} color={r.hit ? 'white' : MISS}
-                      border={'2px solid'} borderColor={r.hit ? HIT : MISS}
-                      boxShadow={inStreak ? '0 0 0 3px #f6ad55' : undefined}>
-                    {r.hit ? '✓' : '✕'}
-                </Flex>
-            )
-        })}
+export const Avatar = ({player, name, size = 34}: { player: number, name: string, size?: number }) => (
+    <Flex aria-hidden w={`${size}px`} h={`${size}px`} flexShrink={0} borderRadius={'full'} align={'center'}
+          justify={'center'} bg={colorOf(player)} color={onColor(player)} fontFamily={HEAD_FONT} fontWeight={'bold'}
+          fontSize={`${Math.round(size * 0.42)}px`}>
+        {(name.trim()[0] ?? '?').toUpperCase()}
     </Flex>
 )
 
 /** Horizontal bars, one per row: bar length is the success rate, the text shows hits/attempts. */
 export const RateBars = ({rows, label}: { rows: RateRow[], label: (key: number) => string }) => (
-    <Box>
-        {rows.map(row => (
-            <Flex key={row.key} align={'center'} gap={2} minH={'30px'} role={'img'}
-                  aria-label={`${label(row.key)}: ${row.hits} of ${row.count} correct`}>
-                <Text w={'4.5rem'} flexShrink={0} fontSize={'sm'} aria-hidden>{label(row.key)}</Text>
-                <Box flex={1} minW={0} h={'14px'} bg={'gray.100'} borderRadius={'full'} overflow={'hidden'}>
-                    <Box h={'100%'} w={`${Math.round(row.rate * 100)}%`} bg={HIT} borderRadius={'full'}/>
+    <Flex direction={'column'} gap={'9px'}>
+        {rows.map((row, i) => (
+            <Flex key={row.key} align={'center'} gap={3} fontSize={'sm'} role={'img'}
+                  aria-label={`${label(row.key)}: ${row.hits} of ${row.count} exact`}>
+                <Text as={'b'} w={'4.2rem'} flexShrink={0} fontFamily={HEAD_FONT} aria-hidden>{label(row.key)}</Text>
+                <Box flex={1} minW={0} h={'14px'} bg={'#edf2f7'} borderRadius={'7px'} overflow={'hidden'} aria-hidden>
+                    <Box className={'stats-grow'} h={'100%'} w={`${Math.max(Math.round(row.rate * 100), 3)}%`}
+                         borderRadius={'7px'} bgGradient={'linear(to-r, #046865, #97d8c4)'}
+                         style={{animationDelay: `${i * 70}ms`}}/>
                 </Box>
-                <Text w={'5.5rem'} flexShrink={0} fontSize={'sm'} textAlign={'right'}>
-                    {`${row.hits}/${row.count} · ${Math.round(row.rate * 100)}%`}
+                <Text w={'5.6rem'} flexShrink={0} textAlign={'right'} color={MUTED} aria-hidden>
+                    {`${row.hits}/${row.count} \u00B7 ${Math.round(row.rate * 100)}%`}
                 </Text>
             </Flex>
         ))}
-    </Box>
+    </Flex>
 )
 
-/** Points per round as vertical bars; the best round is teal and the worst orange. */
-export const RoundScoreBars = ({rounds, bestRound, worstRound}: {
-    rounds: RoundResult[], bestRound: number, worstRound: number
-}) => {
-    const W = 320, H = 160, TOP = 24, BOTTOM = 22
-    const max = Math.max(...rounds.map(r => r.score), 1)
-    const slot = W / rounds.length
-    const barW = Math.min(slot * 0.7, 24)
-    const every = slot < 22 ? Math.ceil(22 / slot) : 1
+/** A ring filled to `value` (0-1) with the percentage in the middle. */
+export const AccuracyRing = ({value, caption}: { value: number, caption: string }) => {
+    const C = 2 * Math.PI * 42
+    const [shown, setShown] = useState(0)
+    useEffect(() => {
+        const id = requestAnimationFrame(() => setShown(value)) // fill after mount so it animates
+        return () => cancelAnimationFrame(id)
+    }, [value])
     return (
-        <svg viewBox={`0 0 ${W} ${H}`} width={'100%'} role={'img'} aria-label={'Points scored in each round'}>
-            {rounds.map((r, i) => {
-                const h = Math.max((r.score / max) * (H - TOP - BOTTOM), 1)
-                const x = i * slot + (slot - barW) / 2
-                const special = r.round === bestRound || r.round === worstRound
-                const fill = r.round === bestRound ? HIT : r.round === worstRound ? MISS : NEUTRAL
-                return (
-                    <g key={r.round}>
-                        <rect x={x} y={H - BOTTOM - h} width={barW} height={h} rx={2} fill={fill}>
-                            <title>{`Round ${r.round}: ${r.score} points`}</title>
-                        </rect>
-                        {special && <text x={x + barW / 2} y={H - BOTTOM - h - 4} fontSize={13} fontWeight={'bold'}
-                                          textAnchor={'middle'} fill={fill}>{r.score}</text>}
-                        {i % every === 0 && <text x={x + barW / 2} y={H - 4} fontSize={13} textAnchor={'middle'}
-                                                  fill={'#4a5568'}>{r.round}</text>}
-                    </g>
-                )
-            })}
-            <line x1={0} x2={W} y1={H - BOTTOM} y2={H - BOTTOM} stroke={'#cbd5e0'}/>
-        </svg>
-    )
-}
-
-/** One stacked bar: rounds won with fewer tricks than called / exactly as called / more than called. */
-export const BiasBar = ({bias}: { bias: Bias }) => {
-    const total = bias.over + bias.exact + bias.under
-    const parts = [
-        {label: 'Too ambitious', hint: 'fewer tricks than called', n: bias.over, color: MISS},
-        {label: 'Spot on', hint: 'exact', n: bias.exact, color: HIT},
-        {label: 'Too modest', hint: 'more tricks than called', n: bias.under, color: '#b7791f'},
-    ]
-    return (
-        <Box>
-            <Flex h={'22px'} borderRadius={'full'} overflow={'hidden'} bg={'gray.100'} role={'img'}
-                  aria-label={parts.map(p => `${p.label} ${p.n}`).join(', ')}>
-                {parts.map(p => p.n > 0 &&
-                    <Flex key={p.label} flex={p.n / total} bg={p.color} color={'white'} fontSize={'xs'}
-                          fontWeight={'bold'} align={'center'} justify={'center'}>{p.n}</Flex>)}
-            </Flex>
-            <Flex mt={2} wrap={'wrap'} columnGap={4} rowGap={1}>
-                {parts.map(p => (
-                    <Flex key={p.label} align={'center'} gap={1} fontSize={'sm'}>
-                        <Box w={'10px'} h={'10px'} borderRadius={'full'} bg={p.color}/>
-                        <Text>{`${p.label} (${p.hint})`}</Text>
-                    </Flex>
-                ))}
-            </Flex>
-        </Box>
-    )
-}
-
-export interface Series {
-    name: string
-    points: { round: number, total: number }[]
-}
-
-/** Running score of every player; the selected player is drawn thick. */
-export const CumulativeLine = ({series, highlight}: { series: Series[], highlight: string }) => {
-    const W = 320, H = 180, L = 36, R = 10, T = 12, B = 24
-    const maxRound = Math.max(...series.flatMap(s => s.points.map(p => p.round)), 1)
-    const maxTotal = Math.max(...series.flatMap(s => s.points.map(p => p.total)), 1)
-    const x = (round: number) => L + (round / maxRound) * (W - L - R)
-    const y = (total: number) => H - B - (total / maxTotal) * (H - T - B)
-    const color = (i: number) => SERIES_COLORS[i % SERIES_COLORS.length]
-    const step = Math.ceil(maxRound / 6)
-    return (
-        <Box>
-            <svg viewBox={`0 0 ${W} ${H}`} width={'100%'} role={'img'} aria-label={'Total score after each round'}>
-                {[0, 0.5, 1].map(f => (
-                    <g key={f}>
-                        <line x1={L} x2={W - R} y1={y(maxTotal * f)} y2={y(maxTotal * f)} stroke={'#e2e8f0'}/>
-                        <text x={L - 4} y={y(maxTotal * f) + 4} fontSize={13} textAnchor={'end'} fill={'#4a5568'}>
-                            {Math.round(maxTotal * f)}
-                        </text>
-                    </g>
-                ))}
-                {Array.from({length: Math.floor(maxRound / step) + 1}, (_, i) => i * step).filter(r => r > 0).map(r => (
-                    <text key={r} x={x(r)} y={H - 6} fontSize={13} textAnchor={'middle'} fill={'#4a5568'}>{r}</text>
-                ))}
-                {series.map((_, i) => i)
-                    .sort((a, b) => Number(series[a].name === highlight) - Number(series[b].name === highlight))
-                    .map(i => {
-                        const s = series[i]
-                        const strong = s.name === highlight
-                        return <polyline key={s.name} fill={'none'} stroke={color(i)} strokeLinejoin={'round'}
-                                         strokeWidth={strong ? 3.5 : 1.5} opacity={strong ? 1 : 0.7}
-                                         points={[{round: 0, total: 0}, ...s.points]
-                                             .map(p => `${x(p.round)},${y(p.total)}`).join(' ')}/>
-                    })}
+        <Box className={'stats-ring'} position={'relative'} w={'96px'} h={'96px'} flexShrink={0} role={'img'}
+             aria-label={`${Math.round(value * 100)}% ${caption}`}>
+            <svg viewBox={'0 0 100 100'} width={'100%'} height={'100%'} style={{transform: 'rotate(-90deg)'}}>
+                <circle cx={50} cy={50} r={42} fill={'none'} stroke={'#edf2f7'} strokeWidth={10}/>
+                <circle className={'fg'} cx={50} cy={50} r={42} fill={'none'} stroke={TEAL} strokeWidth={10}
+                        strokeLinecap={'round'} strokeDasharray={C} strokeDashoffset={C * (1 - shown)}/>
             </svg>
-            <Flex wrap={'wrap'} columnGap={4} rowGap={1}>
-                {series.map((s, i) => (
-                    <Flex key={s.name} align={'center'} gap={1} fontSize={'sm'}
-                          fontWeight={s.name === highlight ? 'bold' : 'normal'}>
-                        <Box w={'14px'} h={'4px'} borderRadius={'full'} bg={color(i)}/>
-                        <Text>{s.name}</Text>
-                    </Flex>
-                ))}
+            <Flex position={'absolute'} inset={0} align={'center'} justify={'center'} textAlign={'center'}
+                  fontFamily={HEAD_FONT} fontSize={'21px'} fontWeight={'bold'} color={TEAL} lineHeight={1}>
+                <span>{`${Math.round(value * 100)}%`}<Text as={'small'} display={'block'} fontSize={'11px'} mt={'2px'}
+                                                            color={MUTED} fontFamily={'body'} fontWeight={500}>{caption}</Text></span>
             </Flex>
         </Box>
     )
 }
+
+/** A bar from "calls too low" to "calls too high" with a pin at the average gap (clamped to one trick either way). */
+export const TendencyGauge = ({gap}: { gap: number }) => {
+    const [pos, setPos] = useState(50)
+    const target = 50 + Math.max(-1, Math.min(1, gap)) * 40
+    useEffect(() => {
+        const id = requestAnimationFrame(() => setPos(target))
+        return () => cancelAnimationFrame(id)
+    }, [target])
+    return (
+        <Box role={'img'} aria-label={`Average gap between calls and tricks won: ${signed(gap)} tricks per round`}>
+            <Box position={'relative'} h={'12px'} borderRadius={'7px'} mx={'6px'} mt={'26px'} mb={'6px'}
+                 bgGradient={'linear(to-r, #bfe3d6, #edf2f7 50%, #e5d9f7)'}>
+                <Box position={'absolute'} left={'50%'} top={'-4px'} bottom={'-4px'} w={'2px'} bg={'gray.500'} opacity={0.4}/>
+                <Box className={'stats-pin'} position={'absolute'} top={'-7px'} w={'26px'} h={'26px'} ml={'-13px'}
+                     borderRadius={'full'} bg={TEAL} border={'4px solid white'} boxShadow={'0 4px 10px -3px rgba(0,0,0,.5)'}
+                     style={{left: `${pos}%`}}/>
+            </Box>
+            <Flex justify={'space-between'} fontSize={'xs'} color={MUTED} px={'2px'} aria-hidden>
+                <span>calls too low</span><span>spot on</span><span>calls too high</span>
+            </Flex>
+        </Box>
+    )
+}
+
+const CELL = 44 // touch target (px); a hand with many different numbers scrolls sideways inside the card
+
+/** Rows = what was called, columns = what was won. The diagonal is every exact call. Tap a square to list its rounds. */
+export const CalledWonGrid = ({rounds}: { rounds: RoundResult[] }) => {
+    const matrix = calledWonMatrix(rounds)
+    const [sel, setSel] = useState<{ i: number, j: number } | null>(null)
+    useEffect(() => setSel(null), [rounds])
+    const cols = matrix[0]?.length ?? 0
+    const peak = Math.max(...matrix.flat(), 1)
+    const caption = (() => {
+        if (!sel) return <>The amber-edged diagonal is every exact call. Squares <b>right of it</b> are rounds won with more
+            tricks than called; <b>left of it</b>, with fewer.</>
+        const rs = roundsWhere(rounds, sel.i, sel.j)
+        return <>Called <b>{sel.i}</b>, won <b>{sel.j}</b>: <b>{rs.length}</b> time{rs.length === 1 ? '' : 's'}
+            {` (round${rs.length === 1 ? '' : 's'} ${rs.join(', ')}). `}
+            {sel.i === sel.j ? 'An exact call, +10 bonus.' : sel.i > sel.j ? `${sel.i - sel.j} too high.` : `${sel.j - sel.i} too low.`}</>
+    })()
+    return (
+        <Box>
+            <Flex justify={'space-between'} fontSize={'xs'} color={MUTED} aria-hidden>
+                <span>{'\u2193 called'}</span><span>{'won \u2192'}</span>
+            </Flex>
+            <Box overflowX={'auto'} className={'stats-scroller'} tabIndex={cols > 5 ? 0 : undefined}
+                 aria-label={'Called versus won grid'} role={'group'}>
+                <Box display={'grid'} gap={'3px'} mt={'6px'} minW={'100%'} w={'max-content'}
+                     style={{gridTemplateColumns: `16px repeat(${cols}, minmax(${CELL}px, 1fr))`}}>
+                    <span/>
+                    {(matrix[0] ?? []).map((_, j) => <Text key={`h${j}`} fontSize={'xs'} color={MUTED} textAlign={'center'} alignSelf={'center'}>{j}</Text>)}
+                    {matrix.map((row, i) => (
+                        <React.Fragment key={i}>
+                            <Text fontSize={'xs'} color={MUTED} alignSelf={'center'}>{i}</Text>
+                            {row.map((count, j) => {
+                                if (count === 0) return <span key={j}/>
+                                const strong = count / peak >= 0.5
+                                const bg = i === j ? (strong ? '#046865' : '#0b7f7a') : (strong ? '#694873' : '#8b62a0')
+                                return (
+                                    <chakra.button key={j} type={'button'} minH={`${CELL}px`} borderRadius={'8px'}
+                                                   color={'white'} fontSize={'sm'} fontWeight={'bold'} bg={bg}
+                                                   boxShadow={i === j ? 'inset 0 0 0 2px #f6ad55' : undefined}
+                                                   outline={sel?.i === i && sel?.j === j ? '3px solid #100b00' : undefined}
+                                                   outlineOffset={'1px'} aria-pressed={sel?.i === i && sel?.j === j}
+                                                   aria-label={`Called ${i}, won ${j}, ${count} time${count === 1 ? '' : 's'}`}
+                                                   onClick={() => setSel({i, j})}
+                                                   _focusVisible={{outline: '3px solid #694873', outlineOffset: '2px'}}>
+                                        {count}
+                                    </chakra.button>
+                                )
+                            })}
+                        </React.Fragment>
+                    ))}
+                </Box>
+            </Box>
+            <Text minH={'42px'} mt={3} fontSize={'sm'} color={MUTED} aria-live={'polite'}>{caption}</Text>
+        </Box>
+    )
+}
+
+export const DOTS_PER_ROW = 13
+
+/** A dot per round per player, filled when the call was exact. Long games wrap into blocks of 13 rounds. */
+export const ExactCallDots = ({names, roundNumbers, hits}: { names: string[], roundNumbers: number[], hits: boolean[][] }) => (
+    <Flex direction={'column'} gap={4} role={'img'}
+          aria-label={names.map((name, p) => `${name}: exact calls in ${roundNumbers.filter((_, i) => hits[p][i]).join(', ') || 'no rounds'}`).join('. ')}>
+        {chunk(roundNumbers.map((_, i) => i), DOTS_PER_ROW).map((block, b) => (
+            <Box key={b} display={'grid'} gap={'4px 3px'} alignItems={'center'}
+                 style={{gridTemplateColumns: `28px repeat(${DOTS_PER_ROW}, minmax(0, 1fr))`}}>
+                <span/>
+                {block.map(i => <Text key={i} fontSize={'11px'} color={MUTED} textAlign={'center'}>{roundNumbers[i]}</Text>)}
+                {block.length < DOTS_PER_ROW && <span style={{gridColumn: `span ${DOTS_PER_ROW - block.length}`}}/>}
+                {names.map((name, p) => (
+                    <React.Fragment key={p}>
+                        <Avatar player={p} name={name} size={22}/>
+                        {block.map((i, k) => (
+                            <Box key={i} justifySelf={'center'} w={'100%'} maxW={'20px'} sx={{aspectRatio: '1'}}
+                                 borderRadius={'full'} border={'2px solid'} borderColor={hits[p][i] ? 'transparent' : '#e2e8f0'}
+                                 className={hits[p][i] ? 'stats-pop' : undefined}
+                                 style={hits[p][i] ? {background: colorOf(p), animationDelay: `${k * 30 + p * 60}ms`} : undefined}/>
+                        ))}
+                        {block.length < DOTS_PER_ROW && <span style={{gridColumn: `span ${DOTS_PER_ROW - block.length}`}}/>}
+                    </React.Fragment>
+                ))}
+            </Box>
+        ))}
+    </Flex>
+)
