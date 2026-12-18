@@ -1,4 +1,4 @@
-import {callsAreValid, forbiddenCall, tricksAreValid} from "../../Utils/rules";
+import {callsAreValid, forbiddenCall, tricksAreValid} from "./autoplayRules";
 import {callsGetRequest, dealerGetRequest, scoresGetRequest, tricksGetRequest} from "../../Constants";
 import {SHOW_RECAP} from "./autoplayConfig";
 
