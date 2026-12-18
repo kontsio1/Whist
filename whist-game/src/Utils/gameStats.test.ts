@@ -84,3 +84,12 @@ test('over/under calling', () => {
 test('cumulative score', () => {
     expect(cumulativeScores(p1).map(p => p.total)).toEqual([12, 12, 26, 28, 42, 54])
 })
+
+test('works without a dealer table and skips an unfinished round in the middle', () => {
+    const noDealer = buildRounds('player1', calls, tricks)
+    expect(noDealer.every(r => r.cards === undefined)).toBe(true)
+    expect(noDealer).toHaveLength(6)
+    const gap = buildRounds('player1', calls, tricks.map(t => t.roundno === 2 ? {...t, player1: null} : t))
+    expect(gap.map(r => r.round)).toEqual([1, 3, 4, 5, 6])
+    expect(longestStreak(gap).length).toBe(2) // round 1 and 3 bridge the gap, but 4 is a miss
+})

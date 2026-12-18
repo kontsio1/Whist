@@ -1,7 +1,7 @@
 import {Box, Center, Heading, SimpleGrid, Spinner, Text} from "@chakra-ui/react";
 import React, {useEffect, useMemo, useState} from "react";
 import api from "../../api";
-import {dealerGetRequest, user} from "../../Constants";
+import {user} from "../../Constants";
 import {
     bestAndWorst, buildRounds, callBias, callBreakdown, cumulativeScores, currentStreak, DealerRow, hitRateByHandSize,
     HAND_SIZES, longestStreak, RoundRow
@@ -31,7 +31,8 @@ export const GameInsights = ({player}: { player: string }) => {
 
     useEffect(() => {
         let cancelled = false
-        Promise.all([api.get('/users'), api.get('/calls'), api.get('/tricks'), api.get('/dealer')])
+        // /dealer is optional (it 404s while empty): without it only the hand-size card disappears
+        Promise.all([api.get('/users'), api.get('/calls'), api.get('/tricks'), api.get('/dealer').catch(() => ({data: []}))])
             .then(([users, calls, tricks, dealer]) => {
                 if (!cancelled) setData({users: users.data, calls: calls.data, tricks: tricks.data, dealer: dealer.data})
             })
@@ -48,7 +49,7 @@ export const GameInsights = ({player}: { player: string }) => {
         if (!data) return undefined
         const index = data.users.findIndex(u => u.username === player)
         if (index < 0) return undefined
-        const roundsFor = (i: number) => buildRounds(`player${i + 1}`, data.calls, data.tricks, data.dealer as dealerGetRequest[])
+        const roundsFor = (i: number) => buildRounds(`player${i + 1}`, data.calls, data.tricks, data.dealer)
         const rounds = roundsFor(index)
         return {
             rounds,
@@ -69,8 +70,8 @@ export const GameInsights = ({player}: { player: string }) => {
     }
     const {rounds, streak, current, calls, byCards, bw, bias, series} = insights
     const avg = Math.abs(bias.avgDiff).toFixed(2)
-    const tendency = bias.avgDiff > 0 ? `You tend to call ${avg} too few tricks per round`
-        : bias.avgDiff < 0 ? `You tend to call ${avg} too many tricks per round` : 'Your calls are perfectly balanced'
+    const tendency = bias.avgDiff > 0 ? `${player} calls ${avg} too few tricks per round on average`
+        : bias.avgDiff < 0 ? `${player} calls ${avg} too many tricks per round on average` : 'Misses even out on average'
 
     return (
         <Box>
@@ -86,7 +87,8 @@ export const GameInsights = ({player}: { player: string }) => {
                     <RateBars rows={calls} label={k => plural(k, 'trick')}/>
                 </Card>
                 {bw && <Card title={'Best and worst rounds'}
-                             headline={`Best: round ${bw.best.round} (${bw.best.score} pts). Worst: round ${bw.worst.round} (${bw.worst.score} pts)`}>
+                             headline={bw.best.round === bw.worst.round ? `Round ${bw.best.round}: ${bw.best.score} pts`
+                                 : `Best: round ${bw.best.round} (${bw.best.score} pts). Worst: round ${bw.worst.round} (${bw.worst.score} pts)`}>
                     <RoundScoreBars rounds={rounds} bestRound={bw.best.round} worstRound={bw.worst.round}/>
                 </Card>}
                 <Card title={'Ambitious or modest?'} headline={tendency}>

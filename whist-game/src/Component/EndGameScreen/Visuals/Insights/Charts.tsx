@@ -13,7 +13,7 @@ const SERIES_COLORS = ['#046865', '#694873', '#c2410c', '#2b6cb0', '#b7791f', '#
 /** A dot per finished round: filled = correct call, hollow = missed; the longest streak has a ring. */
 export const StreakStrip = ({rounds, streak}: { rounds: RoundResult[], streak: Streak }) => (
     <Flex wrap={'wrap'} gap={'6px'} role={'img'}
-          aria-label={`Correct calls by round. Longest streak ${streak.length}.`}>
+          aria-label={`${rounds.filter(r => r.hit).length} of ${rounds.length} calls correct. Longest streak ${streak.length}.`}>
         {rounds.map(r => {
             const inStreak = streak.startRound !== null && r.round >= streak.startRound && r.round <= (streak.endRound ?? 0)
             return (
@@ -34,9 +34,9 @@ export const StreakStrip = ({rounds, streak}: { rounds: RoundResult[], streak: S
 export const RateBars = ({rows, label}: { rows: RateRow[], label: (key: number) => string }) => (
     <Box>
         {rows.map(row => (
-            <Flex key={row.key} align={'center'} gap={2} minH={'30px'}
+            <Flex key={row.key} align={'center'} gap={2} minH={'30px'} role={'img'}
                   aria-label={`${label(row.key)}: ${row.hits} of ${row.count} correct`}>
-                <Text w={'4.5rem'} flexShrink={0} fontSize={'sm'}>{label(row.key)}</Text>
+                <Text w={'4.5rem'} flexShrink={0} fontSize={'sm'} aria-hidden>{label(row.key)}</Text>
                 <Box flex={1} minW={0} h={'14px'} bg={'gray.100'} borderRadius={'full'} overflow={'hidden'}>
                     <Box h={'100%'} w={`${Math.round(row.rate * 100)}%`} bg={HIT} borderRadius={'full'}/>
                 </Box>
@@ -52,11 +52,11 @@ export const RateBars = ({rows, label}: { rows: RateRow[], label: (key: number) 
 export const RoundScoreBars = ({rounds, bestRound, worstRound}: {
     rounds: RoundResult[], bestRound: number, worstRound: number
 }) => {
-    const W = 320, H = 150, TOP = 22, BOTTOM = 18
+    const W = 320, H = 160, TOP = 24, BOTTOM = 22
     const max = Math.max(...rounds.map(r => r.score), 1)
     const slot = W / rounds.length
     const barW = Math.min(slot * 0.7, 24)
-    const every = slot < 16 ? Math.ceil(16 / slot) : 1
+    const every = slot < 22 ? Math.ceil(22 / slot) : 1
     return (
         <svg viewBox={`0 0 ${W} ${H}`} width={'100%'} role={'img'} aria-label={'Points scored in each round'}>
             {rounds.map((r, i) => {
@@ -69,9 +69,9 @@ export const RoundScoreBars = ({rounds, bestRound, worstRound}: {
                         <rect x={x} y={H - BOTTOM - h} width={barW} height={h} rx={2} fill={fill}>
                             <title>{`Round ${r.round}: ${r.score} points`}</title>
                         </rect>
-                        {special && <text x={x + barW / 2} y={H - BOTTOM - h - 4} fontSize={11} fontWeight={'bold'}
+                        {special && <text x={x + barW / 2} y={H - BOTTOM - h - 4} fontSize={13} fontWeight={'bold'}
                                           textAnchor={'middle'} fill={fill}>{r.score}</text>}
-                        {i % every === 0 && <text x={x + barW / 2} y={H - 4} fontSize={10} textAnchor={'middle'}
+                        {i % every === 0 && <text x={x + barW / 2} y={H - 4} fontSize={13} textAnchor={'middle'}
                                                   fill={'#4a5568'}>{r.round}</text>}
                     </g>
                 )
@@ -116,26 +116,26 @@ export interface Series {
 
 /** Running score of every player; the selected player is drawn thick. */
 export const CumulativeLine = ({series, highlight}: { series: Series[], highlight: string }) => {
-    const W = 320, H = 170, L = 30, R = 8, T = 10, B = 20
+    const W = 320, H = 180, L = 36, R = 10, T = 12, B = 24
     const maxRound = Math.max(...series.flatMap(s => s.points.map(p => p.round)), 1)
     const maxTotal = Math.max(...series.flatMap(s => s.points.map(p => p.total)), 1)
     const x = (round: number) => L + (round / maxRound) * (W - L - R)
     const y = (total: number) => H - B - (total / maxTotal) * (H - T - B)
     const color = (i: number) => SERIES_COLORS[i % SERIES_COLORS.length]
-    const step = Math.ceil(maxRound / 8)
+    const step = Math.ceil(maxRound / 6)
     return (
         <Box>
             <svg viewBox={`0 0 ${W} ${H}`} width={'100%'} role={'img'} aria-label={'Total score after each round'}>
                 {[0, 0.5, 1].map(f => (
                     <g key={f}>
                         <line x1={L} x2={W - R} y1={y(maxTotal * f)} y2={y(maxTotal * f)} stroke={'#e2e8f0'}/>
-                        <text x={L - 4} y={y(maxTotal * f) + 3} fontSize={10} textAnchor={'end'} fill={'#4a5568'}>
+                        <text x={L - 4} y={y(maxTotal * f) + 4} fontSize={13} textAnchor={'end'} fill={'#4a5568'}>
                             {Math.round(maxTotal * f)}
                         </text>
                     </g>
                 ))}
                 {Array.from({length: Math.floor(maxRound / step) + 1}, (_, i) => i * step).filter(r => r > 0).map(r => (
-                    <text key={r} x={x(r)} y={H - 6} fontSize={10} textAnchor={'middle'} fill={'#4a5568'}>{r}</text>
+                    <text key={r} x={x(r)} y={H - 6} fontSize={13} textAnchor={'middle'} fill={'#4a5568'}>{r}</text>
                 ))}
                 {series.map((_, i) => i)
                     .sort((a, b) => Number(series[a].name === highlight) - Number(series[b].name === highlight))

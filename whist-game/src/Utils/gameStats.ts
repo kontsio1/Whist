@@ -18,7 +18,8 @@ export const scoreFor = (call: number, tricks: number) => tricks * 2 + (call ===
 
 const isNum = (v: unknown): v is number => typeof v === 'number'
 
-/** One result per finished round (both the call and the tricks are known), in round order. */
+/** One result per finished round (both the call and the tricks are known), in round order.
+ *  Rounds are entered in order, so a skipped unfinished round only matters mid-game; a streak then bridges the gap. */
 export const buildRounds = (playerKey: string, calls: RoundRow[], tricks: RoundRow[], dealer: DealerRow[] = []): RoundResult[] => {
     const tricksByRound = new Map(tricks.map(t => [t.roundno, t[playerKey]]))
     const cardsByRound = new Map(dealer.map(d => [d.roundno, d.cards]))
