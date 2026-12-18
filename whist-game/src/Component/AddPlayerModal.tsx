@@ -31,7 +31,11 @@ export const AddPlayerModal = (props: modalProps) => {
                 <ModalCloseButton/>
                 <ModalBody>
                     <Stack spacing={3}>
-                        <Input variant='outline' placeholder='Player name' onChange={props.handleChange}/>
+                        <Input variant='outline' placeholder='Player name' onChange={props.handleChange}
+                               autoFocus enterKeyHint='done'
+                               onKeyDown={(e) => {
+                                   if (e.key === 'Enter' && !props.disabled) props.addPlayer()
+                               }}/>
                     </Stack>
                 </ModalBody>
 

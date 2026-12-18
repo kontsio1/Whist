@@ -35,7 +35,8 @@ export const GameTable = (props: gameTableProps) => {
     
     const backgroundColor = 'brand.100'
     const isMobile = useBreakpointValue({base: true, md: false}) ?? false
-    const bubbleSize = useBreakpointValue({base: 40, md: 50}) ?? 50
+    // explicit px strings: Chakra's sx treats a bare number such as 40 as a theme token (10rem)
+    const bubbleSize = useBreakpointValue({base: '44px', md: '50px'}) ?? '50px'
     const SvgContainerStyle = {
         display:"flex",
         justifyContent:"center",
@@ -96,7 +97,7 @@ export const GameTable = (props: gameTableProps) => {
     return <Table variant={'striped'} size={isMobile ? 'sm' : 'md'} style={{ position: "relative", minWidth: `${Math.max(640, props.playerNames.length * (isMobile ? 120 : 160) + 180)}px` }}>
         <Thead>
             <Tr>
-                <Th py={3}>Cards</Th>
+                <Th py={3} className={'stickyCol'}>Cards</Th>
                 <Th py={3}>Dealer</Th>
                 {
                     props.playerNames.map((name, index) => (
@@ -119,18 +120,19 @@ export const GameTable = (props: gameTableProps) => {
                                     let playerName = props.playerNames[playerNumber - 1] ? props.playerNames[playerNumber - 1].username : ""
                                     return (
                                         <React.Fragment key={`round-header-${index}`}>
-                                            <Td py={3}>{props.dealersAndCards ? props.dealersAndCards[index].cards : ""}</Td>
+                                            <Td py={3} className={'stickyCol'}>{props.dealersAndCards ? props.dealersAndCards[index].cards : ""}</Td>
                                             <Td py={3} fontSize={isMobile ? 'xs' : 'sm'}>{playerName}</Td>
                                         </React.Fragment>
                                     )
                                 default:
-                                    return <Td key={`${player}-${index}`} py={2} px={isMobile ? 1 : 2} bg={props.selectedCell &&
+                                    return <Td key={`${player}-${index}`} py={2} px={isMobile ? 1 : 2}
+                                    onClick={() => props.onClickCell({player, roundNo: index + 1})} cursor={'pointer'}
+                                    bg={props.selectedCell &&
                                     props.selectedCell.roundNo === index + 1 &&
                                     props.selectedCell.player === player
                                         ? backgroundColor
                                         : undefined}>
-                                        <div onClick={() => props.onClickCell({player, roundNo: index + 1})}
-                                             style={{...SvgContainerStyle, cursor: "pointer", whiteSpace: "nowrap"}}>
+                                        <div style={{...SvgContainerStyle, cursor: "pointer", whiteSpace: "nowrap"}}>
                                             <ScoreBubbles
                                                 size={bubbleSize}
                                                 highlighted={(index + 1 === (props.playerCalls ? props.playerCalls.length : 1))}
@@ -146,19 +148,21 @@ export const GameTable = (props: gameTableProps) => {
             ))}
             <Tr>
                 {(lastRoundNo === (props.playerCalls ? props.playerCalls.length : 1)) ? <></> : <>
-                    <Td py={3}>{newRound.card}</Td>
+                    <Td py={3} className={'stickyCol'}>{newRound.card}</Td>
                     <Td py={3}>{newRound.dealer}</Td>
                     {
                         props.playerNames?.map((user, index) => (
-                            <Td key={`new-round-${user.id ?? index}`} py={2} px={isMobile ? 1 : 2} bg={props.selectedCell &&
+                            <Td key={`new-round-${user.id ?? index}`} py={2} px={isMobile ? 1 : 2} cursor={'pointer'}
+                                onClick={() => props.onClickCell({
+                                    player: `player${index + 1}`,
+                                    roundNo: (props.playerCalls ? props.playerCalls.length + 1 : 1)
+                                })}
+                                bg={props.selectedCell &&
                             props.selectedCell.roundNo === (props.playerCalls ? props.playerCalls.length + 1 : 1) &&
                             props.selectedCell.player === `player${index + 1}`
                                 ? backgroundColor
                                 : undefined}>
-                                <div onClick={() => props.onClickCell({
-                                    player: `player${index + 1}`,
-                                    roundNo: (props.playerCalls ? props.playerCalls.length + 1 : 1)
-                                })} style={{...SvgContainerStyle, cursor: "pointer"}}>
+                                <div style={{...SvgContainerStyle, cursor: "pointer"}}>
                                     <Badge borderRadius={10} padding={1} fontSize={isMobile ? '0.65rem' : '0.75rem'}>New round</Badge>
                                 </div>
                             </Td>
@@ -169,7 +173,7 @@ export const GameTable = (props: gameTableProps) => {
         </Tbody>
         <Tfoot>
             <Tr>
-                <Th>Total:</Th>
+                <Th className={'stickyCol'}>Total:</Th>
                 <Td></Td>
                 {totalScores.map((value: number, index: number) => (
                     <Td key={`total-${index}`} style={{textAlign:"center"}} py={3}><ScoreBubble value={value}/></Td>

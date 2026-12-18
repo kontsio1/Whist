@@ -116,3 +116,33 @@ header {
     width: 100%;
   }
 }
+
+@media (max-width: 48rem) {
+  /* Score table scrolls inside its own box so the header and the Cards column stay visible */
+  .tableScroll {
+    max-height: 68vh;
+    max-height: 68dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tableScroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #edf2f7;
+  }
+
+  .tableScroll .stickyCol {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #f7fafc !important;
+    box-shadow: 1px 0 0 #e2e8f0;
+  }
+
+  .tableScroll thead th.stickyCol {
+    z-index: 3;
+    background: #edf2f7 !important;
+  }
+}

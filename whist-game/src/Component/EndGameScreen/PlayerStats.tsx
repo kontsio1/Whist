@@ -51,17 +51,17 @@ export const PlayerStats = () => {
                 <Box>
                     <VStack>
                         <Text>Overall</Text>
-                        <Tooltip label={customLabels.accuracy} placement='left'>
-                            <Text>{`Accuracy: ${stats?.accuracy}`}</Text>
+                        <Tooltip label={customLabels.accuracy} placement='top' hasArrow>
+                            <Text tabIndex={0}>{`Accuracy: ${stats?.accuracy}`}</Text>
                         </Tooltip>
-                        <Tooltip label={customLabels.precision} placement='left'>
-                            <Text>{`Precision: ${calculateAverage(stats?.precision)}`}</Text>
+                        <Tooltip label={customLabels.precision} placement='top' hasArrow>
+                            <Text tabIndex={0}>{`Precision: ${calculateAverage(stats?.precision)}`}</Text>
                         </Tooltip>
-                        <Tooltip label={customLabels.sensitivity} placement='left'>
-                            <Text>{`Sensitivity: ${calculateAverage(stats?.recall)}`}</Text>
+                        <Tooltip label={customLabels.sensitivity} placement='top' hasArrow>
+                            <Text tabIndex={0}>{`Sensitivity: ${calculateAverage(stats?.recall)}`}</Text>
                         </Tooltip>
-                        <Tooltip label={customLabels.score} placement='left'>
-                            <Text>{`Score: ${calculateAverage(stats?.F1Score)}`}</Text>
+                        <Tooltip label={customLabels.score} placement='top' hasArrow>
+                            <Text tabIndex={0}>{`Score: ${calculateAverage(stats?.F1Score)}`}</Text>
                         </Tooltip>
                     </VStack>
                     <Text mt={6} textAlign={'center'}>{`Your best call is: ${bestCall.maxIndex} calls with a score of: ${bestCall.max}`}</Text>

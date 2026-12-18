@@ -33,7 +33,7 @@ enum cellButton {
 export const CallsAndTricksModal = (props: tricksModalProps) => {
     const [loading, setLoading] = useState<boolean>(false)
     const modalSize = useBreakpointValue({base: 'full', md: 'md'})
-    const circleSize = useBreakpointValue({base: '84px', md: '100px'})
+    const circleSize = useBreakpointValue({base: '112px', md: '100px'})
 
     const submitValues = (inputStatus: cellButton) => {
         setLoading(true)
@@ -60,6 +60,7 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
             min: 0,
             max: Math.max(props.maxTricksAndCalls.calls, props.maxTricksAndCalls.tricks, 13),
             precision: 0,
+            inputMode: 'numeric',
             allowMouseWheel: true
         })
     const inc = getIncrementButtonProps()
@@ -92,14 +93,16 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
                             <Circle size={circleSize} bg='brand.200' color='black' _hover={{bg: "brand.100", color: "white"}}>
                                 {
                                     loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
-                                        <Button isLoading={loading} variant='unstyled'
+                                        <Button isLoading={loading} variant='unstyled' w='100%' h='100%' borderRadius='full'
+                                                fontSize={{base: 'lg', md: 'md'}}
                                                 onClick={() => submitValues(cellButton.tricks)}>Tricks</Button>
                                 }
                             </Circle>
                             <Circle size={circleSize} bg='brand.400' color='black' _hover={{bg: "brand.300", color: "white"}}>
                                 {
                                     loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
-                                        <Button variant='unstyled'
+                                        <Button variant='unstyled' w='100%' h='100%' borderRadius='full'
+                                                fontSize={{base: 'lg', md: 'md'}}
                                                 onClick={() => submitValues(cellButton.calls)}>Calls</Button>
                                 }
                             </Circle>

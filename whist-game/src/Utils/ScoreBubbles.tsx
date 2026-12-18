@@ -28,7 +28,7 @@ export const ScoreBubbles = (props: scoreBubbleProps) => {
         xmlSpace="preserve"
         width="100%"
         height="100%"
-        viewBox="0 0 650 650"
+        viewBox="0 0 50 50"
         {...props}
     >
         <g transform="scale(0.07)">
