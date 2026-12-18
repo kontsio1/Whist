@@ -77,11 +77,11 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
     return (
         <Modal isOpen={props.isOpen} onClose={props.onClose} isCentered size={modalSize} motionPreset={'slideInBottom'}>
             <ModalOverlay/>
-            <ModalContent>
+            <ModalContent maxH='100dvh' overflowY='auto'>
                 <ModalHeader className={'borderlessHeader'} style={{display: "inline-block"}}>
                     <p>How many?</p>
                 </ModalHeader>
-                <ModalCloseButton/>
+                <ModalCloseButton boxSize={{base: '44px', md: 8}}/>
                 <ModalBody>
                     <div style={containerStyle}>
                         <HStack maxW='300px' style={{padding: 30, width: '100%', justifyContent: 'center'}}>
@@ -89,7 +89,9 @@ export const CallsAndTricksModal = (props: tricksModalProps) => {
                             <Input size={'lg'} style={{textAlign: 'center'}} {...input}/>
                             <Button size={'lg'} {...inc}>+</Button>
                         </HStack>
-                        <Stack direction={{base: 'column', md: 'row'}} spacing={4} align={'center'}>
+                        {/* gap, not spacing: the landscape rule below flips the direction, and spacing's margins would not follow */}
+                        <Stack direction={{base: 'column', md: 'row'}} spacing={0} gap={4} align={'center'}
+                               sx={{'@media (max-height: 480px) and (orientation: landscape)': {flexDirection: 'row'}}}>
                             <Circle size={circleSize} bg='brand.200' color='black' _hover={{bg: "brand.100", color: "white"}}>
                                 {
                                     loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :

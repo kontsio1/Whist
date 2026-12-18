@@ -70,7 +70,7 @@ export const GameTable = (props: gameTableProps) => {
         get dealer() {
             if (this.roundno === 1) {
                 return <Select value={startingDealer} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onSelectDealerChange(e.target.value)}
-                               variant={'filled'} placeholder='Who deals first'>{
+                               variant={'filled'} placeholder='Who deals first' size={{base: 'lg', md: 'md'}}>{
                     props.playerNames.map((user) => (
                         <option key={user.id} value={user.id}>{user.username}</option>
                     ))

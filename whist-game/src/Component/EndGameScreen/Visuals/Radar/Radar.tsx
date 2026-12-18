@@ -1,6 +1,5 @@
 import * as d3 from 'd3';
 import {AxisConfig, INNER_RADIUS, RadarGrid} from './RadarGrid';
-import {HStack} from "@chakra-ui/react";
 
 export type Variable = "accuracy" | "precision" | "recall"
 
@@ -13,6 +12,7 @@ type DataItem<T extends string> = {
 export type Data = DataItem<Variable>[]
 
 const MARGIN = 30;
+const LABEL_ROOM = 30;
 const COLORS = [
     '#ad00ff',
     '#ff004a',
@@ -117,13 +117,15 @@ export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => 
         .text(d => d)
         .style("alignment-baseline", "middle");
 
+    // The axis labels ("precision", "recall") are wider than MARGIN, so the svg gets LABEL_ROOM of extra space on
+    // each side instead of letting them spill out and be clipped. The legend svg is laid over the top-left corner,
+    // so it takes no width and the chart still fits on a 320px phone.
+    const svgWidth = width + 2 * LABEL_ROOM;
+
     return (
-        <div>
-            <HStack>
-            {/* Visible so a long axis label ("precision") is not cut off at the svg edge: MARGIN is narrower than
-                the label. It spills into the empty legend svg beside it, so keep that free. */}
-            <svg width={width} height={height} style={{overflow: 'visible'}}>
-                <g transform={'translate(' + width / 2 + ',' + height / 2 + ')'}>
+        <div style={{position: 'relative', width: svgWidth}}>
+            <svg width={svgWidth} height={height}>
+                <g transform={'translate(' + svgWidth / 2 + ',' + height / 2 + ')'}>
                     <RadarGrid
                         outerRadius={outerRadius}
                         xScale={xScale}
@@ -132,8 +134,7 @@ export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => 
                     {allLines}
                 </g>
             </svg>
-            <svg id={"my_radar"} height='100' width='100'/>
-            </HStack>
+            <svg id={"my_radar"} height='100' width='100' style={{position: 'absolute', top: 0, left: 0}}/>
         </div>
     );
 };
