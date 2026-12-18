@@ -78,15 +78,15 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                         <Tile value={s.nearMisses} label={'missed by just one'} delay={160}/>
                     </Box>
 
-                    <Section title={'Called vs. won'} hint={'tap a square'}>
+                    <Section level={'h3'} title={'Called vs. won'} hint={'tap a square'}>
                         <Card><CalledWonGrid rounds={rounds}/></Card>
                     </Section>
 
-                    <Section title={'Success by number called'}>
+                    <Section level={'h3'} title={'Success by number called'}>
                         <Card><RateBars rows={s.byCall} label={k => `Call ${k}`}/></Card>
                     </Section>
 
-                    <Section title={'Tendency'}>
+                    <Section level={'h3'} title={'Tendency'}>
                         <Card>
                             <Text as={'b'} fontFamily={'"Lucida Console", monospace'}>{tendencyLabel(name, s.gap)}</Text>
                             <Text as={'span'} color={'#4a5568'} fontSize={'sm'}>{` (${signed(s.gap)} tricks per round)`}</Text>
@@ -94,7 +94,7 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                         </Card>
                     </Section>
 
-                    <Section title={'Best and worst rounds'}>
+                    <Section level={'h3'} title={'Best and worst rounds'}>
                         <Card py={'4px'}>
                             {rows.map(({r, worst}, i) => (
                                 <Flex key={r.round} align={'center'} gap={3} py={'10px'} borderTop={i ? '1px solid' : undefined} borderColor={'gray.200'}>

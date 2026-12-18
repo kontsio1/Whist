@@ -53,7 +53,7 @@ export const Stats = () => {
         )
     } else {
         const {names, playerRounds} = data
-        const fromUrl = playerParam ? names.indexOf(decodeURIComponent(playerParam)) : -1
+        const fromUrl = playerParam ? names.indexOf(playerParam) : -1
         const best = rankPlayers(playerRounds.map(rs => summarize(rs).total)).order[0]
         const current = selected !== null && selected < names.length ? selected : fromUrl >= 0 ? fromUrl : best
         body = (
@@ -67,7 +67,7 @@ export const Stats = () => {
                     <TabPanel px={0} pt={3}>
                         <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={setSelected}>
                             {SHOW_SKILL_SHAPE && summarize(playerRounds[current]).played > 0 && (
-                                <Section title={'Skill shape'} hint={'accuracy, precision and sensitivity'}>
+                                <Section level={'h3'} title={'Skill shape'} hint={'accuracy, precision and sensitivity'}>
                                     <Card><SkillShape player={names[current]}/></Card>
                                 </Section>
                             )}
@@ -80,7 +80,7 @@ export const Stats = () => {
 
     return (
         <Box className={'pageSection'}>
-            <Heading textAlign={'center'}>Stats</Heading>
+            <Heading as={'h1'} textAlign={'center'}>Stats</Heading>
             <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}
         </Box>
     )

@@ -99,11 +99,13 @@ export const roundsWhere = (rounds: RoundResult[], call: number, won: number): n
 export const topRounds = (rounds: RoundResult[], n: number): RoundResult[] =>
     [...rounds].sort((a, b) => b.score - a.score || a.round - b.round).slice(0, n)
 
-/** The lowest scoring round (the later round wins a tie), or null when it is one of the `topRounds`. */
+/** The lowest scoring round (the later round wins a tie), or null when it is one of the `topRounds` or no lower than
+ *  the best round (every round scored the same). */
 export const worstRound = (rounds: RoundResult[], topCount = 2): RoundResult | null => {
     if (rounds.length === 0) return null
     const worst = rounds.reduce((w, r) => (r.score <= w.score ? r : w))
-    return topRounds(rounds, topCount).includes(worst) ? null : worst
+    const top = topRounds(rounds, topCount)
+    return top.includes(worst) || worst.score >= top[0].score ? null : worst
 }
 
 export interface PlayerSummary {
@@ -193,6 +195,9 @@ export interface Award {
 }
 
 /** Awards for the game. One is left out when nobody earned it (for example no exact streak above one). */
+/** The smallest average gap (tricks per round) worth an award: it is shown with two decimals. */
+const MIN_GAP = 0.005
+
 export const buildAwards = (summaries: PlayerSummary[]): Award[] => {
     const pick = (id: AwardId, values: number[], earned: (best: number) => boolean, extra?: (w: number) => Partial<Award>): Award[] => {
         if (values.length === 0) return []
@@ -204,8 +209,8 @@ export const buildAwards = (summaries: PlayerSummary[]): Award[] => {
     return [
         ...pick('streak', summaries.map(s => s.longestStreak.length), v => v >= 2),
         ...pick('sharpshooter', summaries.map(s => s.accuracy), v => v > 0),
-        ...pick('boldest', summaries.map(s => s.gap), v => v > 1e-9),
-        ...pick('safe', summaries.map(s => -s.gap), v => v > 1e-9),
+        ...pick('boldest', summaries.map(s => s.gap), v => v >= MIN_GAP),
+        ...pick('safe', summaries.map(s => -s.gap), v => v >= MIN_GAP),
         ...pick('unlucky', summaries.map(s => s.nearMisses), v => v > 0),
         ...pick('bestRound', summaries.map(s => s.bestScore?.score ?? 0), v => v > 0, w => ({round: summaries[w].bestScore?.round})),
     ]

@@ -8,9 +8,9 @@ import {ScoreRace} from "./Visuals/Insights/ScoreRace";
 import {RoundResult} from "../../Utils/gameStats";
 import "./stats.css";
 
-export const Section = ({title, hint, children}: { title: string, hint?: string, children: React.ReactNode }) => (
+export const Section = ({title, hint, level = 'h2', children}: { title: string, hint?: string, level?: 'h2' | 'h3', children: React.ReactNode }) => (
     <Box as={'section'}>
-        <Heading as={'h3'} fontFamily={'"Lucida Console", "Courier New", monospace'} fontSize={'14px'} mt={5} mb={2}>
+        <Heading as={level} fontFamily={'"Lucida Console", "Courier New", monospace'} fontSize={'14px'} mt={5} mb={2}>
             {title}{hint && <Text as={'small'} fontFamily={'body'} fontWeight={400} color={'#4a5568'} fontSize={'12px'} ml={2}>{hint}</Text>}
         </Heading>
         {children}
@@ -78,7 +78,7 @@ export const GameTab = ({names, playerRounds}: { names: string[], playerRounds: 
                                       overflow={'hidden'} sx={{scrollSnapAlign: 'start'}}
                                       style={{background: copy.gradient, animationDelay: `${i * 70}ms`}}>
                                     {copy.icon && <Text fontSize={'30px'} lineHeight={1} aria-hidden>{copy.icon}</Text>}
-                                    <Text as={'h4'} fontWeight={'bold'} fontSize={'15px'} mt={'10px'} mb={'2px'}>{copy.title}</Text>
+                                    <Text as={'h3'} fontWeight={'bold'} fontSize={'15px'} mt={'10px'} mb={'2px'}>{copy.title}</Text>
                                     <Text fontSize={'13px'} lineHeight={1.3} opacity={0.95}>{copy.detail(a)}</Text>
                                     <Flex mt={'auto'} pt={'10px'} align={'center'} gap={2} fontWeight={'bold'} fontSize={'14px'}>
                                         <Box borderRadius={'full'} border={'2px solid rgba(255,255,255,.7)'} lineHeight={0}>

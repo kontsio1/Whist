@@ -18,19 +18,19 @@ export const AWARD_COPY: Record<AwardId, AwardCopy> = {
         detail: a => `${a.value} exact calls in a row`,
     },
     sharpshooter: {
-        icon: '\u{1F3AF}', title: 'Sharpshooter', gradient: 'linear-gradient(135deg,#046865,#0b8a85)',
+        icon: '\u{1F3AF}', title: 'Sharpshooter', gradient: 'linear-gradient(135deg,#046865,#067a76)',
         detail: a => `${Math.round(a.value * 100)}% of calls were exact`,
     },
     boldest: {
         icon: '\u{1F981}', title: 'Boldest bidder', gradient: 'linear-gradient(135deg,#694873,#8b62a0)',
-        detail: a => `Calls ${a.value.toFixed(1)} above what they win`,
+        detail: a => `Calls ${a.value.toFixed(2)} above what they win`,
     },
     safe: {
-        icon: '\u{1F634}', title: 'Plays it safe', gradient: 'linear-gradient(135deg,#1f7560,#2f8f77)',
-        detail: a => `Calls ${a.value.toFixed(1)} below what they win`,
+        icon: '\u{1F634}', title: 'Plays it safe', gradient: 'linear-gradient(135deg,#1f7560,#26806a)',
+        detail: a => `Calls ${a.value.toFixed(2)} below what they win`,
     },
     unlucky: {
-        icon: '\u{1F62C}', title: 'So unlucky', gradient: 'linear-gradient(135deg,#8a5a14,#b7791f)',
+        icon: '\u{1F62C}', title: 'So unlucky', gradient: 'linear-gradient(135deg,#8a5a14,#9a6516)',
         detail: a => `Missed the call by just one, ${times(a.value)}`,
     },
     bestRound: {

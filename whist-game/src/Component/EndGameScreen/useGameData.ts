@@ -9,7 +9,9 @@ export type GameData =
 
 const LIMIT = {timeout: 15000} // show the error state instead of an endless skeleton when the server does not answer
 
-const notFoundAsEmpty = (e: any) => e?.response?.status === 404 ? {data: []} : Promise.reject(e)
+// A database that has never held a game has no tables yet, so the server answers 404/500 to every request.
+// For /users that means "no game yet"; a network error or timeout (no response) is still a real failure.
+const noGameYet = (e: any) => [404, 500].includes(e?.response?.status) ? {data: [] as user[]} : Promise.reject(e)
 
 /** Loads the game from the existing endpoints: users, calls, tricks and (optionally) the dealer table. */
 export const useGameData = (): { data: GameData, reload: () => void } => {
@@ -19,18 +21,21 @@ export const useGameData = (): { data: GameData, reload: () => void } => {
     useEffect(() => {
         let cancelled = false
         setData({status: 'loading'})
-        Promise.all([
-            api.get<user[]>('/users', LIMIT).catch(notFoundAsEmpty), // 404 while there are no players yet
-            api.get<RoundRow[]>('/calls', LIMIT),
-            api.get<RoundRow[]>('/tricks', LIMIT),
-            api.get<DealerRow[]>('/dealer', LIMIT).catch(() => ({data: [] as DealerRow[]})), // optional: only adds hand sizes and dealers
-        ]).then(([users, calls, tricks, dealer]) => {
-            if (cancelled) return
-            const names = users.data.map(u => u.username)
+        const load = async (): Promise<GameData> => {
+            // /users is the gate: without players there is nothing to ask the other endpoints for
+            const users = (await api.get<user[]>('/users', LIMIT).catch(noGameYet)).data
+            if (users.length === 0) return {status: 'ready', names: [], playerRounds: []}
+            const [calls, tricks, dealer] = await Promise.all([
+                api.get<RoundRow[]>('/calls', LIMIT),
+                api.get<RoundRow[]>('/tricks', LIMIT),
+                api.get<DealerRow[]>('/dealer', LIMIT).catch(() => ({data: [] as DealerRow[]})), // optional: only adds hand sizes and dealers
+            ])
+            const names = users.map(u => u.username)
             // the player in position n is stored in column player<n>, like the server's /stats/:player route
             const playerRounds = names.map((_, i) => buildRounds(`player${i + 1}`, calls.data, tricks.data, dealer.data))
-            setData({status: 'ready', names, playerRounds})
-        }).catch(e => {
+            return {status: 'ready', names, playerRounds}
+        }
+        load().then(result => !cancelled && setData(result)).catch(e => {
             console.log('Could not load the statistics', e)
             if (!cancelled) setData({status: 'error'})
         })

@@ -16,7 +16,7 @@ export const Avatar = ({player, name, size = 34}: { player: number, name: string
     <Flex aria-hidden w={`${size}px`} h={`${size}px`} flexShrink={0} borderRadius={'full'} align={'center'}
           justify={'center'} bg={colorOf(player)} color={onColor(player)} fontFamily={HEAD_FONT} fontWeight={'bold'}
           fontSize={`${Math.round(size * 0.42)}px`}>
-        {(name.trim()[0] ?? '?').toUpperCase()}
+        {(Array.from(name.trim())[0] ?? '?').toUpperCase()}
     </Flex>
 )
 

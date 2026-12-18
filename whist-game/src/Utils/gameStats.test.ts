@@ -99,7 +99,8 @@ test('best and worst rounds', () => {
     // all equal: the later round counts as the worst, so it is not also listed as best
     const flat = [1, 2, 3].map(round => ({...p1[0], round}))
     expect(topRounds(flat, 2).map(r => r.round)).toEqual([1, 2])
-    expect(worstRound(flat)!.round).toBe(3)
+    expect(worstRound(flat)).toBeNull() // ...but a worst round that scored no less than the best is not worth showing
+    expect(worstRound([...flat, {...p1[1], round: 4}])!.round).toBe(4)
 })
 
 test('summary of a player', () => {
@@ -178,6 +179,9 @@ test('awards: ties share an award and awards nobody earned are left out', () => 
 test('awards: streak and "plays it safe" appear when earned; nothing for an empty game', () => {
     expect(buildAwards(sums.map(s => ({...s, longestStreak: {length: 3, startRound: 1, endRound: 3}}))).map(a => a.id)).toContain('streak')
     expect(buildAwards([{...sums[0], gap: -0.5}, sums[1]]).find(a => a.id === 'safe')).toMatchObject({winners: [0], value: 0.5})
+    // a gap too small to show with two decimals earns nothing; a visible one does
+    expect(buildAwards([{...sums[0], gap: 0.004}, sums[1]]).map(a => a.id)).not.toContain('boldest')
+    expect(buildAwards([{...sums[0], gap: 0.04}, sums[1]]).find(a => a.id === 'boldest')).toMatchObject({winners: [0], value: 0.04})
     expect(buildAwards([summarize([]), summarize([])])).toEqual([])
     expect(buildAwards([])).toEqual([])
 })

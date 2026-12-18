@@ -1,6 +1,6 @@
-import {Box, chakra, Flex, Text} from "@chakra-ui/react";
+import {Box, chakra, Flex, Text, VisuallyHidden} from "@chakra-ui/react";
 import * as d3 from "d3";
-import React, {useRef, useState} from "react";
+import React, {useLayoutEffect, useRef, useState} from "react";
 import {Race} from "../../../../Utils/gameStats";
 import {colorOf} from "./playerColors";
 import "../../stats.css";
@@ -19,6 +19,8 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
     const [active, setActive] = useState<number | null>(null) // index into race.totals: 1 = after the first round
     const [highlight, setHighlight] = useState<number | null>(null)
     const svgRef = useRef<SVGSVGElement>(null)
+    const boxRef = useRef<HTMLDivElement>(null)
+    const tipRef = useRef<HTMLDivElement>(null)
 
     const yScale = d3.scaleLinear().domain([0, Math.max(...race.totals.flat(), 1)]).nice(4).range([H - BOTTOM, TOP])
     const x = (i: number) => LEFT + ((W - LEFT - RIGHT) * i) / Math.max(rounds, 1)
@@ -41,11 +43,19 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
 
     const order = active === null ? [] : names.map((_, p) => p).sort((a, b) => race.totals[active][b] - race.totals[active][a] || a - b)
     const cards = active === null ? undefined : race.cards[active - 1]
-    const tipLeft = active === null ? 50 : Math.max(26, Math.min(74, (x(active) / W) * 100))
+    // centre the tooltip on the chosen round but keep it inside the chart's box, whatever its width
+    useLayoutEffect(() => {
+        const box = boxRef.current, tip = tipRef.current
+        if (active === null || !box || !tip) return
+        const wanted = (x(active) / W) * box.clientWidth - tip.offsetWidth / 2
+        tip.style.left = `${Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, wanted))}px`
+    }) // eslint-disable-line react-hooks/exhaustive-deps
+    const summary = active === null ? '' :
+        `Round ${race.rounds[active - 1]}: ${order.map(p => `${names[p]} ${race.totals[active][p]}`).join(', ')}`
 
     return (
         <Box>
-            <Box className={'stats-race'} position={'relative'} tabIndex={0} role={'group'}
+            <Box ref={boxRef} className={'stats-race'} position={'relative'} tabIndex={0} role={'group'}
                  aria-label={`Score race. Final totals: ${names.map((n, p) => `${n} ${race.totals[rounds][p]}`).join(', ')}. Use the left and right arrow keys to compare rounds.`}
                  onPointerDown={scrub}
                  onPointerMove={scrub}
@@ -74,10 +84,10 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
                                               strokeWidth={1.5} strokeDasharray={'3 3'}/>}
                 </svg>
                 {active !== null && (
-                    <Box position={'absolute'} top={'-6px'} pointerEvents={'none'} zIndex={3} bg={'#100b00'} color={'white'}
+                    <Box ref={tipRef} position={'absolute'} top={'-6px'} left={0} pointerEvents={'none'} zIndex={3} bg={'#100b00'} color={'white'}
                          borderRadius={'12px'} px={'10px'} py={'8px'} fontSize={'12px'} minW={'112px'} maxW={'11rem'}
                          boxShadow={'0 10px 20px -8px rgba(0,0,0,.5)'}
-                         style={{left: `${tipLeft}%`, transform: 'translateX(-50%)'}}>
+                         >
                         <Text as={'b'} display={'block'} mb={'3px'} whiteSpace={'nowrap'} fontFamily={'"Lucida Console", "Courier New", monospace'}>
                             {`Round ${race.rounds[active - 1]}${cards !== undefined ? ` (${cards} card${cards === 1 ? '' : 's'})` : ''}`}
                         </Text>
@@ -94,6 +104,7 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
                     </Box>
                 )}
             </Box>
+            <VisuallyHidden aria-live={'polite'}>{summary}</VisuallyHidden>
             <Flex wrap={'wrap'} gap={'6px'} mt={2}>
                 {names.map((name, p) => (
                     <chakra.button key={p} type={'button'} display={'flex'} alignItems={'center'} gap={'6px'} minH={'44px'}
