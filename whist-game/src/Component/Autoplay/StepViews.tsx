@@ -83,7 +83,7 @@ export const PlayView = ({data, pos}: {data: GameData, pos: Position}) => {
                 {orderOf(data, pos.round).map((player, k) => (
                     <div key={player} className="apCallCard" style={{animationDelay: `${k * 70}ms`}}>
                         <Avatar name={data.playerNames[player]} player={player} small/>
-                        <span>{data.playerNames[player]}</span>
+                        <span title={data.playerNames[player]}>{data.playerNames[player]}</span>
                         <b>{callOf(data, pos.round, player) ?? '-'}</b>
                     </div>
                 ))}

@@ -210,17 +210,17 @@
 .apRail i.now::before { background: var(--ap-teal); transform: scaleY(1.5); }
 .apView:focus { outline: none; }
 
-/* touch-action only combines up to the nearest scroll container, so every element says it: vertical pans scroll, horizontal ones are ours (swipe) */
-.autoplay, .autoplay * { touch-action: pan-y; }
+/* touch-action only combines up to the nearest scroll container, so every element says it: vertical pans scroll, two fingers still zoom, horizontal drags are ours (swipe) */
+.autoplay, .autoplay * { touch-action: pan-y pinch-zoom; }
 /* a step taller than the screen scrolls; its parts keep their shape */
 .apView > * { flex-shrink: 0; }
 /* long names: one line with an ellipsis */
-.apTitle span, .apRailLabel span, .apCallCard span, .apCtaLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apTitle span, .apRailLabel span, .apCallCard span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .apTitle span { display: block; }
 .apRailLabel span:first-child { min-width: 0; margin-right: 8px; }
 .apRailLabel span:last-child { flex: 0 0 auto; }
-.apCtaLabel { min-width: 0; }
+.apCtaLabel { min-width: 0; display: flex; }
+.apCtaLabel .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.apCtaLabel .rest { white-space: nowrap; flex: 0 0 auto; }
 .apCallCard span { flex: 1; }
-.apPodium > div.p0, .apPodium > div.p1 { color: #fff; }
-.apPodium > div.p2, .apPodium > div.p3 { color: var(--ap-ink); }
-.apPodium > div b, .apPodium > div small { color: inherit; }
+.apPodium > div b, .apPodium > div small { color: inherit; } /* the bars set the text colour; keep it for the score and name */

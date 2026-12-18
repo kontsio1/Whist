@@ -63,7 +63,10 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
     const name = data.playerNames[entry.player]
     // on a small screen with many cards, bring the number that matters (the locked or the only valid one) into view
     useEffect(() => {
-        grid.current?.querySelector('.lock, .must')?.scrollIntoView?.({block: 'center'})
+        // only the step itself scrolls (scrollIntoView would also move the clipped parents sideways during the slide-in)
+        const target = grid.current?.querySelector<HTMLElement>('.lock, .must')
+        const view = grid.current?.closest<HTMLElement>('.apView')
+        if (target && view) view.scrollTop = target.offsetTop - view.clientHeight / 2 + target.offsetHeight / 2
     }, [])
     const {cards, kind} = entry
     const isCall = kind === 'call'
@@ -93,7 +96,7 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
         <>
             <div className="apWho">
                 <Avatar name={name} player={entry.player}/>
-                <h2>{name}</h2>
+                <h2 title={name}>{name}</h2>
                 <p>{isCall ? 'How many tricks will you win?' : 'How many tricks did you win?'}</p>
                 {!isCall ? <span className="apTag">Called {entry.called ?? '-'}</span>
                     : entry.isLast ? <span className="apTag">Dealer calls last</span> : null}

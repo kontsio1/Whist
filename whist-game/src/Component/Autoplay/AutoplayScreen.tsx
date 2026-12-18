@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {ReactNode, useEffect, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {useToast} from "@chakra-ui/react";
 import {ONE_TAP_ENTRY, SHOW_RECAP} from "./autoplayConfig";
@@ -174,16 +174,17 @@ export const AutoplayScreen = () => {
         trick: `${data.playerNames[orderOf(data, pos.round)[s.player]]} tricks`, recap: 'Scores', end: ''
     }[s.kind])
 
-    let cta: {label: string, disabled?: boolean, onClick: () => void, extra?: JSX.Element}
+    let cta: {label: ReactNode, disabled?: boolean, onClick: () => void, extra?: JSX.Element}
     switch (pos.kind) {
         case 'deal':
             cta = {label: pos.round === 1 && !dealerPicked ? 'Choose a dealer' : 'Cards dealt, start calls', onClick: goNext}
             break
         case 'call':
         case 'trick': {
-            const verb = pos.kind === 'call' ? 'calls' : 'won'
             const value = pending ?? entry?.value
-            cta = {label: value === undefined ? 'Pick a number' : `${name} ${verb} ${value}`, onClick: goNext}
+            // the number comes first and the name is what gets cut, so a long name never hides what is being confirmed
+            cta = {label: value === undefined ? 'Pick a number'
+                : <><span className="rest">{pos.kind === 'call' ? 'Call' : 'Won'} {value} for&nbsp;</span><span className="nm">{name}</span></>, onClick: goNext}
             break
         }
         case 'play':
