@@ -120,7 +120,7 @@ export const Radar = ({width, height, data, axisConfig, legend}: RadarProps) => 
     return (
         <div>
             <HStack>
-            <svg width={width} height={height}>
+            <svg width={width} height={height} style={{overflow: 'visible'}}>
                 <g transform={'translate(' + width / 2 + ',' + height / 2 + ')'}>
                     <RadarGrid
                         outerRadius={outerRadius}
