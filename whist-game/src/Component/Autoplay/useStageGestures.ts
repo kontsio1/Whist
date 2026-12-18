@@ -1,16 +1,25 @@
 import {PointerEvent, useRef} from "react";
 import {SWIPE_BACK} from "./autoplayConfig";
 
-const SWIPE_DISTANCE = 70
-const TAP_SLOP = 10
+export const SWIPE_DISTANCE = 70
+export const TAP_SLOP = 10
 // taps on these never move the game on
 const INTERACTIVE = 'button, a, input, select, textarea, [data-no-advance]'
 
-// One finger (or mouse) on the stage: a short press on empty space is a tap (onTap), a mostly horizontal
-// drag in the SWIPE_BACK direction is a swipe back. Buttons keep their own taps.
+export type Gesture = 'swipe-back' | 'tap' | 'none'
+
+// A mostly horizontal drag in the swipe-back direction is a swipe back; a short press on empty space is a tap.
+export const classifyGesture = (dx: number, dy: number, onInteractive: boolean,
+                                swipeBack: 'left' | 'right' = SWIPE_BACK): Gesture => {
+    const sign = swipeBack === 'left' ? -1 : 1
+    if (Math.sign(dx) === sign && Math.abs(dx) >= SWIPE_DISTANCE && Math.abs(dx) > 1.5 * Math.abs(dy)) return 'swipe-back'
+    if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP && !onInteractive) return 'tap'
+    return 'none'
+}
+
+// One finger (or mouse) on the stage. Buttons keep their own taps.
 export const useStageGestures = (onTap: () => void, onSwipeBack: () => void) => {
     const start = useRef<{x: number, y: number} | null>(null)
-    const sign = SWIPE_BACK === 'left' ? -1 : 1
 
     return {
         onPointerDown: (e: PointerEvent) => {
@@ -20,14 +29,9 @@ export const useStageGestures = (onTap: () => void, onSwipeBack: () => void) => 
             const from = start.current
             start.current = null
             if (!from) return
-            const dx = e.clientX - from.x
-            const dy = e.clientY - from.y
-            if (Math.sign(dx) === sign && Math.abs(dx) >= SWIPE_DISTANCE && Math.abs(dx) > 1.5 * Math.abs(dy)) {
-                onSwipeBack()
-            } else if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP
-                && !(e.target as HTMLElement).closest(INTERACTIVE)) {
-                onTap()
-            }
+            const gesture = classifyGesture(e.clientX - from.x, e.clientY - from.y, !!(e.target as HTMLElement).closest(INTERACTIVE))
+            if (gesture === 'swipe-back') onSwipeBack()
+            else if (gesture === 'tap') onTap()
         },
         onPointerCancel: () => {
             start.current = null

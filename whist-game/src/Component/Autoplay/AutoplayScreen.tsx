@@ -11,6 +11,7 @@ import {DealView, EndActions, EndView, PlayView, RecapView} from "./StepViews";
 import {Icon, plural} from "./parts";
 import {useAutoplayGame} from "./useAutoplayGame";
 import {useStageGestures} from "./useStageGestures";
+import {useWindowWidth} from "./useWindowWidth";
 import "./Autoplay.css";
 
 // Where you were, so the table and back lands on the same step. It is only used if the game has got that far.
@@ -30,7 +31,11 @@ export const AutoplayScreen = () => {
     const [saving, setSaving] = useState(false)
     const [pending, setPending] = useState<number>()
     const [dealerPicked, setDealerPicked] = useState(false)
-    const autoAdvance = useRef(false)
+    const stage = useRef<HTMLDivElement>(null)
+    const firstStep = useRef(true)
+    const latest = useRef<{data?: typeof data, pos?: Position, dealerPicked: boolean}>({dealerPicked: false})
+    const oneTapTimer = useRef<ReturnType<typeof setTimeout>>()
+    const width = useWindowWidth()
     const toast = useToast()
 
     useEffect(() => {
@@ -56,11 +61,15 @@ export const AutoplayScreen = () => {
         return () => clearTimeout(timer)
     }, [waitsForScores, reload])
 
+    latest.current = {data, pos, dealerPicked}
+    useEffect(() => () => clearTimeout(oneTapTimer.current), [])
+
     const players = data?.playerNames.length ?? 0
     const entry = data && pos && (pos.kind === 'call' || pos.kind === 'trick') ? entryState(data, pos) : undefined
     const ready = !!data && !!pos && !saving && canAdvance(data, pos, dealerPicked)
 
     const go = (target: Position, how: 'fwd' | 'back') => {
+        clearTimeout(oneTapTimer.current)
         setDirection(how)
         setPending(undefined)
         setPos(target)
@@ -89,26 +98,33 @@ export const AutoplayScreen = () => {
         }
     }
     const pick = async (value: number) => {
-        if (!pos || (pos.kind !== 'call' && pos.kind !== 'trick') || !entry) return
+        if (saving || !pos || (pos.kind !== 'call' && pos.kind !== 'trick') || !entry) return
         setPending(value)
         const done = await save(() => pos.kind === 'call'
             ? setCall(pos.round, entry.player, value) : setTrick(pos.round, entry.player, value))
-        autoAdvance.current = done && ONE_TAP_ENTRY
+        if (!done || !ONE_TAP_ENTRY) return
+        // one-tap entry: a moment later (so the pick is seen), move on if it is still the same step and valid
+        oneTapTimer.current = setTimeout(() => {
+            const {data: d, pos: p, dealerPicked: picked} = latest.current
+            if (d && p && p.round === pos.round && p.kind === pos.kind && p.player === pos.player && canAdvance(d, p, picked)) {
+                go(next(p, d), 'fwd')
+            }
+        }, 380)
     }
     const pickDealer = async (player: number) => {
         setDealerPicked(true)
         if (!(await save(() => setDealer(player)))) setDealerPicked(false)
     }
 
-    // one-tap entry: once the server has the number, move on (a moment later, so the pick is seen)
-    useEffect(() => {
-        if (!autoAdvance.current || !data || !pos || saving || !canAdvance(data, pos, dealerPicked)) return
-        autoAdvance.current = false
-        const timer = setTimeout(() => go(next(pos, data), 'fwd'), 380)
-        return () => clearTimeout(timer)
-    })
-
     const gestures = useStageGestures(goNext, goBack)
+
+    // a new step: move focus to it so a screen reader says what it is (not on the first screen)
+    const stepKey = pos ? `${pos.round}-${pos.kind}-${pos.player}` : ''
+    useEffect(() => {
+        if (!stepKey) return
+        if (firstStep.current) firstStep.current = false
+        else stage.current?.focus({preventScroll: true})
+    }, [stepKey])
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -116,7 +132,7 @@ export const AutoplayScreen = () => {
             if (target.closest?.('input, select, textarea')) return
             if (e.key === 'ArrowLeft') goBack()
             else if (e.key === 'Enter' && !target.closest?.('button, a')) goNext()
-            else if (/^[0-9]$/.test(e.key)) document.querySelector<HTMLButtonElement>(`.apNum[data-n="${e.key}"]`)?.click()
+            else if (/^[0-9]$/.test(e.key) && !document.querySelector('.apNum[data-n="10"]')) document.querySelector<HTMLButtonElement>(`.apNum[data-n="${e.key}"]`)?.click()
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
@@ -144,8 +160,9 @@ export const AutoplayScreen = () => {
     }
 
     const steps = stepsOf(players)
+    // the rail only takes taps when every segment is at least 44px wide; on a phone the back arrow and swipe do the job
+    const railTappable = (Math.min(width, 700) - 36 - 4 * (steps.length + 3)) / steps.length >= 44
     const index = stepIndex(pos, players)
-    const cards = cardsIn(data, pos.round)
     const dealer = dealerIn(data, pos.round)
     const isEnd = pos.kind === 'end'
     const isLastRound = pos.round >= lastRound(data)
@@ -197,13 +214,15 @@ export const AutoplayScreen = () => {
             </div>
             {!isEnd && (
                 <>
-                    <div className="apRail">
+                    <div className={`apRail${railTappable ? '' : ' flat'}`}>
                         {steps.map((s, i) => (
                             <span key={i} style={{display: 'contents'}}>
                                 {(i === 1 || i === players + 1 || i === players + 2 || (SHOW_RECAP && i === steps.length - 1)) && <span className="gap"/>}
-                                <button type="button" aria-label={stepLabel(s)} aria-current={i === index ? 'step' : undefined}
-                                        className={i < index ? 'done' : i === index ? 'now' : 'todo'}
-                                        disabled={i >= index || saving} onClick={() => go({...s, round: pos.round}, 'back')}/>
+                                {railTappable
+                                    ? <button type="button" aria-label={stepLabel(s)} aria-current={i === index ? 'step' : undefined}
+                                              className={i < index ? 'done' : i === index ? 'now' : 'todo'}
+                                              disabled={i >= index || saving} onClick={() => go({...s, round: pos.round}, 'back')}/>
+                                    : <i aria-hidden="true" className={i < index ? 'done' : i === index ? 'now' : 'todo'}/>}
                             </span>
                         ))}
                     </div>
@@ -211,9 +230,10 @@ export const AutoplayScreen = () => {
                 </>
             )}
             <div className="apViewWrap">
-                <div key={`${pos.round}-${pos.kind}-${pos.player}`} className={`apView in-${direction}`}>
+                <div key={stepKey} ref={stage} tabIndex={-1} role="region" aria-label={`${stepLabel(pos) || 'Game over'}, round ${pos.round}`}
+                     className={`apView in-${direction}`}>
                     {pos.kind === 'deal' && <DealView data={data} pos={pos} dealerPicked={dealerPicked} onPickDealer={pickDealer}/>}
-                    {entry && <NumbersView data={data} pos={pos} entry={entry} shown={pending ?? entry.value} onPick={pick}/>}
+                    {entry && <NumbersView data={data} pos={pos} entry={entry} shown={pending ?? entry.value} onPick={pick} busy={saving}/>}
                     {pos.kind === 'play' && <PlayView data={data} pos={pos}/>}
                     {pos.kind === 'recap' && <RecapView data={data} pos={pos}/>}
                     {isEnd && <EndView data={data}/>}

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import api from "../../api";
 import {GameData} from "./autoplayFlow";
 
@@ -33,9 +33,13 @@ export const useAutoplayGame = () => {
         reload()
     }, [reload])
 
+    // the server works the scores out a moment after a write, so look once more shortly afterwards
+    const mounted = useRef(true)
+    useEffect(() => () => { mounted.current = false }, [])
     const write = async (path: string, body: object) => {
         await api.post(path, body)
         await reload()
+        setTimeout(() => mounted.current && reload(), 800)
     }
     // choosing the first dealer rebuilds the server's dealer table
     const setDealer = (player: number) => write("/dealer", {firstToDeal: player})

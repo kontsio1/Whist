@@ -203,3 +203,9 @@
 @media (prefers-reduced-motion: reduce) {
   .autoplay *, .autoplay *::before, .autoplay *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.apRail.flat { min-height: 30px; padding-top: 8px; }
+.apRail i { flex: 1; height: 22px; position: relative; min-width: 0; }
+.apRail i::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 5px; border-radius: 3px; background: var(--ap-line); transition: background .3s, transform .3s var(--ap-ease); }
+.apRail i.done::before { background: var(--ap-mint); }
+.apRail i.now::before { background: var(--ap-teal); transform: scaleY(1.5); }
+.apView:focus { outline: none; }

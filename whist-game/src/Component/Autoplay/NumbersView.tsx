@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {EntryState, GameData, isAllowed, pointsFor, Position} from "./autoplayFlow";
+import {checkEntry, EntryState, GameData, pointsFor, Position} from "./autoplayFlow";
 import {Avatar, Icon, plural} from "./parts";
 
 interface NumbersViewProps {
@@ -9,6 +9,8 @@ interface NumbersViewProps {
     // the number shown as chosen, which can be ahead of what the server has confirmed
     shown?: number
     onPick: (value: number) => void
+    // a pick is being saved: more taps wait
+    busy?: boolean
 }
 
 const Segments = ({total, filled, pending}: {total: number, filled: number, pending: number}) => (
@@ -53,7 +55,7 @@ const chipFor = (entry: EntryState, name: string, shown: number | undefined, tur
 }
 
 // One call or trick: big number buttons, the rule chip, and (for tricks) the points it earns.
-export const NumbersView = ({data, pos, entry, shown, onPick}: NumbersViewProps) => {
+export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersViewProps) => {
     const [refusal, setRefusal] = useState<Message>()
     const [refusals, setRefusals] = useState(0)
     const [shaking, setShaking] = useState<number>()
@@ -62,19 +64,20 @@ export const NumbersView = ({data, pos, entry, shown, onPick}: NumbersViewProps)
     const isCall = kind === 'call'
     const columns = Math.min(cards + 1, cards + 1 <= 6 ? 3 : 4)
 
-    const refuse = (n: number) => {
+    const refuse = (n: number, why?: string) => {
         const left = cards - entry.taken
         setRefusal(isCall
-            ? {tone: 'bad', icon: 'stop', title: `${n} isn't allowed`,
-                text: `The dealer can't make the calls add up to exactly ${cards}. Pick another number.`}
+            ? {tone: 'bad', icon: 'stop', title: `${n} isn't allowed`, text: why ?? `Pick another number.`}
             : {tone: 'bad', icon: 'stop',
                 title: entry.required !== null ? `It has to be ${entry.required}` : `Only ${plural(Math.max(left, 0), 'trick')} left`,
-                text: `Tricks must add up to ${cards}.`})
+                text: why ?? `Tricks must add up to ${cards}.`})
         setShaking(n)
         setRefusals((count) => count + 1)
     }
     const pick = (n: number) => {
-        if (!isAllowed(entry, n)) return refuse(n)
+        const verdict = checkEntry(entry, n)
+        if (!verdict.ok) return refuse(n, verdict.message)
+        if (busy) return
         setRefusal(undefined)
         onPick(n)
     }
@@ -90,11 +93,11 @@ export const NumbersView = ({data, pos, entry, shown, onPick}: NumbersViewProps)
                 {!isCall ? <span className="apTag">Called {entry.called ?? '-'}</span>
                     : entry.isLast ? <span className="apTag">Dealer calls last</span> : null}
             </div>
-            <div className="apGrid" data-no-advance role="group" aria-label={`${name}'s ${isCall ? 'call' : 'tricks'}`}
+            <div className="apGrid" data-no-advance role="group" aria-busy={busy || undefined} aria-label={`${name}'s ${isCall ? 'call' : 'tricks'}`}
                  style={{gridTemplateColumns: `repeat(${columns}, 1fr)`}}>
                 {Array.from({length: cards + 1}, (_, n) => {
                     const locked = isCall && n === entry.forbidden
-                    const blocked = !isCall && !isAllowed(entry, n)
+                    const blocked = !isCall && !checkEntry(entry, n).ok
                     const must = !isCall && entry.required === n && shown !== n
                     return (
                         <button key={n} data-n={n} type="button"

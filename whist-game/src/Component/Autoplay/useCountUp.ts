@@ -10,12 +10,12 @@ export const useCountUp = (target: number, reduceMotion: boolean, start = 0, del
             setShown(target)
             return
         }
-        const start = from.current
+        const origin = from.current
         const t0 = performance.now()
         let frame = 0
         const tick = (t: number) => {
             const k = Math.max(0, Math.min(1, (t - t0 - delay) / 700))
-            const value = Math.round(start + (target - start) * k * (2 - k))
+            const value = Math.round(origin + (target - origin) * k * (2 - k))
             from.current = value
             setShown(value)
             if (k < 1) frame = requestAnimationFrame(tick)

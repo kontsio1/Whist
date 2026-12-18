@@ -1,4 +1,4 @@
-import {callsAreValid, forbiddenCall, tricksAreValid} from "./autoplayRules";
+import {Cell, checkCall, checkTrick, forbiddenCall, requiredTricks, RuleResult} from "../../Utils/gameRules";
 import {callsGetRequest, dealerGetRequest, scoresGetRequest, tricksGetRequest} from "../../Constants";
 import {SHOW_RECAP} from "./autoplayConfig";
 
@@ -133,6 +133,8 @@ export interface EntryState {
     isLast: boolean
     value?: number
     called?: number // tricks step: what this player called
+    // what the others have entered: only those who play before this player count, the rest are still empty
+    others: Cell[]
     // calls: the number the last caller may not call
     forbidden: number | null
     // tricks: what the others have taken so far, and what the last player has to take
@@ -141,33 +143,32 @@ export interface EntryState {
     valid: boolean
 }
 
+const verdictFor = (entry: Pick<EntryState, 'kind' | 'cards' | 'others'>, value: number): RuleResult =>
+    entry.kind === 'call' ? checkCall(entry.cards, entry.others, value) : checkTrick(entry.cards, entry.others, value)
+
 export const entryState = (data: GameData, pos: Position): EntryState => {
     const n = data.playerNames.length
     const cards = cardsIn(data, pos.round)
-    const player = orderOf(data, pos.round)[pos.player]
+    const order = orderOf(data, pos.round)
+    const player = order[pos.player]
     const isLast = pos.player === n - 1
     const kind = pos.kind === 'call' ? 'call' : 'trick'
     const read = kind === 'call' ? callOf : trickOf
-    const before = known(inTurns(data, pos.round, read).slice(0, pos.player))
+    const turns = inTurns(data, pos.round, read)
+    // the shared rules look at everybody else; going back must not count the ones who play later
+    const others: Cell[] = [...turns.slice(0, pos.player), ...Array(n - 1 - pos.player).fill(null)]
     const value = read(data, pos.round, player)
-    const all = value === undefined ? [] : [...before, value]
-    const taken = before.reduce((a, b) => a + b, 0)
-    const forbidden = kind === 'call' && isLast ? forbiddenCall(before, n, cards) : null
-    const required = kind === 'trick' && isLast ? cards - taken : null
-    const state = {kind, cards, player, isLast, value, called: callOf(data, pos.round, player),
-        forbidden, taken, required, valid: false} as EntryState
-    const rule = kind === 'call' ? callsAreValid : tricksAreValid
-    state.valid = value !== undefined && isAllowed(state, value) && (!isLast || (all.length === n && rule(all, cards)))
+    const state: EntryState = {kind, cards, player, isLast, value, called: callOf(data, pos.round, player), others,
+        forbidden: kind === 'call' ? forbiddenCall(cards, others) : null,
+        taken: known(turns.slice(0, pos.player)).reduce((a, b) => a + b, 0),
+        required: kind === 'trick' ? requiredTricks(cards, others) : null, valid: false}
+    state.valid = value !== undefined && verdictFor(state, value).ok
     return state
 }
 
-// whether a number can be picked: it cannot be called by the last caller if it is forbidden,
-// nor taken as tricks if it is more than is left (the last player has to take exactly what is left)
-export const isAllowed = (entry: EntryState, value: number): boolean => {
-    if (value < 0 || value > entry.cards) return false
-    if (entry.kind === 'call') return value !== entry.forbidden
-    return entry.required !== null ? value === entry.required : value <= entry.cards - entry.taken
-}
+// whether a number can be picked, by the shared rules; `message` says why not
+export const checkEntry = (entry: EntryState, value: number): RuleResult => verdictFor(entry, value)
+export const isAllowed = (entry: EntryState, value: number): boolean => verdictFor(entry, value).ok
 
 export const canAdvance = (data: GameData, pos: Position, dealerPicked = true): boolean => {
     switch (pos.kind) {
