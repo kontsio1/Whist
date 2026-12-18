@@ -28,8 +28,9 @@ export interface cellRules {
 interface tricksModalProps {
     isOpen: boolean,
     onClose: () => void
-    addCall: (n: number, cell: cellCoords | undefined) => any
-    addTrick: (n: number, cell: cellCoords | undefined) => any
+    // resolve to true when the value was saved; the dialog only closes then
+    addCall: (n: number, cell: cellCoords | undefined) => Promise<boolean>
+    addTrick: (n: number, cell: cellCoords | undefined) => Promise<boolean>
     selectedCell?: cellCoords
     setSelectedCell: (arg0: undefined) => void
     rules: cellRules
@@ -43,8 +44,10 @@ enum cellButton {
 export const CallsAndTricksModal = (props: tricksModalProps) => {
     const modalSize = useBreakpointValue({base: 'full', md: 'md'})
 
+    // the selection is cleared only once the dialog has finished closing, so its notes do not flicker while it slides away
     return (
-        <Modal isOpen={props.isOpen} onClose={props.onClose} isCentered size={modalSize} motionPreset={'slideInBottom'}>
+        <Modal isOpen={props.isOpen} onClose={props.onClose} isCentered size={modalSize} motionPreset={'slideInBottom'}
+               onCloseComplete={() => props.setSelectedCell(undefined)}>
             <ModalOverlay/>
             {/* vh first, dvh where supported (it excludes the phone's collapsing address bar) */}
             <ModalContent overflowY='auto' sx={{maxHeight: '100vh', '@supports (height: 100dvh)': {maxHeight: '100dvh'}}}>
@@ -96,11 +99,11 @@ const CallsAndTricksForm = (props: tricksModalProps) => {
         }
         setLoading(true)
         const send = inputStatus === cellButton.calls ? props.addCall : props.addTrick
-        send(value, props.selectedCell).then(() => {
+        // on a failure (the screen shows a message) the dialog stays open with its cell, so the player can try again
+        send(value, props.selectedCell).then((saved) => {
             setLoading(false)
-            props.onClose()
+            if (saved) props.onClose()
         }).catch(() => setLoading(false))
-        props.setSelectedCell(undefined)
     }
 
     const containerStyle: CSSProperties = {
@@ -121,7 +124,7 @@ const CallsAndTricksForm = (props: tricksModalProps) => {
             <Stack direction={{base: 'column', md: 'row'}} spacing={0} gap={4} align={'center'}
                    // 480px: a phone held sideways is about 360-430px high, and the dialog needs ~420px stacked
                    sx={{'@media (max-height: 480px) and (orientation: landscape)': {flexDirection: 'row'}}}>
-                <Circle size={circleSize} bg='brand.200' color='black' _hover={{bg: "brand.100", color: "white"}}
+                <Circle size={circleSize} bg='brand.200' color='black' _hover={trickVerdict.ok ? {bg: "brand.100", color: "white"} : undefined}
                         opacity={trickVerdict.ok ? 1 : 0.45} transition='opacity 0.2s'>
                     {
                         loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :
@@ -131,7 +134,7 @@ const CallsAndTricksForm = (props: tricksModalProps) => {
                                     onClick={() => submitValues(cellButton.tricks)}>Tricks</Button>
                     }
                 </Circle>
-                <Circle size={circleSize} bg='brand.400' color='black' _hover={{bg: "brand.300", color: "white"}}
+                <Circle size={circleSize} bg='brand.400' color='black' _hover={callVerdict.ok ? {bg: "brand.300", color: "white"} : undefined}
                         opacity={callVerdict.ok ? 1 : 0.45} transition='opacity 0.2s'>
                     {
                         loading ? <CircularProgress size={70} isIndeterminate trackColor='inherit' color='rgb(237, 242, 247)'/> :

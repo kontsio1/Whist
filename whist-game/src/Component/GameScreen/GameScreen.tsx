@@ -10,7 +10,7 @@ import {Link} from "react-router-dom";
 import {ArrowBackIcon, ViewIcon} from "@chakra-ui/icons";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
 import {useGameData} from "../../Utils/useGameData";
-import {Cell, othersOf, playerKeys, roundIssues} from "../../Utils/gameRules";
+import {Cell, othersOf, playerKeys, roundIssues, RuleResult} from "../../Utils/gameRules";
 import {RuleNote} from "../RuleNote";
 import {AnimatePresence} from "framer-motion";
 
@@ -70,22 +70,31 @@ export const GameScreen = () => {
         isClosable: true,
     })
     // the dialog's stepper hands over its value as text, so make it a number before it is used
-    const submitCall = async (value: number | string, cell: cellCoords | undefined) => {
-        if (!cell) throw ReferenceError
-        const verdict = await addCall(cell.roundNo, cell.player, Number(value))
-        if (!verdict.ok) refuse(verdict.message)
+    // both resolve to true when the value was saved. A refusal or a failed request is shown here and gives false,
+    // so the dialog stays open with its cell and the player can try again.
+    const save = async (
+        send: (roundNo: number, player: string, value: number) => Promise<RuleResult>,
+        value: number | string, cell: cellCoords | undefined
+    ): Promise<boolean> => {
+        if (!cell) return false
+        try {
+            const verdict = await send(cell.roundNo, cell.player, Number(value))
+            if (!verdict.ok) refuse(verdict.message)
+            return verdict.ok
+        } catch (error) {
+            console.error(error)
+            toast({title: 'Could not save that', description: 'Check the connection and try again.', status: 'error', duration: 4000, isClosable: true})
+            return false
+        }
     }
-    const submitTrick = async (value: number | string, cell: cellCoords | undefined) => {
-        if (!cell) throw ReferenceError
-        const verdict = await addTrick(cell.roundNo, cell.player, Number(value))
-        if (!verdict.ok) refuse(verdict.message)
-        return {msg: verdict.ok ? 'success' : 'refused'}
-    }
+    const submitCall = (value: number | string, cell: cellCoords | undefined) => save(addCall, value, cell)
+    const submitTrick = (value: number | string, cell: cellCoords | undefined) => save(addTrick, value, cell)
     const cellRulesFor = (cell: cellCoords | undefined): cellRules => {
         const callsRow = playerCalls?.find((c) => c.roundno === cell?.roundNo)
         const tricksRow = playerTricks?.find((t) => t.roundno === cell?.roundNo)
         const player = cell?.player ?? ''
         return {
+            // 10 only stands in while the dialog is closed (no cell selected); the data hook skips its check without a round
             cards: roundInfo(cell?.roundNo ?? 0)?.cards ?? 10,
             otherCalls: othersOf(callsRow, player, playerNames.length),
             otherTricks: othersOf(tricksRow, player, playerNames.length),
