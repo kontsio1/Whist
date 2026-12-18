@@ -136,6 +136,7 @@ export const GameScreen = () => {
                             </MenuOptionGroup>
                         </MenuList>
                     </Menu>
+                    <Link to={'/autoplay'}><Button variant={'secondary'}>Autoplay</Button></Link>
                     <Link to={'/endGame'}><Button variant={'main'}>End Game</Button></Link>
                 </div>
                 <Text className={'helperText'}>On smaller screens, swipe horizontally to browse the score table.</Text>
