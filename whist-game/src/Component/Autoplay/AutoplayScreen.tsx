@@ -3,7 +3,7 @@ import {Link} from "react-router-dom";
 import {useToast} from "@chakra-ui/react";
 import {ONE_TAP_ENTRY, SHOW_RECAP} from "./autoplayConfig";
 import {
-    canAdvance, cardsIn, dealerIn, entryState, lastRound, next, orderOf, Position, previous, rankOf, startPosition,
+    canAdvance, cardsIn, dealerIn, entryState, lastRound, next, orderOf, Position, scoreRound, previous, rankOf, startPosition,
     stepIndex, stepsOf
 } from "./autoplayFlow";
 import {NumbersView} from "./NumbersView";
@@ -165,6 +165,7 @@ export const AutoplayScreen = () => {
     const index = stepIndex(pos, players)
     const dealer = dealerIn(data, pos.round)
     const isEnd = pos.kind === 'end'
+    const roundsPlayed = data.scores.reduce((most, row) => Math.max(most, scoreRound(row)), 0)
     const isLastRound = pos.round >= lastRound(data)
     const name = entry ? data.playerNames[entry.player] : ''
 
@@ -204,7 +205,7 @@ export const AutoplayScreen = () => {
                     <Icon name="back"/>
                 </button>
                 <div className="apTitle">
-                    {isEnd ? <><b>Game over</b><span>{plural(lastRound(data), 'round')} in the game</span></>
+                    {isEnd ? <><b>Game over</b><span>{plural(roundsPlayed, 'round')} played</span></>
                         : <><b>Round {pos.round} of {lastRound(data) || '?'}</b>
                             <span>{cardsIn(data, pos.round)} {cardsIn(data, pos.round) === 1 ? 'card' : 'cards'} each{dealer ? ` · ${data.playerNames[dealer - 1]} deals` : ''}</span></>}
                 </div>
@@ -243,7 +244,7 @@ export const AutoplayScreen = () => {
                 {isEnd ? <EndActions onPlayAgain={() => sessionStorage.removeItem(SAVED)}/> : (
                     <>
                         <button className="apCta" disabled={cta.disabled} onClick={cta.onClick}>
-                            {cta.label} <span className="arrow">&rarr;</span>
+                            <span className="apCtaLabel">{cta.label}</span> <span className="arrow">&rarr;</span>
                         </button>
                         {cta.extra}
                     </>

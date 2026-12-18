@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {checkEntry, EntryState, GameData, pointsFor, Position} from "./autoplayFlow";
 import {Avatar, Icon, plural} from "./parts";
 
@@ -59,7 +59,12 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
     const [refusal, setRefusal] = useState<Message>()
     const [refusals, setRefusals] = useState(0)
     const [shaking, setShaking] = useState<number>()
+    const grid = useRef<HTMLDivElement>(null)
     const name = data.playerNames[entry.player]
+    // on a small screen with many cards, bring the number that matters (the locked or the only valid one) into view
+    useEffect(() => {
+        grid.current?.querySelector('.lock, .must')?.scrollIntoView?.({block: 'center'})
+    }, [])
     const {cards, kind} = entry
     const isCall = kind === 'call'
     const columns = Math.min(cards + 1, cards + 1 <= 6 ? 3 : 4)
@@ -93,7 +98,7 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
                 {!isCall ? <span className="apTag">Called {entry.called ?? '-'}</span>
                     : entry.isLast ? <span className="apTag">Dealer calls last</span> : null}
             </div>
-            <div className="apGrid" data-no-advance role="group" aria-busy={busy || undefined} aria-label={`${name}'s ${isCall ? 'call' : 'tricks'}`}
+            <div className="apGrid" ref={grid} data-no-advance role="group" aria-busy={busy || undefined} aria-label={`${name}'s ${isCall ? 'call' : 'tricks'}`}
                  style={{gridTemplateColumns: `repeat(${columns}, 1fr)`}}>
                 {Array.from({length: cards + 1}, (_, n) => {
                     const locked = isCall && n === entry.forbidden

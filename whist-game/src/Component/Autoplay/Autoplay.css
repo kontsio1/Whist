@@ -44,7 +44,7 @@
 .apRailLabel { display: flex; justify-content: space-between; padding: 0 18px; font-size: 11px; color: var(--ap-muted); letter-spacing: .3px; text-transform: uppercase; min-height: 14px; }
 
 /* the step */
-.apViewWrap { flex: 1; position: relative; overflow: hidden; touch-action: pan-y; min-height: 0; }
+.apViewWrap { flex: 1; position: relative; overflow: hidden; min-height: 0; }
 .apView { position: absolute; inset: 0; padding: 12px 20px 8px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
 .apView.in-fwd { animation: apInFwd .38s var(--ap-ease) both; }
 .apView.in-back { animation: apInBack .38s var(--ap-ease) both; }
@@ -209,3 +209,18 @@
 .apRail i.done::before { background: var(--ap-mint); }
 .apRail i.now::before { background: var(--ap-teal); transform: scaleY(1.5); }
 .apView:focus { outline: none; }
+
+/* touch-action only combines up to the nearest scroll container, so every element says it: vertical pans scroll, horizontal ones are ours (swipe) */
+.autoplay, .autoplay * { touch-action: pan-y; }
+/* a step taller than the screen scrolls; its parts keep their shape */
+.apView > * { flex-shrink: 0; }
+/* long names: one line with an ellipsis */
+.apTitle span, .apRailLabel span, .apCallCard span, .apCtaLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apTitle span { display: block; }
+.apRailLabel span:first-child { min-width: 0; margin-right: 8px; }
+.apRailLabel span:last-child { flex: 0 0 auto; }
+.apCtaLabel { min-width: 0; }
+.apCallCard span { flex: 1; }
+.apPodium > div.p0, .apPodium > div.p1 { color: #fff; }
+.apPodium > div.p2, .apPodium > div.p3 { color: var(--ap-ink); }
+.apPodium > div b, .apPodium > div small { color: inherit; }

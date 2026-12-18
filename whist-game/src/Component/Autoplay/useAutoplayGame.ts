@@ -2,6 +2,14 @@ import {useCallback, useEffect, useRef, useState} from "react";
 import api from "../../api";
 import {GameData} from "./autoplayFlow";
 
+// a server that does not answer must not freeze the screen
+const REQUEST = {timeout: 10000}
+// no game yet: the server answers 404 until players have been added
+const noRows = (e: any) => {
+    if (e?.response?.status === 404) return {data: []}
+    throw e
+}
+
 // Reads and writes the same server endpoints as the table, and keeps nothing of its own:
 // every write is followed by a read, so the table and autoplay always show the same game.
 export const useAutoplayGame = () => {
@@ -11,10 +19,10 @@ export const useAutoplayGame = () => {
     const reload = useCallback(async () => {
         try {
             const [users, calls, tricks, scoreRows] = await Promise.all([
-                api.get("/users"), api.get("/calls"), api.get("/tricks"), api.get("/scores")
+                api.get("/users", REQUEST).catch(noRows), api.get("/calls", REQUEST), api.get("/tricks", REQUEST), api.get("/scores", REQUEST)
             ])
             // the dealer table only exists once the first dealer has been chosen
-            const dealers = await api.get("/dealer").then((r) => r.data, (e) => {
+            const dealers = await api.get("/dealer", REQUEST).then((r) => r.data, (e) => {
                 if (e?.response?.status === 404) return []
                 throw e
             })
@@ -37,7 +45,7 @@ export const useAutoplayGame = () => {
     const mounted = useRef(true)
     useEffect(() => () => { mounted.current = false }, [])
     const write = async (path: string, body: object) => {
-        await api.post(path, body)
+        await api.post(path, body, REQUEST)
         await reload()
         setTimeout(() => mounted.current && reload(), 800)
     }
