@@ -127,7 +127,8 @@ export const GameScreen = () => {
                     <Menu closeOnSelect={false}>
                         <MenuButton as={IconButton} variant={'main'} aria-label='choose columns' icon={<ViewIcon/>}
                                     minW={{base: '44px', md: 10}}/>
-                        <MenuList minW={'11rem'}>
+                        {/* above the table's pinned header cells (z-index 2 and 3 on phones), or the lower rows cannot be tapped */}
+                        <MenuList minW={'11rem'} zIndex={20} sx={{zIndex: 20}}>
                             <MenuOptionGroup title='Show columns' type='checkbox' value={shownColumns}
                                              onChange={onShownColumnsChange}>
                                 <MenuItemOption value='cards' minH='44px'>Cards</MenuItemOption>
