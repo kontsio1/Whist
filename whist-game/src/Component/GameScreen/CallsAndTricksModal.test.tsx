@@ -54,6 +54,8 @@ test('the dialog stays open when the value could not be saved', async () => {
     fireEvent.change(screen.getByRole('spinbutton'), {target: {value: '1'}})
     fireEvent.click(screen.getByRole('button', {name: 'Calls'}))
     await waitFor(() => expect(addCall).toHaveBeenCalledWith(1, {roundNo: 1, player: 'player3'}))
+    // the spinner goes away (the buttons come back) only after the save has resolved, so the close would have happened by now
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Calls'})).toBeInTheDocument())
     expect(onClose).not.toHaveBeenCalled()
 })
 
@@ -63,4 +65,16 @@ test('the dialog closes once the value is saved', async () => {
     fireEvent.change(screen.getByRole('spinbutton'), {target: {value: '1'}})
     fireEvent.click(screen.getByRole('button', {name: 'Calls'}))
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+})
+
+test('a typed number that is too big is kept (and refused), not clamped to another number on blur', () => {
+    const addCall = jest.fn().mockResolvedValue(true)
+    render(dialog(true, {addCall}))
+    const field = screen.getByRole('spinbutton')
+    fireEvent.change(field, {target: {value: '7'}})
+    fireEvent.blur(field)
+    expect(value()).toBe('7')
+    fireEvent.click(screen.getByRole('button', {name: 'Calls'}))
+    expect(addCall).not.toHaveBeenCalled()
+    expect(screen.getByText(/whole number between 0 and 5/)).toBeInTheDocument()
 })

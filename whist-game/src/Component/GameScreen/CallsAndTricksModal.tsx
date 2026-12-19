@@ -78,6 +78,8 @@ const CallsAndTricksForm = (props: tricksModalProps) => {
             min: 0,
             max: cards,
             precision: 0,
+            // keep what was typed: the refusal note is about that number, and clamping on blur would save another one
+            clampValueOnBlur: false,
             inputMode: 'numeric',
             allowMouseWheel: true
         })
