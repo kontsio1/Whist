@@ -52,6 +52,9 @@ describe('correcting a finished round', () => {
         expect(checkTrick(5, others, 1, undefined).ok).toBe(false)
         expect(checkTrick(5, others, 2, null).ok).toBe(true)
     })
+    test('the flag reads correctly for a one-card round', () => {
+        expect(roundIssues(1, [0, 0], [1, 1]).tricks).toBe('Tricks add up to 2, but there is 1 card.')
+    })
     test('after such an edit the round is flagged until it adds up again', () => {
         expect(roundIssues(5, [1, 1, 1, 1, 0], [1, 1, 0, 1, 1]).tricks).toMatch(/add up to 4/)
         expect(roundIssues(5, [1, 1, 1, 1, 0], [2, 1, 0, 1, 1]).tricks).toBeUndefined()

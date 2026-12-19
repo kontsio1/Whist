@@ -103,7 +103,7 @@ export const roundIssues = (cards: number | undefined, calls: Cell[], tricks: Ce
     }
     const trickTotal = totalIfComplete(tricks)
     if (trickTotal !== null && trickTotal !== cards) {
-        issues.tricks = `Tricks add up to ${trickTotal}, but there are ${cards} cards.`
+        issues.tricks = `Tricks add up to ${trickTotal}, but there ${cards === 1 ? 'is 1 card' : `are ${cards} cards`}.`
     }
     return issues
 }
