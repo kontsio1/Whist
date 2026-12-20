@@ -44,6 +44,8 @@ export const useAutoplayGame = () => {
     // the server works the scores out a moment after a write, so look once more shortly afterwards
     const mounted = useRef(true)
     useEffect(() => () => { mounted.current = false }, [])
+    // posts as it is told: callers must already have passed the shared rule checks (checkCall / checkTrick in
+    // autoplayFlow), unlike the table's useGameData, which checks inside its own add* functions
     const write = async (path: string, body: object) => {
         await api.post(path, body, REQUEST)
         await reload()

@@ -123,7 +123,7 @@ export const CalledWonGrid = ({rounds}: { rounds: RoundResult[] }) => {
                             {row.map((count, j) => {
                                 // every square is drawn, like the design: pale tiles for no rounds, an amber edge on the diagonal
                                 if (count === 0) return (
-                                    <Box key={j} aria-hidden minH={`${CELL}px`} borderRadius={'8px'} bg={'#f1f5f9'}
+                                    <Box key={j} aria-hidden data-testid={i === j ? 'empty-diagonal' : 'empty-square'} minH={`${CELL}px`} borderRadius={'8px'} bg={'#f1f5f9'}
                                          boxShadow={i === j ? 'inset 0 0 0 2px #b7791f' : undefined}/>
                                 )
                                 const strong = count / peak >= 0.5

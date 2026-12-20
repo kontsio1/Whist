@@ -1,7 +1,7 @@
 import {Box, Button, Flex, Heading, IconButton, Skeleton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
 import {ArrowBackIcon} from "@chakra-ui/icons";
-import React, {useState} from "react";
-import {Link, useParams} from "react-router-dom";
+import React from "react";
+import {Link, useNavigate, useParams} from "react-router-dom";
 import {rankPlayers, summarize} from "../../Utils/gameStats";
 import {Card, GameTab, Section} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
@@ -31,12 +31,11 @@ const Loading = () => (
 export const Stats = () => {
     const {player: playerParam} = useParams()
     const {data, reload} = useStatsData()
-    const [selected, setSelected] = useState<number | null>(null)
+    const navigate = useNavigate()
+    // the address is the single source of truth for the chosen player: /stats/:player? is one route, so changing the
+    // segment does not remount the page (no data reload), and a reload or Back/Forward lands on the same player
     const select = (player: number) => {
-        setSelected(player)
-        // keep the address in step with the chosen player, so a reload comes back to the same one; the router is
-        // not told on purpose (a route change would remount the page and reload the data)
-        if (data.status === 'ready') window.history.replaceState(null, '', `#/stats/${encodeURIComponent(data.names[player])}`)
+        if (data.status === 'ready') navigate(`/stats/${encodeURIComponent(data.names[player])}`, {replace: true})
     }
 
     let body: React.ReactNode
@@ -62,7 +61,7 @@ export const Stats = () => {
         const {names, playerRounds} = data
         const fromUrl = playerParam ? names.indexOf(playerParam) : -1
         const best = rankPlayers(playerRounds.map(rs => summarize(rs).total)).order[0]
-        const current = selected !== null && selected < names.length ? selected : fromUrl >= 0 ? fromUrl : best
+        const current = fromUrl >= 0 ? fromUrl : best
         body = (
             <Tabs isFitted isLazy defaultIndex={fromUrl >= 0 ? 1 : 0} variant={'unstyled'} mt={2}>
                 <TabList bg={'#edf2f7'} borderRadius={'14px'} p={1}>

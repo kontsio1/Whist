@@ -18,8 +18,7 @@ export const AppRoutes =(props: any)=>{
             <Route path="/game" element={<GameScreen/>} />
             <Route path="/autoplay" element={<AutoplayScreen/>} />
             <Route path="/endGame" element={<EndGame/>} />
-            <Route path="/stats" element={<Stats/>} />
-            <Route path="/stats/:player" element={<Stats/>} />
+            <Route path="/stats/:player?" element={<Stats/>} />
         </Routes>
     )
 }

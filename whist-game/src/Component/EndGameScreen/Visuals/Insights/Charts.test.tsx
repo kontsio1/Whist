@@ -24,11 +24,11 @@ test('every square of the grid is drawn: pale empty tiles, the empty diagonal on
     const {container} = render(<ChakraProvider><CalledWonGrid rounds={rounds}/></ChakraProvider>)
     // called 0..2 against won 0..2 is 9 squares: 4 have rounds (buttons), 5 are empty tiles
     expect(container.querySelectorAll('button')).toHaveLength(4)
-    const empty = Array.from(container.querySelectorAll('[aria-hidden="true"]')).filter(el => el.children.length === 0 && !el.textContent)
-    expect(empty).toHaveLength(5)
-    // square (0,0) is empty and on the diagonal; (0,2) is empty and off it
-    expect(getComputedStyle(empty[0]).boxShadow).toContain('#b7791f')
-    expect(getComputedStyle(empty[1]).boxShadow).toBe('')
+    const diagonal = screen.getAllByTestId('empty-diagonal')
+    const off = screen.getAllByTestId('empty-square')
+    expect(diagonal.length + off.length).toBe(5)
+    diagonal.forEach(el => expect(getComputedStyle(el).boxShadow).toContain('#b7791f'))
+    off.forEach(el => expect(getComputedStyle(el).boxShadow).toBe(''))
 })
 
 test('the exact-call dots describe every player in words', () => {
