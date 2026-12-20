@@ -53,6 +53,14 @@ test('many simultaneous first-round writes make one row, one at a time', async (
     assert.strictEqual(db.maxActive, 1)
 })
 
+test('strings of digits still work, as they did before validation was added', async () => {
+    const db = fakeDb()
+    const write = createCellWriter(db, 'roundsCalls')
+    await write({roundNo: '1', player1: '3'})
+    assert.deepStrictEqual(db.rows.get(1), {player1: 3})
+    assert.deepStrictEqual(db.inserts[0].params, [1, 3])
+})
+
 test('bad input is answered with a 400 and never reaches the database', async () => {
     const db = fakeDb()
     const write = createCellWriter(db, 'roundsCalls')
@@ -64,6 +72,9 @@ test('bad input is answered with a 400 and never reaches the database', async ()
         {roundNo: 1, player1: 'x'},
         {roundNo: 1, player1: -2},
         {roundNo: 1, player1: 1.5},
+        {roundNo: 1, player1: '1.5'},
+        {roundNo: 1, player1: '-1'},
+        {roundNo: 1, player1: ''},
         {roundNo: 1},
         undefined,
     ]) {

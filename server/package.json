@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "help": "echo \"npm run: \n \ttest - to run test\n\tserver-start - to start the server\n\tseed-prod - to seed production db\n\treset-db - to reset current database\n\tseed-dev - to reset the development database\n\tdev - to start listening\"",
-    "test": "node --test test/",
+    "test": "node --test",
     "server-start": "node app.js",
     "seed-prod": "NODE_ENV=production npm run seed-dev",
     "reset-db": "psql -f ./db/DBsetup/setup.sql",
