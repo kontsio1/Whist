@@ -1,4 +1,5 @@
-import {Box, Button, Heading, Skeleton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
+import {Box, Button, Flex, Heading, IconButton, Skeleton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
+import {ArrowBackIcon} from "@chakra-ui/icons";
 import React, {useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import {rankPlayers, summarize} from "../../Utils/gameStats";
@@ -31,6 +32,12 @@ export const Stats = () => {
     const {player: playerParam} = useParams()
     const {data, reload} = useStatsData()
     const [selected, setSelected] = useState<number | null>(null)
+    const select = (player: number) => {
+        setSelected(player)
+        // keep the address in step with the chosen player, so a reload comes back to the same one; the router is
+        // not told on purpose (a route change would remount the page and reload the data)
+        if (data.status === 'ready') window.history.replaceState(null, '', `#/stats/${encodeURIComponent(data.names[player])}`)
+    }
 
     let body: React.ReactNode
     if (data.status === 'loading') {
@@ -65,7 +72,7 @@ export const Stats = () => {
                 <TabPanels>
                     <TabPanel px={0} pt={0}><GameTab names={names} playerRounds={playerRounds}/></TabPanel>
                     <TabPanel px={0} pt={3}>
-                        <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={setSelected}>
+                        <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={select}>
                             {SHOW_SKILL_SHAPE && summarize(playerRounds[current]).played > 0 && (
                                 <Section level={'h3'} title={'Skill shape'} hint={'accuracy, precision and sensitivity'}>
                                     <Card><SkillShape player={names[current]}/></Card>
@@ -80,7 +87,12 @@ export const Stats = () => {
 
     return (
         <Box className={'pageSection'}>
-            <Heading as={'h1'} textAlign={'center'}>Stats</Heading>
+            <Flex align={'center'} justify={'center'} position={'relative'}>
+                <Link to={'/endGame'} aria-label={'Back to the end of the game'} style={{position: 'absolute', left: 0}}>
+                    <IconButton as={'span'} variant={'main'} aria-label={'back'} icon={<ArrowBackIcon/>} minW={'44px'} h={'44px'}/>
+                </Link>
+                <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}>Stats</Heading>
+            </Flex>
             <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}
         </Box>
     )

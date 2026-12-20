@@ -66,7 +66,7 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                         <AccuracyRing value={s.accuracy} caption={'exact calls'}/>
                         <Box minW={0}>
                             <Heading as={'h2'} fontFamily={'"Lucida Console", "Courier New", monospace'} fontSize={'24px'}
-                                     noOfLines={2} wordBreak={'break-word'} sx={{borderLeft: `6px solid ${colorOf(selected)}`, paddingLeft: '8px'}}>{name}</Heading>
+                                     wordBreak={'break-word'} sx={{borderLeft: `6px solid ${colorOf(selected)}`, paddingLeft: '8px'}}>{name}</Heading>
                             <Text fontSize={'sm'} color={'#4a5568'}>{`${tied ? 'Joint ' : ''}${ordinal(ranks[selected])} place, ${s.total} points`}</Text>
                             <Text fontSize={'sm'} color={'#4a5568'}>{`${s.hits} of ${s.played} call${s.played === 1 ? '' : 's'} on the nose`}</Text>
                         </Box>

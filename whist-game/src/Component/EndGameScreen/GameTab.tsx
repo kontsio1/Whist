@@ -46,7 +46,7 @@ export const GameTab = ({names, playerRounds}: { names: string[], playerRounds: 
                             <Avatar player={p} name={names[p]}/>
                             <Box minW={0}>
                                 <Flex align={'baseline'} gap={2} minW={0}>
-                                    <Text fontWeight={'bold'} fontSize={'sm'} noOfLines={1}>{names[p]}</Text>
+                                    <Text fontWeight={'bold'} fontSize={'sm'} noOfLines={2} wordBreak={'break-word'}>{names[p]}</Text>
                                     <Text fontSize={'xs'} color={'#4a5568'} whiteSpace={'nowrap'} flexShrink={0}>
                                         {`${Math.round(summaries[p].accuracy * 100)}% exact`}</Text>
                                 </Flex>
