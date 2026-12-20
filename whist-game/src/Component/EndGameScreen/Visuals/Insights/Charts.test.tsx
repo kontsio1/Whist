@@ -20,6 +20,17 @@ test('tapping a square of the called-vs-won grid lists its rounds', () => {
     expect(screen.queryByRole('button', {name: /Called 0, won 0/})).toBeNull()
 })
 
+test('every square of the grid is drawn: pale empty tiles, the empty diagonal ones edged in amber', () => {
+    const {container} = render(<ChakraProvider><CalledWonGrid rounds={rounds}/></ChakraProvider>)
+    // called 0..2 against won 0..2 is 9 squares: 4 have rounds (buttons), 5 are empty tiles
+    expect(container.querySelectorAll('button')).toHaveLength(4)
+    const empty = Array.from(container.querySelectorAll('[aria-hidden="true"]')).filter(el => el.children.length === 0 && !el.textContent)
+    expect(empty).toHaveLength(5)
+    // square (0,0) is empty and on the diagonal; (0,2) is empty and off it
+    expect(getComputedStyle(empty[0]).boxShadow).toContain('#b7791f')
+    expect(getComputedStyle(empty[1]).boxShadow).toBe('')
+})
+
 test('the exact-call dots describe every player in words', () => {
     render(<ChakraProvider><ExactCallDots names={['Ann', 'Ben']} roundNumbers={[1, 2, 3]}
                                           hits={[[true, false, true], [false, false, false]]}/></ChakraProvider>)

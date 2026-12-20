@@ -121,7 +121,11 @@ export const CalledWonGrid = ({rounds}: { rounds: RoundResult[] }) => {
                         <React.Fragment key={i}>
                             <Text fontSize={'xs'} color={MUTED} alignSelf={'center'}>{i}</Text>
                             {row.map((count, j) => {
-                                if (count === 0) return <span key={j}/>
+                                // every square is drawn, like the design: pale tiles for no rounds, an amber edge on the diagonal
+                                if (count === 0) return (
+                                    <Box key={j} aria-hidden minH={`${CELL}px`} borderRadius={'8px'} bg={'#f1f5f9'}
+                                         boxShadow={i === j ? 'inset 0 0 0 2px #b7791f' : undefined}/>
+                                )
                                 const strong = count / peak >= 0.5
                                 const bg = i === j ? (strong ? '#046865' : '#0b7f7a') : (strong ? '#694873' : '#8b62a0')
                                 return (
