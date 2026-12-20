@@ -14,7 +14,7 @@ const LIMIT = {timeout: 15000} // show the error state instead of an endless ske
 const noGameYet = (e: any) => [404, 500].includes(e?.response?.status) ? {data: [] as user[]} : Promise.reject(e)
 
 /** Loads the game from the existing endpoints: users, calls, tricks and (optionally) the dealer table. */
-export const useGameData = (): { data: GameData, reload: () => void } => {
+export const useStatsData = (): { data: GameData, reload: () => void } => {
     const [data, setData] = useState<GameData>({status: 'loading'})
     const [attempt, setAttempt] = useState(0)
 

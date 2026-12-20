@@ -5,7 +5,7 @@ import {rankPlayers, summarize} from "../../Utils/gameStats";
 import {Card, GameTab, Section} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
 import {SkillShape} from "./SkillShape";
-import {useGameData} from "./useGameData";
+import {useStatsData} from "./useStatsData";
 import "./stats.css";
 
 // Open decision: keep the original radar as a "Skill shape" card at the end of the Players tab (true), or drop it (false).
@@ -29,7 +29,7 @@ const Loading = () => (
 /** The statistics page: "The game" and "Players" tabs. /stats/:player opens the Players tab on that player. */
 export const Stats = () => {
     const {player: playerParam} = useParams()
-    const {data, reload} = useGameData()
+    const {data, reload} = useStatsData()
     const [selected, setSelected] = useState<number | null>(null)
 
     let body: React.ReactNode
