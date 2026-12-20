@@ -3,10 +3,10 @@ const format = require('pg-format');
 const seed = require("./db/seed");
 const {
     createDealerTable,
-    getLastRound,
-    checkIfGameEnd
+    getLastRound
 } = require("./extensionMethods");
 const {createScoreUpdater} = require("./scores");
+const {createCellWriter} = require("./cells");
 const {ConfusionMatrixForPlayer} = require("./Statistics/ConfusionMatrix");
 
 async function getUsersRepo() {
@@ -36,63 +36,17 @@ async function getRoundTricksRepo() {
     return tricks.rows
 }
 
-async function postRoundCallRepo(playerObj) {
-    const columns = ['player1', 'player2', 'player3', 'player4', 'player5', 'player6'];
-    const playerNumber = Object.keys(playerObj)[1]
-    console.log("postRoundCallRepo:", playerObj, "-playerObj")
-    await checkIfGameEnd({calls: true, tricks: false})
+const writeCall = createCellWriter(db, "roundsCalls")
+const writeTrick = createCellWriter(db, "roundsTricks")
 
-    if (columns.includes(playerNumber)) {
-        const callValue = playerObj[playerNumber]
-        const roundNo = playerObj.roundNo
-        const lastPlayedRound = await getLastRound()
-        if (lastPlayedRound.calls === undefined) {
-            console.log("First round")
-            await db.query(`INSERT INTO roundsCalls (${playerNumber})
-                            VALUES (${callValue})`)
-        } else if (roundNo <= lastPlayedRound.calls) {
-            console.log("Old round")
-            await db.query(`UPDATE roundsCalls
-                            SET ${playerNumber} = ${callValue}
-                            WHERE roundno = ${roundNo}`);
-        } else if (roundNo === lastPlayedRound.calls + 1) {
-            console.log("New round")
-            await db.query(`INSERT INTO roundsCalls (${playerNumber})
-                            VALUES (${callValue})`)
-        }
-    } else {
-        return Promise.reject({status: 400, msg: "Not a valid player key"})
-    }
+async function postRoundCallRepo(playerObj) {
+    console.log("postRoundCallRepo:", playerObj, "-playerObj")
+    await writeCall(playerObj)
 }
 
 async function postRoundTrickRepo(playerObj) {
-    const columns = ['player1', 'player2', 'player3', 'player4', 'player5', 'player6'];
-    const playerNumber = Object.keys(playerObj)[1]
     console.log("postRoundTrickRepo:", playerObj, "-playerObj")
-    if (columns.includes(playerNumber)) {
-        const trickValue = playerObj[playerNumber]
-        const roundNo = playerObj.roundNo
-        const lastPlayedRound = await getLastRound()
-
-        if (lastPlayedRound.tricks === undefined) {
-            console.log("First round")
-            await db.query(`INSERT INTO roundsTricks (${playerNumber})
-                            VALUES (${trickValue})`)
-        } else if (roundNo <= lastPlayedRound.tricks) {
-            console.log("Old round")
-            await db.query(`UPDATE roundsTricks
-                            SET ${playerNumber} = ${trickValue}
-                            WHERE roundno = ${roundNo}`);
-        } else if (roundNo === lastPlayedRound.tricks + 1) {
-            console.log("New round")
-            await db.query(`INSERT INTO roundsTricks (${playerNumber})
-                            VALUES (${trickValue})`)
-        } else {
-            return Promise.reject({status: 400, msg: "Not a valid round"})
-        }
-    } else {
-        return Promise.reject({status: 400, msg: "Not a valid player key"})
-    }
+    await writeTrick(playerObj)
 }
 
 const updateScores = createScoreUpdater(db)
