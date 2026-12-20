@@ -4,6 +4,7 @@ const {getUsersRepo, getRoundScoresRepo, getRoundCallsRepo, updateScores, postUs
     postFirstDealerRepo,
     getEndOfGameStatistics
 } = require("./Repo");
+const {asyncHandler} = require("./asyncHandler");
 const getUsers = (req, res, next) => {
     getUsersRepo().then((users)=> {
         console.log('Api: getUsers')
@@ -29,26 +30,17 @@ const getRoundCalls = (req, res, next) => {
         next(err)
     })
 }
-const postRoundCall = (req, res, next) => {
-    if(req.body) {
-        postRoundCallRepo(req.body).then((msg) => {
-            updateScores().then(r => res.status(200).send(msg))
-        }).catch((err) => {
-            console.log(err)
-            next(err)
-        })
-    }
-}
-const postRoundTrick = (req, res, next) => {
+const postRoundCall = asyncHandler(async (req, res) => {
+    const msg = await postRoundCallRepo(req.body)
+    await updateScores()
+    res.status(200).send(msg)
+})
+const postRoundTrick = asyncHandler(async (req, res) => {
     console.log("Api: postRoundTricks")
-    if(req.body) {
-        postRoundTrickRepo(req.body).then((msg) => {
-            updateScores().then(r => res.status(200).send(msg))
-        }).catch((err) => {
-            next(err)
-        })
-    }
-}
+    const msg = await postRoundTrickRepo(req.body)
+    await updateScores()
+    res.status(200).send(msg)
+})
 const getRoundTricks = (req, res, next) => {
     console.log("Api: getRoundTricks")
     getRoundTricksRepo().then((data)=>{
@@ -86,21 +78,17 @@ const postFirstToDeal = (req, res, next) => {
     })
 }
 
-const getEndOfGameInfo = async (req, res, next) => {
+const getEndOfGameInfo = asyncHandler(async (req, res) => {
     console.log(`Api: Checking if ${req.params.player} is a valid player`)
     const activeUsers = await getUsersRepo()
     const playerNo = activeUsers.findIndex(u=> u.username === req.params.player)
     if(playerNo >= 0){
-    console.log(`Api: Getting stats for ${req.params.player}`)
-    getEndOfGameStatistics(`player${playerNo+1}`).then((data) => {
-        res.status(200).send(data)
-    }).catch((err)=>{
-        next(err)
-    })
+        console.log(`Api: Getting stats for ${req.params.player}`)
+        res.status(200).send(await getEndOfGameStatistics(`player${playerNo+1}`))
     } else {
         console.log("Api: Error finding player stats")
         res.status(400).send("Not a valid player")
     }
-}
+})
 
 module.exports = { getUsers, getRoundScores, getRoundCalls, postUsers, postRoundCall, postRoundTrick, getRoundTricks, getGameDealers, postFirstToDeal, getEndOfGameInfo }

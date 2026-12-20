@@ -6,6 +6,12 @@ const {getUsers, getRoundScores, getRoundCalls, postRoundCalls, postRoundScores,
 } = require("./Handler");
 const {handleWrongPath, handleNotFoundErrors, handleCustomErrors, finalHandleErrors} = require("./errorHandlers");
 
+// Last resort: a promise nobody handled must never take the whole game server down. Routes pass their errors to the
+// error middleware (see asyncHandler); this only logs whatever slips through.
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection (the server keeps running):', reason)
+})
+
 const app = express()
 
 const { port = 8080 } = process.env;

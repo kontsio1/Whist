@@ -22,6 +22,9 @@ const config =
       }
     : {};
 const db = new Pool(config);
+// A dropped idle connection (for example the database restarting) is emitted as an 'error' event on the pool,
+// which kills the process when nobody listens.
+db.on("error", (err) => console.error("Idle database client error:", err.message));
 
 async function testQuery() {
   const client = await db.connect();
@@ -32,6 +35,8 @@ async function testQuery() {
   }
 }
 
-testQuery().then((r) => console.log("Test query:", r.rows[0]["?column?"]));
+testQuery()
+  .then((r) => console.log("Test query:", r.rows[0]["?column?"]))
+  .catch((err) => console.error("Test query failed:", err.message));
 
 module.exports = db;

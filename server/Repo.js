@@ -2,12 +2,11 @@ const db = require('./db/connection');
 const format = require('pg-format');
 const seed = require("./db/seed");
 const {
-    calculateRowScores,
-    arrayToStringWithNull,
     createDealerTable,
     getLastRound,
     checkIfGameEnd
 } = require("./extensionMethods");
+const {createScoreUpdater} = require("./scores");
 const {ConfusionMatrixForPlayer} = require("./Statistics/ConfusionMatrix");
 
 async function getUsersRepo() {
@@ -96,49 +95,7 @@ async function postRoundTrickRepo(playerObj) {
     }
 }
 
-async function updateScores() {
-    console.log("Updating scores")
-    const tricksObj = await db.query('SELECT * FROM roundsTricks ORDER BY roundno ASC')
-    const callsObj = await db.query('SELECT * FROM roundsCalls ORDER BY roundno ASC')
-    const scoresObj = await db.query('SELECT roundno FROM roundsscores ORDER BY roundno DESC LIMIT 1')
-    const {rows} = await db.query('SELECT * FROM users')
-    await Promise.all([callsObj, tricksObj, scoresObj])
-
-    const tricks = tricksObj.rows
-    const calls = callsObj.rows
-    const lastScoresRound = scoresObj.rows[0]?.roundno
-
-    const scores = tricks.map((tricksRow, index) => {
-        let callsRow = calls[index]
-        return calculateRowScores(tricksRow.roundno, callsRow, tricksRow)
-    })
-    console.log("New scores:", scores)
-    const playersString = rows.map((userRow) => `player${userRow.id}`).join(", ")
-    const valuesStringArray = scores.map((row) => {
-        return arrayToStringWithNull(Object.values(row))
-    })
-    const rounds = scores.map(row => row.roundno)
-
-    valuesStringArray.map(async (valuesString, index) => {
-        try {
-            if (rounds[index] <= lastScoresRound) {
-                console.log(`UPDATE roundsscores
-                             SET (${playersString}) = (${valuesString})
-                             WHERE roundno = ${rounds[index]};`)
-                await db.query(`UPDATE roundsscores
-                                SET (${playersString}) = (${valuesString})
-                                WHERE roundno = ${rounds[index]};`)
-            } else {
-                console.log(`INSERT INTO roundsscores (${playersString})
-                             VALUES (${rounds[index]}, ${valuesString})`)
-                await db.query(`INSERT INTO roundsscores (roundno, ${playersString})
-                                VALUES (${rounds[index]}, ${valuesString})`)
-            }
-        } catch (ex) {
-            return Promise.reject({status: 500, msg: "Error updating scores"})
-        }
-    })
-}
+const updateScores = createScoreUpdater(db)
 
 async function postUsersRepo(users) {
     let playersArr = users.map((user) => user.username)
