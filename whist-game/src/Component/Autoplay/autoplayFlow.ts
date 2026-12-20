@@ -191,9 +191,7 @@ export const pointsFor = (called: number | undefined, tricks: number): number =>
 
 // ---- scores ----
 
-// the server names the round `roundno` here (the shared type says roundNo), so read either
-export const scoreRound = (row: scoresGetRequest): number =>
-    (row as unknown as {roundno?: number}).roundno ?? row.roundNo
+export const scoreRound = (row: scoresGetRequest): number => row.roundno
 
 const scoreOf = (row: scoresGetRequest | undefined, player: number): number => {
     const value = (row as unknown as Record<string, unknown> | undefined)?.[`player${player + 1}`]

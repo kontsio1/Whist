@@ -34,7 +34,7 @@ export const GameTable = (props: gameTableProps) => {
     // with the Cards column hidden the Dealer column takes over as the pinned first column
     const dealerClass = showCards ? undefined : 'stickyCol'
     const tricks = useMemo(() => [...(props.playerTricks ?? [])].sort((a, b) => a.roundno - b.roundno), [props.playerTricks])
-    const scores = useMemo(() => [...(props.playerScores ?? [])].sort((a, b) => a.roundNo - b.roundNo), [props.playerScores])
+    const scores = useMemo(() => [...(props.playerScores ?? [])].sort((a, b) => a.roundno - b.roundno), [props.playerScores])
     const [totalScores, setTotalScores] = useState<number[]>(Array(props.playerNames.length))
     const [startingDealer, setStartingDealer] = useState<number>()
     const currCallsLength = props.playerCalls?.length ?? 0

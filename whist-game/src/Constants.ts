@@ -42,7 +42,8 @@ export interface tricksPostRequest {
     player6?: number
 }
 export interface scoresGetRequest {
-    roundNo: number
+    // the server names the round `roundno` in every GET answer (calls, tricks, scores, dealer)
+    roundno: number
     player1?: number
     player2?: number
     player3?: number
