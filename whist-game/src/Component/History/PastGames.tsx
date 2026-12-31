@@ -3,6 +3,7 @@ import {Link} from "react-router-dom";
 import {GameSummary, getGames} from "../../Utils/gamesApi";
 import {dateText, progressText, resultText, STATUS_LABEL} from "../../Utils/pastGames";
 import {SeatAvatar} from "../screenParts";
+import {HistoryTabs} from "./parts";
 import "../screens.css";
 import "./history.css";
 
@@ -67,6 +68,7 @@ export const PastGames = () => {
                 <div className={'ttl'}><b>History</b><span>{state === 'ready' && total > 0 ? `${total} game${total === 1 ? '' : 's'}, newest first` : ''}</span></div>
                 <span/>
             </div>
+            <div className={'hist'}><HistoryTabs on={'games'}/></div>
             {state === 'loading' && <div className={'empty'} role={'status'} aria-busy>Loading your games…</div>}
             {state === 'error' && (
                 <div className={'empty'} role={'alert'}>

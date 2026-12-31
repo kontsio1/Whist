@@ -19,7 +19,7 @@ export const HistoryBar = ({title, sub, back}: { title: string, sub?: string, ba
 /** Games | Players: the two sides of the History screen. */
 export const HistoryTabs = ({on}: { on: 'games' | 'players' }) => (
     <div className={'hSeg'} role={'tablist'}>
-        <Link className={on === 'games' ? 'on' : ''} to={'/games'} role={'tab'} aria-selected={on === 'games'}>Games</Link>
+        <Link className={on === 'games' ? 'on' : ''} to={'/history'} role={'tab'} aria-selected={on === 'games'}>Games</Link>
         <Link className={on === 'players' ? 'on' : ''} to={'/players'} role={'tab'} aria-selected={on === 'players'}>Players</Link>
     </div>
 )

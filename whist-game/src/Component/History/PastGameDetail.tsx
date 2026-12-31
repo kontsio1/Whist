@@ -1,6 +1,8 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
 import {createGame, GameDetail, getGame, getGames, resumeGame} from "../../Utils/gamesApi";
+import {DeleteGameSheet, sheetGameOf} from "./ConfirmSheets";
+import {SeatSheet} from "./SeatSheet";
 import {LoadProblem, problemOf, useGameId} from "../../Utils/useGameId";
 import {dateText, rematchDealerSeat, resultText, roundsPlayedIn, STATUS_LABEL} from "../../Utils/pastGames";
 import {ranks} from "../GameScreen/gameSheet";
@@ -11,8 +13,15 @@ import "./history.css";
 
 type Load = { status: 'loading' } | { status: 'error', problem: LoadProblem } | { status: 'ready', game: GameDetail }
 
-/** The scoresheet of a saved game, read only: names and totals stay put, the rounds scroll. */
-const Scoresheet = ({game}: { game: GameDetail }) => {
+interface ScoresheetProps {
+    game: GameDetail
+    editing: boolean                      // in edit mode a round opens the Edit-a-round screen and a name opens "Who sat here?"
+    onRound: (roundNo: number) => void
+    onSeat: (seat: number) => void
+}
+
+/** The scoresheet of a saved game: names and totals stay put, the rounds scroll. Read only, until the game is being edited. */
+const Scoresheet = ({game, editing, onRound, onSeat}: ScoresheetProps) => {
     const n = game.players.length
     const totals = game.players.map(p => p.totalScore)
     const place = ranks(totals)
@@ -21,9 +30,9 @@ const Scoresheet = ({game}: { game: GameDetail }) => {
         <>
             <div className={'gr ph'} style={{'--n': n} as React.CSSProperties}>
                 <span/>
-                {game.players.map(p => (
-                    <div className={'pl'} key={p.seat}><SeatAvatar name={p.name} seat={p.seat - 1}/><span>{p.name}</span></div>
-                ))}
+                {game.players.map(p => editing
+                    ? <button className={'pl'} key={p.seat} onClick={() => onSeat(p.seat)} aria-label={`Who sat here? ${p.name}`}><SeatAvatar name={p.name} seat={p.seat - 1}/><span>{p.name}</span></button>
+                    : <Link className={'pl'} key={p.seat} to={`/players/${p.playerId}`} aria-label={`${p.name}'s page`}><SeatAvatar name={p.name} seat={p.seat - 1}/><span>{p.name}</span></Link>)}
             </div>
             <div className={'grid'} aria-label={'Rounds'}>
                 {game.rounds.map(r => (
@@ -32,14 +41,14 @@ const Scoresheet = ({game}: { game: GameDetail }) => {
                         {game.players.map(p => {
                             const e = r.entries.find(x => x.seat === p.seat)
                             const dealer = r.dealerSeat === p.seat ? ' d' : ''
-                            if (!e || (e.calls === null && e.tricks === null)) return <div className={`c${dealer}`} key={p.seat}/>
-                            const done = e.calls !== null && e.tricks !== null
-                            return (
-                                <div key={p.seat} className={`c ${done ? (e.calls === e.tricks ? 'hit' : 'miss') : ''}${dealer}`}
-                                     aria-label={`round ${r.roundNo}, ${p.name}: called ${e.calls ?? 'nothing'}, won ${e.tricks ?? 'nothing'}`}>
-                                    {done ? e.score : ''}<small>{e.calls ?? '–'}/{e.tricks ?? '–'}</small>
-                                </div>
-                            )
+                            const empty = !e || (e.calls === null && e.tricks === null)
+                            const done = !empty && e.calls !== null && e.tricks !== null
+                            const label = empty ? `round ${r.roundNo}, ${p.name}: nothing entered` : `round ${r.roundNo}, ${p.name}: called ${e.calls ?? 'nothing'}, won ${e.tricks ?? 'nothing'}`
+                            const cls = `c ${done ? (e.calls === e.tricks ? 'hit' : 'miss') : ''}${dealer}`
+                            const content = empty ? null : <>{done ? e.score : ''}<small>{e.calls ?? '–'}/{e.tricks ?? '–'}</small></>
+                            if (editing) return <button key={p.seat} className={cls} aria-label={`Edit ${label}`} onClick={() => onRound(r.roundNo)}>{content}</button>
+                            if (empty) return <div className={`c${dealer}`} key={p.seat}/>
+                            return <div key={p.seat} className={cls} aria-label={label}>{content}</div>
                         })}
                     </div>
                 ))}
@@ -66,6 +75,9 @@ export const PastGameDetail = () => {
     const [asking, setAsking] = useState<'resume' | 'rematch' | null>(null)
     const [busy, setBusy] = useState(false)
     const [failed, setFailed] = useState<string | null>(null)
+    const [editing, setEditing] = useState(false)
+    const [deleting, setDeleting] = useState(false)
+    const [seat, setSeat] = useState<number | null>(null)
 
     useEffect(() => {
         if (gameId === null) { setLoad({status: 'error', problem: 'missing'}); return }
@@ -136,14 +148,19 @@ export const PastGameDetail = () => {
                 </div>
                 <span/>
             </div>
-            <Scoresheet game={game}/>
+            {editing && <div className={'editNote'} role={'status'}>Tap a round to correct it, or a name to change who sat there.</div>}
+            <Scoresheet game={game} editing={editing} onRound={n => navigate(`/history/${game.id}/rounds/${n}/edit`)} onSeat={setSeat}/>
             <div className={'foot pgFoot'}>
                 {failed && <p className={'err'} role={'alert'}>{failed}</p>}
-                {finished
-                    ? <button className={'btn pri'} disabled={busy} onClick={() => start('rematch', game)}>Rematch</button>
-                    : <button className={'btn pri'} disabled={busy} onClick={() => start('resume', game)}>Resume</button>}
-                {/* Reserved for task c (Edit, Delete game): the place is here, below Resume or Rematch, with no behaviour yet. */}
-                <div className={'pgManage'} data-slot={'game-management'}/>
+                {editing
+                    ? <button className={'btn pri'} onClick={() => setEditing(false)}>Done editing</button>
+                    : finished
+                        ? <button className={'btn pri'} disabled={busy} onClick={() => start('rematch', game)}>Rematch</button>
+                        : <button className={'btn pri'} disabled={busy} onClick={() => start('resume', game)}>Resume</button>}
+                <div className={'pgManage'} data-slot={'game-management'}>
+                    {!editing && <button className={'btn sec'} onClick={() => setEditing(true)}>Edit</button>}
+                    <button className={'quiet'} onClick={() => setDeleting(true)}>Delete game</button>
+                </div>
             </div>
             <ReplaceGameSheet
                 open={asking !== null} game={null}
@@ -151,6 +168,9 @@ export const PastGameDetail = () => {
                 text={`${asking === 'resume' ? `It continues at round ${roundsPlayedIn(game) + 1} of ${game.rounds.length}. ` : ''}The game in progress is kept as abandoned. Nothing is erased.`}
                 backLabel={'Cancel'} startLabel={asking === 'rematch' ? 'Start the rematch' : 'Resume this game'}
                 onBack={() => setAsking(null)} onStart={() => asking && act(asking, game)}/>
+            {deleting && <DeleteGameSheet game={sheetGameOf(game)} onClose={() => setDeleting(false)} onDeleted={() => navigate('/history', {replace: true})}
+                                          onAbandoned={() => { setDeleting(false); setAttempt(a => a + 1) }}/>}
+            {seat !== null && <SeatSheet game={game} seat={seat} onClose={() => setSeat(null)} onChanged={g => { setLoad({status: 'ready', game: g}); setSeat(null) }}/>}
         </main>
     )
 }

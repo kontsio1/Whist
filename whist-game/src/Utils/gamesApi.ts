@@ -183,6 +183,12 @@ export const clearRound = async (gameId: number, roundNo: number): Promise<GameD
 export const setSeatPlayer = async (gameId: number, seat: number, playerId: number): Promise<GameDetail> =>
     (await api.put<GameDetail>(`/games/${gameId}/seats/${seat}`, {playerId}, REQUEST)).data
 
+/** Puts the game being played aside as abandoned (nothing is erased); the server refuses any other game (409). */
+export const abandonGame = async (id: number): Promise<GameDetail> => (await api.post<GameDetail>(`/games/${id}/abandon`, undefined, REQUEST)).data
+
+/** An anonymised player's name ("Former player 17"), as the server writes it. */
+export const isFormerPlayer = (name: string) => /^former player \d+$/i.test(name.trim())
+
 /** The server's own words for a refused request, or a fallback. */
 export const messageOf = (e: unknown, fallback: string): string =>
     (e as { response?: { data?: { msg?: string } } })?.response?.data?.msg ?? fallback

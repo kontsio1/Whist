@@ -8,7 +8,7 @@ import {PlayersScreen} from "./PlayersScreen";
 
 jest.mock("../../Utils/gamesApi", () => ({
     getPlayerSummaries: jest.fn(), getPlayerGames: jest.fn(), getDeleteImpact: jest.fn(), deletePlayer: jest.fn(), deleteGame: jest.fn(),
-    anonymisePlayer: jest.fn(), getGame: jest.fn(), saveRound: jest.fn(), clearRound: jest.fn(),
+    anonymisePlayer: jest.fn(), abandonGame: jest.fn(), getGame: jest.fn(), saveRound: jest.fn(), clearRound: jest.fn(),
     messageOf: (e: any, fallback: string) => e?.response?.data?.msg ?? fallback,
 }))
 const m = api as jest.Mocked<typeof api>
@@ -100,7 +100,7 @@ describe('delete game', () => {
     test('names the players and rounds, keeps the game by default, deletes only on the red button', async () => {
         m.deleteGame.mockResolvedValue(undefined)
         const onDeleted = jest.fn()
-        withRouter(<DeleteGameSheet game={game('finished')} onClose={jest.fn()} onDeleted={onDeleted}/>)
+        withRouter(<DeleteGameSheet game={game('finished')} onClose={jest.fn()} onDeleted={onDeleted} onAbandoned={jest.fn()}/>)
         const sheet = await screen.findByRole('alertdialog')
         expect(within(sheet).getByText(/Ann, Ben/)).toBeTruthy()
         expect(within(sheet).getByText(/4 rounds played, finished/)).toBeTruthy()
@@ -112,10 +112,16 @@ describe('delete game', () => {
     })
 
     test('a game being played cannot be deleted from the sheet', async () => {
-        withRouter(<DeleteGameSheet game={game('in_progress')} onClose={jest.fn()} onDeleted={jest.fn()}/>)
+        m.abandonGame.mockResolvedValue({} as api.GameDetail)
+        const onAbandoned = jest.fn(), onDeleted = jest.fn()
+        withRouter(<DeleteGameSheet game={game('in_progress')} onClose={jest.fn()} onDeleted={onDeleted} onAbandoned={onAbandoned}/>)
         const sheet = await screen.findByRole('alertdialog', {name: 'This game is being played'})
         expect(within(sheet).queryByText('Delete game')).toBeNull()
-        expect(within(sheet).getByRole('link', {name: 'Open that game'}).getAttribute('href')).toBe('/game/9')
+        expect(m.deleteGame).not.toHaveBeenCalled()
+        fireEvent.click(within(sheet).getByRole('button', {name: 'Abandon game'}))
+        await waitFor(() => expect(onAbandoned).toHaveBeenCalled())
+        expect(m.abandonGame).toHaveBeenCalledWith(9)
+        expect(onDeleted).not.toHaveBeenCalled()
     })
 })
 

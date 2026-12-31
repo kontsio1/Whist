@@ -28,7 +28,7 @@ const BestWorst = ({label, pick, playerId}: { label: string, pick: { gameId: num
     }, [pick])
     if (!pick) return <div className={'card'}>{label}<b>—</b></div>
     return (
-        <Link className={'card'} to={`/games/${pick.gameId}`}>
+        <Link className={'card'} to={`/history/${pick.gameId}`}>
             {label}<b>{pick.score}</b>
             <span>{game ? `${gameDate(game.startedAt)} · ${ordinal(resultOf(game, playerId).place)}` : ' '}</span>
         </Link>
@@ -92,7 +92,7 @@ export const PlayerPage = () => {
                 {games.list.map(g => {
                     const {points, place} = resultOf(g, p.id)
                     return (
-                        <Link key={g.id} className={'card hCard'} to={`/games/${g.id}`}>
+                        <Link key={g.id} className={'card hCard'} to={`/history/${g.id}`}>
                             <div className={'hL1'}><span>{gameDate(g.startedAt)} · {plural(g.playerCount, 'player')}</span>
                                 <span className={`hPill ${g.status}`}>{STATUS_LABEL[g.status]}</span></div>
                             <div className={'hRes'}>

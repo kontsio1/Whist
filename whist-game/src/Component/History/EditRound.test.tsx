@@ -56,7 +56,7 @@ describe('edit a round', () => {
         expect((await screen.findByRole('alert')).textContent).toMatch(/This changes the winner: Ben on 4/)
         fireEvent.click(screen.getByRole('button', {name: 'Save round'}))
         await waitFor(() => expect(m.saveRound).toHaveBeenCalledWith(3, 1, [{seat: 1, calls: 1, tricks: 0}, {seat: 2, calls: 0, tricks: 2}]))
-        await waitFor(() => expect(screen.getByTestId('at').textContent).toBe('/games/3'))
+        await waitFor(() => expect(screen.getByTestId('at').textContent).toBe('/history/3'))
     })
 
     test('clearing asks first and says a finished game stops being finished', async () => {

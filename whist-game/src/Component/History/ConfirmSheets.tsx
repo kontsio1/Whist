@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {
-    anonymisePlayer, deleteGame, deletePlayer, GameDetail, GameSummary, getDeleteImpact, getPlayerGames, messageOf, PlayerSummary,
+    abandonGame, anonymisePlayer, deleteGame, deletePlayer, GameDetail, GameSummary, getDeleteImpact, getPlayerGames, messageOf, PlayerSummary,
 } from "../../Utils/gamesApi";
 import {BottomSheet} from "./BottomSheet";
 import {gameDate, plural, STATUS_LABEL} from "./format";
@@ -22,18 +22,32 @@ const names = (list: { name: string }[]) => list.map(p => p.name).join(', ')
 
 // ---------------------------------------------------------------- delete game
 
-export const DeleteGameSheet = ({game, onClose, onDeleted}: { game: SheetGame, onClose: () => void, onDeleted: () => void }) => {
+interface DeleteGameProps {
+    game: SheetGame
+    onClose: () => void
+    onDeleted: () => void
+    onAbandoned: () => void // the game being played was set aside; the person can now delete it
+}
+
+export const DeleteGameSheet = ({game, onClose, onDeleted, onAbandoned}: DeleteGameProps) => {
     const keepRef = useRef<HTMLButtonElement>(null)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
 
+    const abandon = async () => {
+        setBusy(true); setError('')
+        try { await abandonGame(game.id); onAbandoned() } catch (e) {
+            setError(messageOf(e, "Could not abandon the game. Check your connection and try again.")); setBusy(false)
+        }
+    }
     if (game.status === 'in_progress') {
         return (
             <BottomSheet title={'This game is being played'} onClose={onClose} initialFocusRef={keepRef} alert>
                 <h2>This game is being played</h2>
-                <p>It can't be deleted while it is in progress. Abandon it first (start another game, or resume a different one), then delete it.</p>
-                <Link className={'btn sec'} to={`/game/${game.id}`}><span>Open that game</span></Link>
-                <button ref={keepRef} className={'btn pri'} onClick={onClose}>OK</button>
+                <p>It can't be deleted while it is in progress. Abandon it first: nothing is erased and it can be resumed later. Then you can delete it.</p>
+                {error && <div className={'hMsg'} role={'alert'}>{error}</div>}
+                <button className={'btn sec'} onClick={abandon} disabled={busy}>Abandon game</button>
+                <button ref={keepRef} className={'btn pri'} onClick={onClose}>Keep playing it</button>
             </BottomSheet>
         )
     }

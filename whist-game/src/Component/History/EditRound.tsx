@@ -52,7 +52,7 @@ export const EditRound = () => {
     }, [gameId, roundNo])
     useEffect(load, [load])
 
-    const back = `/games/${gameId}`
+    const back = `/history/${gameId}`
     if (game === 'missing') {
         return (
             <main className={'scr hist'}><HistoryBar title={'Edit a round'} back={'/players'}/>

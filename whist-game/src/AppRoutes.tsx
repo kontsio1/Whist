@@ -37,7 +37,7 @@ export const AppRoutes =(props: any)=>{
             <Route path="/history/:gameId" element={<PastGameDetail/>} />
             <Route path="/players" element={<PlayersScreen/>} />
             <Route path="/players/:playerId" element={<PlayerPage/>} />
-            <Route path="/games/:gameId/rounds/:roundNo/edit" element={<EditRound/>} />
+            <Route path="/history/:gameId/rounds/:roundNo/edit" element={<EditRound/>} />
         </Routes>
     )
 }
