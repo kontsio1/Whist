@@ -62,7 +62,7 @@ export const winnerResult = (data: GameData): WinnerResult => {
 // the dealer for the rematch: one seat on from whoever dealt first in this game (seats are 1-based)
 export const rematchDealer = (data: GameData): number => {
     const n = data.playerNames.length
-    const first = Number(data.dealers[0]?.dealerplayer)
+    const first = Number(data.dealers.find((d) => d.roundno === 1)?.dealerplayer)
     return (first > 0 && first <= n ? first : 1) % n + 1
 }
 
