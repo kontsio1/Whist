@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {cardsInRound} from "./GameScreen/gameSheet";
 import {CHART_PLAYERS, EXAMPLES, TEXT, TRUMP_SUIT, calls, chartPeak, chartRounds} from "./Rules/rulesText";
+import {SettingsMenu} from "./SettingsMenu";
 import "./Rules/Rules.css";
 
 // The Rules page: five short "story" cards, one per screen (approved design "Whist - Rules page").
@@ -79,10 +80,13 @@ export const Rules = () => {
     const Art = ART[at]
     return (
         <main className={'rules'}>
+            <div className={'top'}>
             <div className={'bars'} role={'progressbar'} aria-label={TEXT.progress(at + 1, TEXT.steps.length)}
                  aria-valuemin={1} aria-valuemax={TEXT.steps.length} aria-valuenow={at + 1}
                  aria-valuetext={TEXT.progress(at + 1, TEXT.steps.length)}>
                 {TEXT.steps.map((_, i) => <b key={i} className={i <= at ? 'on' : ''}/>)}
+            </div>
+            <SettingsMenu/>
             </div>
             <section className={'slide'} key={at}>
                 <Art/>
