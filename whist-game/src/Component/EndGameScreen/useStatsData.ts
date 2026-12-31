@@ -21,12 +21,15 @@ export const loadStatsData = async (): Promise<GameData> => {
     const [calls, tricks, dealer] = await Promise.all([
         api.get<RoundRow[]>('/calls', LIMIT),
         api.get<RoundRow[]>('/tricks', LIMIT),
-        api.get<DealerRow[]>('/dealer', LIMIT).catch(() => ({data: [] as DealerRow[]})), // optional: only adds hand sizes and dealers
+        // optional: only adds hand sizes and dealers. An answer of 404/500 says there is no dealer table; no answer at all
+        // (network error, timeout) says nothing, and is not taken for "no table"
+        api.get<DealerRow[]>('/dealer', LIMIT).then(r => ({data: r.data, known: true}))
+            .catch(e => ({data: [] as DealerRow[], known: [404, 500].includes(e?.response?.status)})),
     ])
     const names = users.map(u => u.username)
     // the player in position n is stored in column player<n>, like the server's /stats/:player route
     const playerRounds = names.map((_, i) => buildRounds(`player${i + 1}`, calls.data, tricks.data, dealer.data))
-    return {status: 'ready', names, playerRounds, hasDealer: dealer.data.length > 0}
+    return {status: 'ready', names, playerRounds, hasDealer: dealer.known ? dealer.data.length > 0 : undefined}
 }
 
 /** Loads the game from the existing endpoints: users, calls, tricks and (optionally) the dealer table. */

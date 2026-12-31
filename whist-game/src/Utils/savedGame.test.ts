@@ -1,5 +1,6 @@
 import {buildRounds} from "./gameStats";
-import {describeGame, eraseWarning, leadText, roundsInGame, winnerText} from "./savedGame";
+import api from "../api";
+import {describeGame, eraseWarning, leadText, loadSavedGame, roundsInGame, winnerText} from "./savedGame";
 
 jest.mock("../api", () => ({__esModule: true, default: {get: jest.fn(), post: jest.fn()}})) // axios is ESM-only under Jest
 
@@ -17,6 +18,24 @@ test('a game in progress: the round after the last finished one, its cards, the 
     expect(game).toMatchObject({round: 3, cards: 3, totalRounds: 51, finished: false, totals: [14, 10], order: [0, 1], ranks: [1, 2], leaders: ['Ann'], topTotal: 14})
     expect(leadText(game)).toBe('Ann leads with 14')
     expect(eraseWarning(game)).toBe("The game at round 3 (Ann leads with 14) will be erased. This can't be undone.")
+})
+
+// the dealer request is the only one that may fail without the game being lost
+const serve = (dealer: () => Promise<unknown>) => (api.get as jest.Mock).mockImplementation((url: string) => {
+    if (url === '/users') return Promise.resolve({data: [{username: 'Ann'}, {username: 'Ben'}]})
+    if (url === '/dealer') return dealer()
+    return Promise.resolve({data: []}) // /calls, /tricks
+})
+
+test('a dealer request that gets no answer does not make a healthy game incomplete; a 404 or 500 does', async () => {
+    serve(() => Promise.reject(new Error('Network Error')))
+    expect((await loadSavedGame())?.incomplete).toBe(false)
+    serve(() => Promise.reject({response: {status: 404}}))
+    expect((await loadSavedGame())?.incomplete).toBe(true)
+    serve(() => Promise.reject({response: {status: 500}}))
+    expect((await loadSavedGame())?.incomplete).toBe(true)
+    serve(() => Promise.resolve({data: [{roundno: 1, cards: 1, dealerplayer: '1'}]}))
+    expect((await loadSavedGame())?.incomplete).toBe(false)
 })
 
 test('a game whose dealer table is missing is marked incomplete', () => {
