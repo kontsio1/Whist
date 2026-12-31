@@ -122,9 +122,9 @@ describe('t()', () => {
         })
     })
 
-    test('no Greek text is left in English words (the Rules page names its sources in Latin letters)', () => {
+    test('no Greek text is left in English words', () => {
         Object.entries(el).forEach(([key, value]) => {
-            if (key === 'app.title' || key.startsWith('rulesPage')) return
+            if (key === 'app.title') return
             const text = (typeof value === 'string' ? value : `${value.one} ${value.other}`).replace(/\{\w+\}/g, '')
             expect({key, english: text.match(/[A-Za-z]{3,}/g) ?? []}).toEqual({key, english: []})
         })

@@ -2,7 +2,7 @@ import {cardsInRound, roundCount} from "../GameScreen/gameSheet";
 import {forbiddenCall} from "../../Utils/gameRules";
 import {scoreFor} from "../../Utils/gameStats";
 
-// Everything the Rules page says and every number it shows, in one place. The numbers come from the app's own rules
+// The numbers the Rules page shows and the list of its cards. The numbers come from the app's own rules
 // (gameSheet, gameRules, gameStats), so the page cannot drift from what the game scores.
 
 // Card 2 is drawn for this many players.
@@ -23,34 +23,12 @@ export const TRUMP_SUIT = '♥'
 // Card 5: two examples, scored by the same function as the game.
 export const EXAMPLES = [{called: 2, took: 2}, {called: 3, took: 1}].map(e => ({...e, points: scoreFor(e.called, e.took)}))
 
-export const TEXT = {
-    back: 'Back',
-    next: 'Next',
-    start: 'Start a game',
-    progress: (at: number, total: number) => `Step ${at} of ${total}`,
-    chartLabel: (peak: number) => `Cards go from 1 up to ${peak} and back down to 1`,
-    notThis: (n: number) => `not ${n}!`,
-    called: (n: number, took: number) => `called ${n}, took ${took}`,
-    steps: [
-        {
-            title: 'Say what you will take',
-            body: 'Each round you predict your tricks. Be exactly right for a bonus.',
-        },
-        {
-            title: 'Up the hill and down',
-            body: `Round 1 has one card each. Cards go up one a round, then back down. Shown: ${CHART_PLAYERS} players.`,
-        },
-        {
-            title: 'Make your call',
-            body: `Left of the dealer goes first. The dealer goes last and may not make the calls add up to the cards dealt. Here: ${CALL_CARDS} cards.`,
-        },
-        {
-            title: 'Play the trick',
-            body: `One 52-card deck. Each round a random card is turned up to set trumps (here ${TRUMP_SUIT}). Follow suit if you can; if not, play any card. A trump beats the suit led. If every card is dealt, that round has no trumps.`,
-        },
-        {
-            title: 'Count the points',
-            body: '2 points for every trick, plus 10 if you took exactly what you called.',
-        },
-    ],
-}
+// The words are in the i18n dictionaries (en.ts, el.ts: 'rulesCards.*'); this is the list of the five cards and the
+// numbers each one puts in its text, so the page and the tests read them from here.
+export const STEPS = [
+    {title: 'rulesCards.t1', body: 'rulesCards.b1', params: {}},
+    {title: 'rulesCards.t2', body: 'rulesCards.b2', params: {players: CHART_PLAYERS}},
+    {title: 'rulesCards.t3', body: 'rulesCards.b3', params: {cards: CALL_CARDS}},
+    {title: 'rulesCards.t4', body: 'rulesCards.b4', params: {suit: TRUMP_SUIT}},
+    {title: 'rulesCards.t5', body: 'rulesCards.b5', params: {}},
+] as const
