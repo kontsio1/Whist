@@ -11,6 +11,8 @@ transaction. To change the schema, add a new numbered file; never edit one that 
 `001_game_history.sql` drops the old one-live-game tables (`users`, `roundsCalls`, `roundsTricks`, `roundsScores`,
 `dealer`; agreed, no data worth keeping) and creates the tables below. No code path drops or truncates them: starting a
 game only inserts rows (and marks the previous game abandoned). `seed-dev` / `seed-prod` now just run the migrations.
+The one thing that can wipe history is the developer script `npm run reset-db` (`db/DBsetup/setup.sql`), which drops and
+re-creates the whole **development** database; it is never run by the server.
 
 ## Tables
 
@@ -42,7 +44,7 @@ right after the last round of a finished game), on the latest game, so a finishe
 | `POST /users` `[{username}]` | Starts a game: players re-used by name (any case or spacing), previous game abandoned, rounds created with player 1 dealing. Returns the names as sent. Answers 400 for a body that is not a list, a blank name, more than 6 players, or two players with the same name. An empty list does nothing. |
 | `GET /users` | `[{id, username}]`: `id` is the seat 1..n, `username` the name as typed for this game. 404 when there is no game. |
 | `GET /dealer`, `POST /dealer` `{firstToDeal}` | `[{roundno, cards, dealerplayer}]` (`dealerplayer` is text, as before). POST changes who deals first for the current game, answers `"Dealer Updated"`. |
-| `POST /call`, `POST /trick` `{roundNo, playerN: value}` | Writes one value and the player's score. A round can be written when the previous round has a value of that kind, any earlier round can be corrected (400 `Not a valid round` otherwise). 400 for a bad player key, round or value. |
+| `POST /call`, `POST /trick` `{roundNo, playerN: value}` | Writes one value and the player's score. A value is a whole number from 0 to 1000 (400 otherwise). A round can be written when the previous round has a value of that kind, any earlier round can be corrected (400 `Not a valid round` otherwise). 400 for a bad player key, round or value. |
 | `GET /calls`, `/tricks`, `/scores` | `[{roundno, player1..playerN}]`, one row per round that has a value of that kind (scores: has both kinds); `null` where a value is missing. Empty list when there is no game. |
 | `GET /stats/:player` | The confusion-matrix numbers for the player with that name in the current game, computed the same way as before. |
 
@@ -55,14 +57,15 @@ All answers are JSON. Errors are `{msg}` with 400 (bad id or body), 404 (not fou
 | endpoint | what |
 |---|---|
 | `GET /players` | `[{id, name, createdAt, updatedAt, gamesPlayed}]`, by name. For the drop-down. |
-| `POST /players` `{name}` | 201 with the new player, or 200 with the player that already has that name. |
+| `POST /players` `{name}` | 201 with the new player, or 200 with the player that already has that name. Players always carry `gamesPlayed`. |
 | `GET /players/:id`, `PATCH /players/:id` `{name}` | One player; rename (409 when another player uses the name; changing only the case is fine). |
 | `GET /players/:id/games` | That player's games, same shape as `GET /games`. |
 | `GET /games?limit=&offset=&status=` | `{total, limit, offset, games: [{id, status, startedAt, finishedAt, playerCount, roundsPlayed, totalRounds, players: [{seat, playerId, name, totalScore}]}]}`, newest first. `limit` 1..100 (default 20). |
+| `GET /games/:id/stats` | The same numbers for every player: `{gameId, status, players: [<the per-player object above>, ...]}`. |
 | `GET /games/:id` | Everything: `{id, status, startedAt, finishedAt, updatedAt, playerCount, players: [{seat, playerId, name, nameInGame, totalScore}], rounds: [{roundNo, cards, dealerSeat, entries: [{seat, calls, tricks, score, callsAt, tricksAt}]}]}` (an entry for every seat, nulls where nothing is entered yet). |
 | `POST /games` `{players: [id or "name", ...], firstToDeal?}` | Creates a game like `POST /users` does (previous in-progress game abandoned) and returns it as `GET /games/:id` does (201). |
 | `POST /games/:id/call`, `/trick` | Same body as `/call` and `/trick` (`playerN` is the seat), for any game, so past games can be corrected. Answers `{gameId, roundNo, seat, calls, tricks, score, gameStatus}`; the score is recalculated and the game is marked finished when this write completes it. |
-| `GET /games/:id/stats`, `GET /games/:id/players/:playerId/stats` | Computed on request from the entries: `{gameId, seat, playerId, name, roundsPlayed, totalScore, exactCalls, overCalls, underCalls, totalCalled, totalTricks, confusion}` where `confusion` is `{accuracy, precision[], recall[], F1Score[]}` (a 0/0 value is `null` in JSON) or `null` when the player has no completed round. Only rounds with both a call and the tricks count. |
+| `GET /games/:id/players/:playerId/stats` | One player's numbers, computed on request from the entries: `{gameId, seat, playerId, name, roundsPlayed, totalScore, exactCalls, overCalls, underCalls, totalCalled, totalTricks, confusion}` where `confusion` is `{accuracy, precision[], recall[], F1Score[]}` (a 0/0 value is `null` in JSON) or `null` when the player has no completed round. Only rounds with both a call and the tricks count. |
 
 ## Safety
 - Every write is a transaction that first locks the game's row, so simultaneous writes queue in the database; creating a game takes an advisory lock. No check-then-insert races.

@@ -28,7 +28,7 @@ test('entry body: roundNo plus exactly one playerN, values are whole numbers (di
     assert.deepStrictEqual(parseEntryBody({player6: '0', roundNo: '12'}), {roundNo: 12, seat: 6, value: 0})
     for (const bad of [undefined, null, [], {}, {roundNo: 1}, {roundNo: 1, player7: 1}, {roundNo: 1, player0: 1},
         {roundNo: 1, player1: 1, player2: 1}, {roundNo: 0, player1: 1}, {roundNo: 1.5, player1: 1},
-        {roundNo: '1;x', player1: 1}, {roundNo: 1, player1: -1}, {roundNo: 1, player1: 'x'}, {roundNo: 1, player1: null}]) {
+        {roundNo: '1;x', player1: 1}, {roundNo: 1, player1: -1}, {roundNo: 1, player1: 1001}, {roundNo: 1, player1: 2147483647}, {roundNo: 1, player1: 'x'}, {roundNo: 1, player1: null}]) {
         assert.throws(() => parseEntryBody(bad), {status: 400}, JSON.stringify(bad))
     }
 })

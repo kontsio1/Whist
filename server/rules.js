@@ -4,6 +4,7 @@ const MIN_PLAYERS = 1
 const MAX_PLAYERS = 6
 const MAX_NAME_LENGTH = 80
 const MAX_ID = 2147483647 // largest Postgres INT
+const MAX_VALUE = 1000 // largest call or trick count accepted (a hand has at most 52 cards; keeps score = 2 * tricks + 10 far from INT overflow)
 
 const httpError = (status, msg) => ({status, msg})
 
@@ -50,7 +51,7 @@ function parseEntryBody(body) {
     const roundNo = toInteger(body.roundNo)
     const value = toInteger(body[seatKeys[0]])
     if (!Number.isInteger(roundNo) || roundNo < 1 || roundNo > MAX_ID) throw httpError(400, "Not a valid round")
-    if (!Number.isInteger(value) || value < 0 || value > MAX_ID) throw httpError(400, "Not a valid value")
+    if (!Number.isInteger(value) || value < 0 || value > MAX_VALUE) throw httpError(400, "Not a valid value")
     return {roundNo, seat: Number(seatKeys[0].slice("player".length)), value}
 }
 
@@ -78,6 +79,6 @@ function planRounds(playerCount, firstToDeal = 1) {
 }
 
 module.exports = {
-    MIN_PLAYERS, MAX_PLAYERS, MAX_ID, httpError, nameKey, cleanName, validName, parseId, parseEntryBody, entryScore,
+    MIN_PLAYERS, MAX_PLAYERS, MAX_ID, MAX_VALUE, httpError, nameKey, cleanName, validName, parseId, parseEntryBody, entryScore,
     planRounds, toInteger,
 }

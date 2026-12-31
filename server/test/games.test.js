@@ -158,6 +158,7 @@ test('bad ids, bodies and paths get a clear error and never stop the server', {s
         ['POST', '/games', {}, 400], ['POST', '/games', {players: []}, 400], ['POST', '/games', {players: [1, 2, 3, 4, 5, 6, 7]}, 400],
         ['POST', '/games', {players: [99999]}, 400], ['POST', '/games', {players: [{}]}, 400], ['POST', '/games', {players: ['  ']}, 400],
         ['POST', '/games', {players: ['A', 'a']}, 400], ['POST', '/games', {players: ['A', 'B'], firstToDeal: 3}, 400],
+        ['POST', '/call', {roundNo: 1, player1: 2147483647}, 400], ['POST', '/games/1/trick', {roundNo: 1, player1: 99999}, 400],
         ['POST', '/games/99999/call', {roundNo: 1, player1: 1}, 404], ['POST', '/games/abc/trick', {roundNo: 1, player1: 1}, 400],
         ['GET', '/games/99999/stats', undefined, 404], ['GET', '/games/1/players/99999/stats', undefined, 404],
         ['POST', '/players', {}, 400], ['POST', '/players', {name: 5}, 400], ['POST', '/players', {name: 'x'.repeat(200)}, 400],

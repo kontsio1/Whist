@@ -4,6 +4,9 @@
 const http = require('node:http')
 
 const hasDb = Boolean(process.env.PGDATABASE || process.env.DATABASE_URL)
+if (!hasDb) {
+    console.log('NOTE: no PGDATABASE / DATABASE_URL set, so the Postgres tests (migrations, api, games) are SKIPPED. Set PGHOST, PGUSER, PGPASSWORD and PGDATABASE to run them.')
+}
 
 async function createEnv({withApp = false} = {}) {
     const {Client} = require('pg')

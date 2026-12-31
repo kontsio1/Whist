@@ -57,7 +57,7 @@ async function findOrCreatePlayer(q, name) {
 
 async function createPlayer(name) {
     const {player, created} = await findOrCreatePlayer(db, name)
-    return {player: playerOut(player), created}
+    return {player: await getPlayer(player.id), created} // with gamesPlayed, like GET
 }
 
 async function renamePlayer(id, name) {
@@ -67,7 +67,7 @@ async function renamePlayer(id, name) {
             "UPDATE players SET name = $2, name_key = $3, updated_at = now() WHERE id = $1 RETURNING *",
             [id, cleanName(name), nameKey(name)])
         if (rows.length === 0) throw httpError(404, "Player not found")
-        return playerOut(rows[0])
+        return await getPlayer(id)
     } catch (err) {
         if (err.code === "23505") throw httpError(409, "Another player already uses that name")
         throw err

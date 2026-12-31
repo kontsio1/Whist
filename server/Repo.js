@@ -58,6 +58,8 @@ async function getRoundTricksRepo() {
 
 async function postEntry(kind, body) {
     const entry = parseEntryBody(body)
+    // The current game is read just before the write: a game started in between would receive this one write on
+    // the game just abandoned. Harmless (the UI starts a game, then plays it), so no extra lock.
     const gameId = await currentGameId()
     if (gameId === null) throw httpError(404, "No game found")
     await writeEntry(gameId, kind, entry)
