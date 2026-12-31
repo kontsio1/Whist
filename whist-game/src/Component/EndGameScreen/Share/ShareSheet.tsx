@@ -23,6 +23,23 @@ export const ShareIcon = () => (
     </svg>
 )
 
+/** The clipboard API where it exists (it needs a secure page), else the old select-and-copy way. Throws when neither works. */
+const writeClipboard = async (text: string) => {
+    if (navigator.clipboard?.writeText) {
+        try { return await navigator.clipboard.writeText(text) } catch { /* fall through to the old way */ }
+    }
+    const back = document.activeElement as HTMLElement | null
+    const box = document.createElement('textarea')
+    box.value = text; box.readOnly = true; box.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+    document.body.append(box)
+    box.select()
+    try {
+        if (!document.execCommand('copy')) throw new Error('copy refused')
+    } finally {
+        box.remove(); back?.focus?.()
+    }
+}
+
 interface Props {
     data: GameData
     onClose: () => void
@@ -95,7 +112,7 @@ export const ShareSheet = ({data, onClose}: Props) => {
     }
     const copy = async () => {
         try {
-            await navigator.clipboard.writeText(shareText(model))
+            await writeClipboard(shareText(model))
             say(C.copied)
         } catch {
             say(C.copyFailed)

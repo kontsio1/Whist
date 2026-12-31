@@ -58,6 +58,19 @@ it('copies the result as text', async () => {
     expect(await screen.findByText('Copied as text')).toBeInTheDocument()
 })
 
+it('copies the old way where there is no clipboard API, and says so when that fails too', async () => {
+    Object.assign(navigator, {clipboard: undefined})
+    const exec = jest.fn().mockReturnValue(true)
+    ;(document as unknown as Record<string, unknown>).execCommand = exec
+    await open()
+    await userEvent.click(screen.getByRole('button', {name: 'Copy as text'}))
+    expect(exec).toHaveBeenCalledWith('copy')
+    expect(await screen.findByText('Copied as text')).toBeInTheDocument()
+    exec.mockReturnValue(false)
+    await userEvent.click(screen.getByRole('button', {name: 'Copy as text'}))
+    expect(await screen.findByText(/Could not copy/)).toBeInTheDocument()
+})
+
 it('closes with the X, the shade and Escape, and gives focus back to the button', async () => {
     await open()
     await userEvent.click(screen.getByRole('button', {name: 'Close'}))
