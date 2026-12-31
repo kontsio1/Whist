@@ -77,8 +77,11 @@
   animation: gsPopIn .14s ease-out; }
 @keyframes gsPopIn { from { opacity: 0; transform: scale(.95); } }
 .gsPopHead { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.gsPopHead > span:not(.gsAv) { color: #cbd5e1; font-size: 12px; }
-.gsPopClose { margin-left: auto; width: 36px; height: 32px; font-size: 22px; color: #cbd5e1; }
+.gsPopHead b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gsPopHead > span:not(.gsAv) { color: #cbd5e1; font-size: 12px; white-space: nowrap; }
+.gsPopHead b { flex: 0 1 auto; }
+.gsPop :focus-visible { outline: 3px solid var(--mint); outline-offset: 1px; }
+.gsPopClose { margin-left: auto; width: 44px; height: 44px; margin-top: -6px; margin-right: -6px; font-size: 22px; color: #cbd5e1; }
 .gsPopRow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .gsPopRow i { font-style: normal; font-size: 11px; width: 30px; font-weight: 700; }
 .gsPopRow.quiet { opacity: .55; }

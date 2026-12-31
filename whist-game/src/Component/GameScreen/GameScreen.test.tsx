@@ -1,0 +1,95 @@
+import {ChakraProvider} from "@chakra-ui/react";
+import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {MemoryRouter} from "react-router-dom";
+import {GameScreen} from "./GameScreen";
+
+const mockHook = {
+    playerNames: [{id: 1, username: 'Ann'}, {id: 2, username: 'Ben'}, {id: 3, username: 'Cy'}],
+    dealerAndCards: [1, 2, 3, 4].map((roundno) => ({roundno, cards: [1, 2, 3, 2][roundno - 1], dealerplayer: String((roundno - 1) % 3 + 1)})),
+    // round 1 finished; round 2 (2 cards, Ben deals): Cy and Ann have called, Ben (the last) has not
+    playerCalls: [{roundno: 1, player1: 0, player2: 1, player3: 1}, {roundno: 2, player1: 0, player3: 1}],
+    playerTricks: [{roundno: 1, player1: 0, player2: 1, player3: 0}],
+    playerScores: [{roundno: 1, player1: 10, player2: 12, player3: 0}],
+    loading: false,
+    addCall: jest.fn(), addTrick: jest.fn(), addDealer: jest.fn(),
+}
+jest.mock("../../Utils/useGameData", () => ({useGameData: () => mockHook}))
+
+// jsdom has no matchMedia (Chakra needs it) and does not scroll
+beforeAll(() => {
+    window.matchMedia = window.matchMedia || ((query: string) => ({
+        matches: false, media: query, onchange: null, addListener: jest.fn(), removeListener: jest.fn(),
+        addEventListener: jest.fn(), removeEventListener: jest.fn(), dispatchEvent: jest.fn(),
+    })) as unknown as typeof window.matchMedia
+})
+beforeEach(() => {
+    mockHook.addCall.mockReset().mockResolvedValue({ok: true})
+    mockHook.addTrick.mockReset().mockResolvedValue({ok: true})
+})
+
+const screenUnderTest = () => render(
+    <ChakraProvider><MemoryRouter><GameScreen/></MemoryRouter></ChakraProvider>)
+const cell = (name: RegExp) => screen.getByRole('button', {name})
+const num = (label: string) => screen.getByRole('button', {name: label}) as HTMLButtonElement
+
+test('a cell without a call opens the Call row; a rule-breaking number is greyed and a pick sends addCall', async () => {
+    screenUnderTest()
+    fireEvent.click(cell(/^Ben, round 2,/))
+    expect(screen.queryByRole('button', {name: /^Won/})).toBeNull()
+    expect(num('Call 1').disabled).toBe(true)   // the last caller cannot make the calls add up to the 2 cards
+    fireEvent.click(num('Call 0'))
+    await waitFor(() => expect(mockHook.addCall).toHaveBeenCalledWith(2, 'player2', 0))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(mockHook.addTrick).not.toHaveBeenCalled()
+})
+
+test('a cell with a call shows the Won row and a pick sends addTrick', async () => {
+    screenUnderTest()
+    fireEvent.click(cell(/^Ann, round 2,/))
+    fireEvent.click(num('Won 1'))
+    await waitFor(() => expect(mockHook.addTrick).toHaveBeenCalledWith(2, 'player1', 1))
+    expect(mockHook.addCall).not.toHaveBeenCalled()
+})
+
+test('a refused number shows the rule message and nothing else changes', async () => {
+    mockHook.addCall.mockResolvedValue({ok: false, message: 'Not that one.'})
+    screenUnderTest()
+    fireEvent.click(cell(/^Ben, round 2,/))
+    fireEvent.click(num('Call 0'))
+    expect(await screen.findByText('Not that one.')).toBeTruthy()
+})
+
+test('undo sends the number a corrected cell held before; a first entry cannot be undone', async () => {
+    screenUnderTest()
+    const undo = screen.getByRole('button', {name: /undo/i}) as HTMLButtonElement
+    expect(undo.disabled).toBe(true)
+    fireEvent.click(cell(/^Ben, round 2,/))
+    fireEvent.click(num('Call 0'))
+    await waitFor(() => expect(mockHook.addCall).toHaveBeenCalledTimes(1))
+    await act(async () => {})                              // the save has finished
+    expect(undo.disabled).toBe(true)                       // a first entry is not undoable
+    fireEvent.click(cell(/^Ann, round 1,/))                  // Ann called 0 in round 1: correct it to 1
+    fireEvent.click(num('Call 1'))
+    await waitFor(() => expect(undo.disabled).toBe(false))
+    fireEvent.click(undo)
+    await waitFor(() => expect(mockHook.addCall).toHaveBeenLastCalledWith(1, 'player1', 0))
+})
+
+test('a round beyond the next uncalled one does not open the picker', () => {
+    screenUnderTest()
+    fireEvent.click(cell(/^Ann, round 4,/))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(cell(/^Ann, round 3,/))                  // the next round is open
+    expect(screen.getByRole('dialog')).toBeTruthy()
+})
+
+test('Escape closes the picker and puts the focus back on the cell', () => {
+    screenUnderTest()
+    const ann = cell(/^Ann, round 3,/)
+    ann.focus()
+    fireEvent.click(ann)
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Call 0/)
+    fireEvent.keyDown(document, {key: 'Escape'})
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(ann)
+})

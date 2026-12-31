@@ -8,8 +8,8 @@ const round = (overrides: Partial<SheetRound['cells'][number]> = {}): SheetRound
     cells: [{call: 2, won: null, points: null}, {call: 2, won: null, points: null}, {call: null, won: null, points: null, ...overrides}],
 })
 
-const picker = (r: SheetRound, player: number, onPick = jest.fn(), onClose = jest.fn()) => render(
-    <NumberPicker round={r} player={player} playerName='Cy' avatarColor='#046865' anchor={null} container={null}
+const picker = (r: SheetRound, player: number, onPick = jest.fn(), onClose = jest.fn(), wonAllowed = true) => render(
+    <NumberPicker round={r} player={player} playerName='Cy' avatarColor='#046865' wonAllowed={wonAllowed} anchor={null} container={null}
                   onPick={onPick} onClose={onClose}/>)
 
 test('a cell with no call shows only the Call row, and the number that makes the calls add up is greyed with the reason', () => {
@@ -47,4 +47,9 @@ test('a tap outside closes it, a tap on a cell does not (that cell moves the pic
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.pointerDown(document.body)
     expect(onClose).toHaveBeenCalledTimes(1)
+})
+
+test('no Won row while the server would refuse the round\'s tricks', () => {
+    picker(round({call: 0}), 2, jest.fn(), jest.fn(), false)
+    expect(screen.queryByRole('button', {name: /^Won/})).toBeNull()
 })

@@ -55,6 +55,7 @@ export const GameScreen = () => {
     const name = (player: number) => playerNames[player]?.username ?? `Player ${player + 1}`
     // the server takes a round's first call only once the round before it has one
     const lastCalledRound = playerCalls?.length ?? 0
+    const lastTrickedRound = playerTricks?.length ?? 0
     const firstRoundUntouched = lastCalledRound === 0
 
     // open on the current round, and centre on it again when the round changes
@@ -169,7 +170,7 @@ export const GameScreen = () => {
                         {broken.length > 1 && ` ${broken.length - 1} more round${broken.length > 2 ? 's' : ''} break a rule.`}
                     </div>
                 )}
-                <div className='gsGrid' ref={gridRef} onWheel={closePicker} onTouchMove={closePicker}>
+                <div className='gsGrid' ref={gridRef} onScroll={closePicker}>
                     {rounds.map((round) => (
                         <div key={round.roundNo}
                              className={`gsRow ${round.roundNo === current?.roundNo ? 'cur' : ''} ${round.issues.calls || round.issues.tricks ? 'bad' : ''}`}>
@@ -208,6 +209,7 @@ export const GameScreen = () => {
                 {editing && editingRound && (
                     <NumberPicker round={editingRound} player={editing.player} playerName={name(editing.player)}
                                   avatarColor={avatarColor(editing.player)}
+                                  wonAllowed={editing.roundNo <= lastTrickedRound + 1}
                                   anchor={cellEls.current[`${editing.roundNo}-${editing.player}`]}
                                   container={screenRef.current} onPick={pick} onClose={closePicker}/>
                 )}

@@ -9,6 +9,8 @@ interface NumberPickerProps {
     // the cell the picker sits beside, and the screen it must stay inside
     anchor: HTMLElement | null
     container: HTMLElement | null
+    // the server takes a round's tricks only once the round before it has some: until then there is no Won row
+    wonAllowed: boolean
     onPick: (kind: Kind, value: number) => void
     onClose: () => void
 }
@@ -20,8 +22,8 @@ const rowLabel: Record<Kind, string> = {call: 'Call', won: 'Won'}
 export const NumberPicker = (props: NumberPickerProps) => {
     const {round, player, anchor, container, onPick, onClose} = props
     const cell = round.cells[player]
-    const kinds: Kind[] = cell.call === null ? ['call'] : ['call', 'won']
-    const expected: Kind | null = cell.call === null ? 'call' : cell.won === null ? 'won' : null
+    const kinds: Kind[] = cell.call === null || !props.wonAllowed ? ['call'] : ['call', 'won']
+    const expected: Kind | null = cell.call === null ? 'call' : cell.won === null && props.wonAllowed ? 'won' : null
     const popRef = useRef<HTMLDivElement>(null)
     const [top, setTop] = useState(6)
 
@@ -34,6 +36,22 @@ export const NumberPicker = (props: NumberPickerProps) => {
         const fits = below + pop.offsetHeight < b.height - 6
         setTop(Math.max(6, fits ? below : a.top - b.top - pop.offsetHeight - 6))
     })
+
+    // keyboard and screen reader users: focus moves into the picker (the first number that can be tapped in the
+    // row being filled) and goes back to the cell when it closes
+    useEffect(() => {
+        const cellBefore = document.activeElement as HTMLElement | null
+        const pop = popRef.current
+        const row = pop?.querySelector(`.gsPopRow.${expected ?? 'call'}`)
+        ;(row?.querySelector('.gsNum:not(:disabled)') as HTMLElement | null ?? pop)?.focus({preventScroll: true})
+        return () => {
+            if (cellBefore?.isConnected && (!document.activeElement || document.activeElement === document.body || pop?.contains(document.activeElement))) {
+                cellBefore.focus({preventScroll: true})
+            }
+        }
+        // only when the picker opens or moves to another cell
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [round.roundNo, player])
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -56,7 +74,7 @@ export const NumberPicker = (props: NumberPickerProps) => {
         .map((r) => pickerReason(round, player, r.kind, r.numbers)).find(Boolean) ?? null
 
     return (
-        <div ref={popRef} className='gsPop' style={{top}} role='dialog'
+        <div ref={popRef} className='gsPop' style={{top}} role='dialog' tabIndex={-1}
              aria-label={`${props.playerName}, round ${round.roundNo}`}>
             <div className='gsPopHead'>
                 <span className='gsAv' style={{background: props.avatarColor, width: 24, height: 24, fontSize: 11}}>
