@@ -38,7 +38,6 @@
   --sel-bg: #e6fffa;           /* the chosen player's chip */
   --mint: #97d8c4;
   --on-mint: #100b00;
-  --gold: #f6c453;
 
   /* won, lost, careful */
   --win: #276749;
@@ -118,7 +117,6 @@
   --sel-bg: #123631;
   --mint: #97d8c4;
   --on-mint: #100b00;
-  --gold: #f6c453;
 
   --win: #74dc9f;
   --win-bg: #11301f;
