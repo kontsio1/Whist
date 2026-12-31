@@ -224,3 +224,9 @@ test('opened directly after a finished game, Start does not ask: nothing is lost
     await screen.findByText('the game')
     expect(screen.queryByRole('alertdialog')).toBeNull()
 })
+
+test('the menu icon (not a back arrow) goes to the main menu, and there is no settings button', () => {
+    render(<ChakraProvider><MemoryRouter initialEntries={['/setup']}><GameSetup/></MemoryRouter></ChakraProvider>)
+    expect(screen.getByRole('link', {name: 'Menu'}).getAttribute('href')).toBe('/')
+    expect(screen.queryByRole('button', {name: 'Settings'})).toBeNull()
+})

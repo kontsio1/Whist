@@ -3,12 +3,11 @@ import {Link} from "react-router-dom";
 import {GameSummary, getGames} from "../../Utils/gamesApi";
 import {dateText, progressText, resultText, STATUS_LABEL} from "../../Utils/pastGames";
 import {displayName, useT} from "../../i18n";
-import {SeatAvatar} from "../screenParts";
+import {MenuLink, SeatAvatar} from "../screenParts";
 import {Loading} from "../Loaders/Loading";
 import {HistoryTabs} from "./parts";
 import "../screens.css";
 import "./history.css";
-import {SettingsMenu} from "../SettingsMenu";
 
 const PAGE = 10
 
@@ -69,9 +68,9 @@ export const PastGames = () => {
     return (
         <main className={'scr'}>
             <div className={'pgBar'}>
-                <Link to={'/'} className={'ib'} aria-label={t('hist.back')}>&#8249;</Link>
+                <MenuLink className={'ib'}/>
                 <div className={'ttl'}><b>{t('hist.title')}</b><span>{state === 'ready' && total > 0 ? t('hist.subtitle', {count: total}) : ''}</span></div>
-                <SettingsMenu/>
+                <span/>
             </div>
             <div className={'hist'}><HistoryTabs on={'games'}/></div>
             {state === 'loading' && <div className={'empty'}><Loading/></div>}

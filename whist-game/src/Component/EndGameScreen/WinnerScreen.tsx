@@ -8,7 +8,6 @@ import {joinNames, ordinal, Standing, winnerResult} from "./winnerResult";
 import {SHARE_COPY} from "./Share/shareCopy";
 import {ShareIcon, ShareSheet} from "./Share/ShareSheet";
 import "./Winner.css";
-import {SettingsMenu} from "../SettingsMenu";
 
 const COLOURS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
 // the confetti is the same in both themes
@@ -60,7 +59,6 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
     return (
         <main className="winner" aria-label={t('game.over')}>
             {!reduce && <Confetti/>}
-            <SettingsMenu className="smCorner"/>
             <div className="wnHero">
                 <div className="wnCrown" aria-hidden="true">{'\u{1F451}'.repeat(winners.length)}</div>
                 <h1 className="wnTitle" title={joinNames(names)}>

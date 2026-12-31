@@ -87,3 +87,12 @@ test('when the server cannot be reached it says nothing is lost and Try again lo
     fireEvent.click(screen.getByRole('button', {name: 'Try again'}))
     await waitFor(() => expect(screen.getAllByRole('link', {name: /Ann, Ben/})).toHaveLength(1))
 })
+
+test('the menu icon (not a back arrow) is at the top left and goes to the main menu; there is no settings button', async () => {
+    mockGet.mockResolvedValue({total: 0, games: []})
+    renderList()
+    await screen.findByText(/No games/i)
+    expect(screen.getByRole('link', {name: 'Menu'}).getAttribute('href')).toBe('/')
+    expect(screen.queryByRole('link', {name: /Back/})).toBeNull()
+    expect(screen.queryByRole('button', {name: 'Settings'})).toBeNull()
+})

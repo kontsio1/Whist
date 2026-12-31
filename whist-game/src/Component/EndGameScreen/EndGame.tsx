@@ -4,13 +4,12 @@ import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useAutoplayGame} from "../Autoplay/useAutoplayGame";
 import {WinnerScreen} from "./WinnerScreen";
-import {SettingsMenu} from "../SettingsMenu";
 import {Loading} from "../Loaders/Loading";
 import {winnerResult} from "./winnerResult";
 import {useScoresTimeout} from "./useScoresTimeout";
 import "./Winner.css";
 
-const Centered = ({children}: {children: React.ReactNode}) => <main className="winner wnCentered"><SettingsMenu className="smCorner"/>{children}</main>
+const Centered = ({children}: {children: React.ReactNode}) => <main className="winner wnCentered">{children}</main>
 
 // The end-of-game screen for a game played on the table. (Autoplay shows the same WinnerScreen itself.)
 export const EndGame = () => {

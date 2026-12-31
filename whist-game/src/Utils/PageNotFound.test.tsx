@@ -16,13 +16,13 @@ const renderAt = (path: string) => render(
 )
 
 describe('PageNotFound', () => {
-    it('shows the three texts, the 404 sign and the settings menu', () => {
+    it('shows the three texts, and the 404 sign', () => {
         renderAt('/nowhere')
         expect(screen.getByRole('heading', {name: PAGE_NOT_FOUND_TEXT.title})).toBeInTheDocument()
         expect(screen.getByText(PAGE_NOT_FOUND_TEXT.message)).toBeInTheDocument()
         expect(screen.getByRole('link', {name: PAGE_NOT_FOUND_TEXT.home})).toBeInTheDocument()
         expect(screen.getByRole('img', {name: '404'})).toBeInTheDocument()
-        expect(screen.getByRole('button', {name: 'Settings'})).toBeInTheDocument()
+        expect(screen.queryByRole('button', {name: 'Settings'})).toBeNull() // Theme and Language live on the main menu only
     })
 
     it('takes you to the start screen', () => {

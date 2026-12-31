@@ -1,7 +1,6 @@
 import {Box, Button, Flex, Heading, IconButton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
-import {ArrowBackIcon} from "@chakra-ui/icons";
 import React from "react";
-import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
+import {Link, useNavigate, useParams} from "react-router-dom";
 import {rankPlayers, summarize} from "../../Utils/gameStats";
 import {Card, GameTab, Section} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
@@ -9,8 +8,8 @@ import {SkillShape} from "./SkillShape";
 import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
-import {SettingsMenu} from "../SettingsMenu";
 import {Loading} from "../Loaders/Loading";
+import {MenuIcon} from "../screenParts";
 import "./stats.css";
 
 // Open decision: keep the original radar as a "Skill shape" card at the end of the Players tab (true), or drop it (false).
@@ -29,7 +28,6 @@ export const Stats = () => {
     const gameId = useGameId()
     const {data, reload} = useStatsData(gameId)
     const navigate = useNavigate()
-    const location = useLocation()
     // the address is the single source of truth for the chosen player: /stats/:gameId/:player? is one route, so changing
     // the segment does not remount the page (no data reload), and a reload or Back/Forward lands on the same player
     const select = (player: number) => {
@@ -87,13 +85,11 @@ export const Stats = () => {
     return (
         <Box className={'pageSection'}>
             <Flex align={'center'} justify={'center'} position={'relative'}>
-                <Link to={`/endGame/${gameId}`} aria-label={t('common.back')} style={{position: 'absolute', left: 0}}
-                      onClick={e => { if (location.key !== 'default') { e.preventDefault(); navigate(-1) } }}>
-                    <IconButton as={'span'} variant={'main'} aria-label={t('stats.back')} icon={<ArrowBackIcon/>} minW={'44px'} h={'44px'}/>
+                <Link to={'/'} aria-label={t('game.menu')} style={{position: 'absolute', left: 0}}>
+                    <IconButton as={'span'} variant={'main'} aria-label={t('game.menu')} icon={<MenuIcon/>} minW={'44px'} h={'44px'}/>
                 </Link>
                 <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}
                          fontSize={t('stats.title').length > 8 ? {base: 'xl', md: '3xl'} : undefined}>{t('stats.title')}</Heading>
-                <SettingsMenu className={'smEnd'}/>
             </Flex>
             <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}
         </Box>

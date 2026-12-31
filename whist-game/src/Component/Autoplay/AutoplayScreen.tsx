@@ -20,7 +20,6 @@ import {useAutoplayGame} from "./useAutoplayGame";
 import {useStageGestures} from "./useStageGestures";
 import {useWindowWidth} from "./useWindowWidth";
 import "./Autoplay.css";
-import {SettingsMenu} from "../SettingsMenu";
 
 // Where you were, so the table and back lands on the same step. It is only used if the game has got that far.
 const readSaved = (key: string): Position | undefined => {
@@ -154,7 +153,7 @@ export const AutoplayScreen = () => {
 
     if (error && !data) {
         return (
-            <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
+            <div className="autoplay apCentered">
                 <p>{missing ? t('err.gameNotFound') : t('end.unreachable')}</p>
                 {!missing && <button className="apCta" onClick={reload}>{t('common.tryAgain')}</button>}
                 <Link className="apCta secondary" to={missing ? '/' : `/game/${gameId}`}>{missing ? t('end.home') : t('end.backToTable')}</Link>
@@ -162,11 +161,11 @@ export const AutoplayScreen = () => {
         )
     }
     if (!data || !pos) {
-        return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><Loading/></div>
+        return <div className="autoplay apCentered"><Loading/></div>
     }
     if (players === 0) {
         return (
-            <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
+            <div className="autoplay apCentered">
                 <p>{t('end.noGame')}</p>
                 <Link className="apCta" to="/setup">{t('end.setUp')}</Link>
             </div>
@@ -176,14 +175,14 @@ export const AutoplayScreen = () => {
     if (pos.kind === 'end') {
         if (endScoresPending && scoresTimedOut) {
             return (
-                <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
+                <div className="autoplay apCentered">
                     <p>{t('end.scoresMissing')}</p>
                     <button className="apCta" onClick={() => { retryScores(); reload() }}>{t('common.tryAgain')}</button>
                     <Link className="apCta secondary" to={`/game/${gameId}`}>{t('ap.openTable')}</Link>
                 </div>
             )
         }
-        if (endScoresPending) return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><Loading/></div>
+        if (endScoresPending) return <div className="autoplay apCentered"><Loading/></div>
         // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
         // a rematch is a new game with its own id: autoplay opens on it, at its first deal
         return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/autoplay/${newGameId}`)}/>
@@ -240,7 +239,6 @@ export const AutoplayScreen = () => {
                 <Link className="apIcon" to={`/game/${gameId}`} aria-label={t('ap.openTable')}>
                     <Icon name="table"/>
                 </Link>
-                <SettingsMenu/>
             </div>
             <>
                     <div className={`apRail${railTappable ? '' : ' flat'}`}>

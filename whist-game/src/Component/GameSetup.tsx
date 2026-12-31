@@ -11,9 +11,8 @@ import {refusalText} from "../Utils/serverErrors";
 import {loadSavedGame, SavedGame} from "../Utils/savedGame";
 import {inProgress} from "../Utils/menu";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
-import {SeatAvatar} from "./screenParts";
+import {MenuLink, SeatAvatar} from "./screenParts";
 import "./screens.css";
-import {SettingsMenu} from "./SettingsMenu";
 
 /** Router state Home sets when the player has already said "Start a new game", so setup does not ask again. */
 export const REPLACE_CONFIRMED = {replaceConfirmed: true}
@@ -129,7 +128,7 @@ export const GameSetup = () => {
 
     return (
         <main className={'scr'}>
-            <SettingsMenu className={'smCorner'}/>
+            <div className={'menuRow'}><MenuLink className={'ib'}/></div>
             <div className={'head'}>
                 <h2>{t('setup.title')}</h2>
                 <p className={'sub'}>{t('setup.count', {count: names.length, max: MAX_PLAYERS})}</p>

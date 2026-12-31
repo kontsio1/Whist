@@ -63,6 +63,8 @@
 .menuScr .menuFoot .btn { flex: 1 1 0; min-width: 0; background: var(--felt-glass); border: 1.5px solid var(--felt-edge); color: var(--on-fill); }
 
 /* ---- Game setup: the seating list ---- */
+.scr .menuRow { flex: 0 0 auto; padding: 6px 6px 0; }
+.scr .menuRow + .head { padding-top: 4px; }
 .scr .head { flex: 0 0 auto; padding: 14px 14px 0; }
 .scr .addrow { display: flex; gap: 8px; margin-top: 10px; }
 .scr .addrow .btn { width: auto; min-width: 76px; white-space: nowrap; height: 46px; flex: 0 0 auto; }

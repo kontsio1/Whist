@@ -3,7 +3,6 @@ import {Loading} from "../Loaders/Loading";
 import {Link, useNavigate} from "react-router-dom";
 import {Key, t, useT} from "../../i18n";
 import {SeatAvatar} from "../screenParts";
-import {SettingsMenu} from "../SettingsMenu";
 import "../screens.css";
 import "./history.css";
 
@@ -15,7 +14,7 @@ export const HistoryBar = ({title, sub, back}: { title: string, sub?: string, ba
         <div className={'hBar'}>
             <button className={'ib'} aria-label={t('common.back')} onClick={() => typeof back === 'string' ? navigate(back) : back()}>‹</button>
             <div className={'hTitle'}><b>{title}</b>{sub !== undefined && <span>{sub}</span>}</div>
-            <SettingsMenu/>
+            <span/>
         </div>
     )
 }

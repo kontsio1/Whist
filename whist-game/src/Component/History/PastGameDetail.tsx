@@ -12,7 +12,6 @@ import {displayName, t, useT} from "../../i18n";
 import {SeatAvatar} from "../screenParts";
 import "../screens.css";
 import "./history.css";
-import {SettingsMenu} from "../SettingsMenu";
 
 type Load = { status: 'loading' } | { status: 'error', problem: LoadProblem } | { status: 'ready', game: GameDetail }
 
@@ -124,7 +123,7 @@ export const PastGameDetail = () => {
     if (load.status !== 'ready') {
         return (
             <main className={'scr'}>
-                <div className={'pgBar'}>{back}<div className={'ttl'}><b>{t('past.title')}</b></div><SettingsMenu/></div>
+                <div className={'pgBar'}>{back}<div className={'ttl'}><b>{t('past.title')}</b></div><span/></div>
                 {load.status === 'loading'
                     ? <div className={'empty'}><Loading/></div>
                     : (
@@ -150,7 +149,7 @@ export const PastGameDetail = () => {
                     <b>{dateText(game.startedAt)}</b>
                     <span>{STATUS_LABEL[game.status]}{result ? ` · ${result.text} · ${result.points}` : ''}</span>
                 </div>
-                <SettingsMenu/>
+                <span/>
             </div>
             {editing && <div className={'editNote'} role={'status'}>{t('past.editNote')}</div>}
             <Scoresheet game={game} editing={editing} onRound={n => navigate(`/history/${game.id}/rounds/${n}/edit`)} onSeat={setSeat}/>

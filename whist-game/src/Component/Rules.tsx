@@ -3,7 +3,6 @@ import {Link} from "react-router-dom";
 import {cardsInRound} from "./GameScreen/gameSheet";
 import {EXAMPLES, STEPS, TRUMP_SUIT, calls, chartPeak, chartRounds} from "./Rules/rulesText";
 import {useT} from "../i18n";
-import {SettingsMenu} from "./SettingsMenu";
 import "./Rules/Rules.css";
 
 // The Rules page: five short "story" cards, one per screen (approved design "Whist - Rules page").
@@ -94,7 +93,6 @@ export const Rules = () => {
                  aria-valuetext={progress}>
                 {STEPS.map((_, i) => <b key={i} className={i <= at ? 'on' : ''}/>)}
             </div>
-            <SettingsMenu/>
             </div>
             <section className={'slide'} key={at}>
                 <Art/>

@@ -1,6 +1,5 @@
 import React from "react";
 import {Link} from "react-router-dom";
-import {SettingsMenu} from "../Component/SettingsMenu";
 import {useT} from "../i18n";
 import "./pageNotFound.css";
 
@@ -12,7 +11,6 @@ export const PageNotFound = () => {
     const {t} = useT()
     return (
         <main className={'pnf'}>
-            <SettingsMenu className={'smCorner'}/>
             <h1 className={'pnfTitle'}>{t('notFound.title')}</h1>
             <div>
                 <div className={'pnfSign'} role={'img'} aria-label={'404'}>

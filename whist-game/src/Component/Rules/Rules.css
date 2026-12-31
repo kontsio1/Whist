@@ -13,7 +13,7 @@
 .rules button { color: inherit; }
 .rules button:focus-visible, .rules a.go:focus-visible, .rules a.ghost:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 
-.rules .top { display: flex; align-items: center; gap: 6px; padding: 8px 4px 0 14px; }
+.rules .top { display: flex; align-items: center; gap: 6px; padding: 18px 14px 0; }
 .rules .bars { flex: 1; display: flex; gap: 4px; }
 .rules .bars b { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
 .rules .bars b.on { background: var(--accent); }
