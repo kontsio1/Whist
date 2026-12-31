@@ -7,6 +7,7 @@ export interface SavedGame {
     names: string[]
     totals: number[]      // points per player, in seating order
     order: number[]       // seats from first place to last (ties keep seating order)
+    ranks: number[]       // each seat's place (1, 1, 3 for a tie for first)
     round: number         // the round being played, or the last one when the game is finished
     totalRounds: number
     cards: number         // cards dealt in that round
@@ -27,10 +28,10 @@ export const describeGame = (names: string[], playerRounds: RoundResult[][]): Sa
     const done = Math.min(...playerRounds.map(rs => rs.length)) // a round counts once every player has a call and a trick
     const finished = done >= totalRounds
     const round = finished ? totalRounds : done + 1
-    const {order} = rankPlayers(totals)
+    const {order, ranks} = rankPlayers(totals)
     const topTotal = totals[order[0]]
     return {
-        names, totals, order, round, totalRounds, cards: cardsInRound(round), finished, topTotal,
+        names, totals, order, ranks, round, totalRounds, cards: cardsInRound(round), finished, topTotal,
         leaders: order.filter(p => totals[p] === topTotal).map(p => names[p]),
     }
 }

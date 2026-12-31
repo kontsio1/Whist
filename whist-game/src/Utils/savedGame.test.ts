@@ -14,7 +14,7 @@ test('the number of rounds follows the players', () => {
 
 test('a game in progress: the round after the last finished one, its cards, the standings', () => {
     const game = describeGame(['Ann', 'Ben'], rounds([[1, 0], [0, 1]], [[1, 0], [1, 0]]))
-    expect(game).toMatchObject({round: 3, cards: 3, totalRounds: 51, finished: false, totals: [14, 10], order: [0, 1], leaders: ['Ann'], topTotal: 14})
+    expect(game).toMatchObject({round: 3, cards: 3, totalRounds: 51, finished: false, totals: [14, 10], order: [0, 1], ranks: [1, 2], leaders: ['Ann'], topTotal: 14})
     expect(leadText(game)).toBe('Ann leads with 14')
     expect(eraseWarning(game)).toBe("The game at round 3 (Ann leads with 14) will be erased. This can't be undone.")
 })
