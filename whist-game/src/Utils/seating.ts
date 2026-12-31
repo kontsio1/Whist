@@ -27,6 +27,13 @@ export const clipName = (text: string): { text: string, cut: boolean } => {
     return chars.length > MAX_NAME ? {text: chars.slice(0, MAX_NAME).join(''), cut: true} : {text, cut: false}
 }
 
+/** The seats of a new game for POST /games: the id of a player the server already knows (same name, case and extra
+ *  spaces ignored), otherwise the name, which the server turns into a new player. */
+export const playersFor = (names: string[], known: { id: number, name: string }[]): (number | string)[] => {
+    const key = (n: string) => n.trim().replace(/\s+/g, ' ').toLowerCase()
+    return names.map(n => known.find(p => key(p.name) === key(n))?.id ?? n.trim())
+}
+
 export const addPlayer = (seating: Seating, name: string): Seating =>
     ({...seating, names: [...seating.names, name.trim()]})
 

@@ -1,28 +1,49 @@
-// Players the user has played with, newest first, kept in the browser for now. This file is the only place that knows
-// where they live: when the server remembers players (GET /players, game history ticket) only this file changes.
+import {createPlayer, getPlayers, Player} from "./gamesApi";
 
-const KEY = 'whist.recentPlayers'
+// The people the server knows, most-played first, for the chips on the setup screen. Every game saved on the server
+// adds its players, so there is no copy to keep in the browser. The one thing left here is a hand-over: an earlier
+// version of the app kept recent names in the browser, and they are sent to the server once and then forgotten.
+
+const OLD_KEY = 'whist.recentPlayers'
+
+/** How many chips the setup screen offers. */
 export const KEEP = 12
 
-const read = (): string[] => {
+const storedNames = (): string[] | null => {
     try {
-        const stored = JSON.parse(window.localStorage.getItem(KEY) ?? '[]')
+        const text = window.localStorage.getItem(OLD_KEY)
+        if (text === null) return null
+        const stored = JSON.parse(text)
         return Array.isArray(stored) ? stored.filter((n): n is string => typeof n === 'string' && n.trim() !== '') : []
     } catch {
-        return [] // blocked storage or damaged text: no recent players, never an error on screen
+        return [] // damaged text, or blocked storage
     }
 }
 
-export const getRecentPlayers = async (): Promise<string[]> => read()
-
-/** Remembers the names of a game that has started, in seating order, ahead of the older ones. */
-export const rememberPlayers = async (names: string[]): Promise<void> => {
-    const fresh = names.map(n => n.trim()).filter(Boolean)
-    const taken = new Set(fresh.map(n => n.toLowerCase()))
-    const merged = [...fresh, ...read().filter(n => !taken.has(n.toLowerCase()))].slice(0, KEEP)
-    try {
-        window.localStorage.setItem(KEY, JSON.stringify(merged))
-    } catch {
-        // storage full or blocked: the game still starts
+/** Sends the names an earlier version kept in the browser to the server, then removes them. A name the server refuses is
+ *  dropped; when the server cannot be reached they stay for the next visit. */
+export const moveStoredNames = async (): Promise<void> => {
+    const names = storedNames()
+    if (names === null) return
+    let unreachable = false
+    for (const name of [...names].reverse()) { // oldest first
+        try {
+            await createPlayer(name)
+        } catch (e) {
+            if ((e as { response?: { status?: number } })?.response?.status !== 400) unreachable = true
+        }
     }
+    if (unreachable) return
+    try {
+        window.localStorage.removeItem(OLD_KEY)
+    } catch {
+        // blocked storage: nothing was kept there that matters
+    }
+}
+
+/** Everyone the server knows, those who played the most games first (then by name). */
+export const getKnownPlayers = async (): Promise<Player[]> => {
+    await moveStoredNames()
+    const players = await getPlayers()
+    return [...players].sort((a, b) => b.gamesPlayed - a.gamesPlayed || a.name.localeCompare(b.name))
 }

@@ -2,12 +2,12 @@ import {ChakraProvider} from "@chakra-ui/react";
 import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes, useLocation, useNavigate} from "react-router-dom";
 import {GameSetup, REPLACE_CONFIRMED} from "./GameSetup";
-import {startGame} from "../Utils/startGame";
+import {createGame} from "../Utils/gamesApi";
 import {loadSavedGame} from "../Utils/savedGame";
-import {getRecentPlayers, rememberPlayers} from "../Utils/recentPlayers";
+import {getKnownPlayers} from "../Utils/recentPlayers";
 
-jest.mock("../Utils/startGame", () => ({startGame: jest.fn(), DEALER_NOT_SET: 'dealer'}))
-jest.mock("../Utils/recentPlayers", () => ({getRecentPlayers: jest.fn(), rememberPlayers: jest.fn()}))
+jest.mock("../Utils/gamesApi", () => ({createGame: jest.fn()}))
+jest.mock("../Utils/recentPlayers", () => ({getKnownPlayers: jest.fn(), KEEP: 12}))
 jest.mock("../Utils/savedGame", () => ({
     ...jest.requireActual("../Utils/savedGame"), loadSavedGame: jest.fn(),
 }))
@@ -23,14 +23,13 @@ beforeAll(() => {
     }
 })
 
-const mockStart = startGame as jest.Mock
+const mockStart = createGame as jest.Mock
 const mockSaved = loadSavedGame as jest.Mock
 
 beforeEach(() => {
-    mockStart.mockReset().mockResolvedValue(undefined)
+    mockStart.mockReset().mockResolvedValue({id: 31})
     mockSaved.mockReset().mockResolvedValue(null)
-    ;(getRecentPlayers as jest.Mock).mockReset().mockResolvedValue(['Zed', 'Yan'])
-    ;(rememberPlayers as jest.Mock).mockReset().mockResolvedValue(undefined)
+    ;(getKnownPlayers as jest.Mock).mockReset().mockResolvedValue([{id: 8, name: 'Zed', gamesPlayed: 3}, {id: 9, name: 'Yan', gamesPlayed: 1}])
 })
 
 const savedGame = {
@@ -46,7 +45,7 @@ const Probe = () => {
 const renderSetup = (state?: object) => render(
     <ChakraProvider><MemoryRouter initialEntries={[{pathname: '/setup', state}]}>
         <Probe/>
-        <Routes><Route path="/setup" element={<GameSetup/>}/><Route path="/game" element={<div>the game</div>}/></Routes>
+        <Routes><Route path="/setup" element={<GameSetup/>}/><Route path="/game/:gameId" element={<div>the game</div>}/></Routes>
     </MemoryRouter></ChakraProvider>)
 
 const addName = (name: string) => {
@@ -111,15 +110,25 @@ test('recent players are chips that add the player, and disappear once seated', 
     expect(screen.getByRole('button', {name: '+ Yan'})).toBeTruthy()
 })
 
-test('Start sends the players in seating order with the chosen dealer, remembers them and opens the game', async () => {
+test('Start sends the players in seating order (known ones by id, new ones by name) and the dealer, and opens the game', async () => {
     renderSetup(REPLACE_CONFIRMED)
-    ;['Ann', 'Ben', 'Cat'].forEach(addName)
-    fireEvent.click(screen.getByRole('button', {name: 'Ben deals first'}))
-    fireEvent.click(screen.getByRole('button', {name: 'Start · Ben deals first'}))
+    fireEvent.click(await screen.findByRole('button', {name: '+ Zed'}))
+    ;['Ann', ' yan '].forEach(addName) // Yan is a known player typed with other case and spaces
+    fireEvent.click(screen.getByRole('button', {name: 'Ann deals first'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Start · Ann deals first'}))
     await screen.findByText('the game')
-    expect(mockStart).toHaveBeenCalledWith(['Ann', 'Ben', 'Cat'], 1)
-    expect(rememberPlayers).toHaveBeenCalledWith(['Ann', 'Ben', 'Cat'])
+    expect(mockStart).toHaveBeenCalledWith([8, 'Ann', 9], 2)
     expect(mockSaved).not.toHaveBeenCalled() // Home already asked
+})
+
+test('a name the server refuses is shown as the server words it, and the list stays', async () => {
+    mockStart.mockRejectedValueOnce({response: {status: 400, data: {msg: 'Player names must be different'}}})
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderSetup(REPLACE_CONFIRMED)
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    expect(await screen.findByText('Player names must be different')).toBeTruthy()
+    expect(seats()).toEqual(['Ann', 'Ben'])
 })
 
 test('the confirmation from Home is used once: it is removed from the history entry, so Back or a reload asks again', async () => {
@@ -136,30 +145,6 @@ test('the confirmation from Home is used once: it is removed from the history en
     fireEvent.click(screen.getByRole('button', {name: /^Start/}))
     expect(await screen.findByRole('alertdialog')).toBeTruthy()
     expect(mockStart).toHaveBeenCalledTimes(1)
-})
-
-test('a first dealer that could not be set is said plainly, and the list stays', async () => {
-    mockStart.mockRejectedValueOnce(Object.assign(new Error('down'), {stage: 'dealer'}))
-    jest.spyOn(console, 'error').mockImplementation(() => undefined)
-    renderSetup(REPLACE_CONFIRMED)
-    ;['Ann', 'Ben'].forEach(addName)
-    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
-    expect(await screen.findByText(/first dealer could not be set/)).toBeTruthy()
-    expect(seats()).toEqual(['Ann', 'Ben'])
-})
-
-test('after only the dealer failed, Start again does not ask about the game this screen just made', async () => {
-    mockSaved.mockResolvedValue(null)
-    mockStart.mockRejectedValueOnce(Object.assign(new Error('down'), {stage: 'dealer'})).mockResolvedValue(undefined)
-    jest.spyOn(console, 'error').mockImplementation(() => undefined)
-    renderSetup() // opened directly, so the first Start looks for a saved game
-    ;['Ann', 'Ben'].forEach(addName)
-    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
-    await screen.findByText(/first dealer could not be set/)
-    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
-    await waitFor(() => expect(mockStart).toHaveBeenCalledTimes(2))
-    expect(mockSaved).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('alertdialog')).toBeNull()
 })
 
 test('dragging a row by its handle moves it to the seat it is dropped on', () => {
@@ -209,5 +194,5 @@ test('opened directly with a saved game, Start asks first; keep leaves it alone,
     fireEvent.click(screen.getByRole('button', {name: /^Start/}))
     fireEvent.click(await screen.findByRole('button', {name: 'Erase it and start new'}))
     await screen.findByText('the game')
-    expect(mockStart).toHaveBeenCalledWith(['Ann', 'Ben'], 0)
+    expect(mockStart).toHaveBeenCalledWith(['Ann', 'Ben'], 1)
 })

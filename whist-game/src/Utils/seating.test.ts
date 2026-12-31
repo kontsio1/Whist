@@ -1,5 +1,5 @@
 import {
-    addPlayer, canStart, clipName, dropSeat, MAX_NAME, movePlayer, nameProblem, removePlayer, setDealer, startLabel
+    addPlayer, canStart, clipName, dropSeat, MAX_NAME, movePlayer, nameProblem, playersFor, removePlayer, setDealer, startLabel
 } from "./seating";
 
 const three = {names: ['Ann', 'Ben', 'Cat'], dealer: 0}
@@ -59,4 +59,9 @@ test('the start button names the dealer, and needs two players', () => {
     expect(startLabel({names: ['Ann', 'Ben', 'Cat'], dealer: 1})).toBe('Start · Ben deals first')
     expect(canStart({names: ['Ann'], dealer: 0})).toBe(false)
     expect(startLabel({names: ['Ann'], dealer: 0})).toBe('Add at least 2 players')
+})
+
+test('a game is made from the ids of known players (any case, extra spaces) and the names of new ones', () => {
+    const known = [{id: 4, name: 'Ann'}, {id: 7, name: 'Ben Ng'}]
+    expect(playersFor(['ann', 'Cat', ' ben   ng '], known)).toEqual([4, 'Cat', 7])
 })

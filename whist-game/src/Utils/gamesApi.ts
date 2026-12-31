@@ -46,6 +46,9 @@ export type EntryKind = 'call' | 'trick'
 
 export const getPlayers = async (): Promise<Player[]> => (await api.get<Player[]>('/players', REQUEST)).data
 
+/** The player with this name (any case, extra spaces), created when new. */
+export const createPlayer = async (name: string): Promise<Player> => (await api.post<Player>('/players', {name}, REQUEST)).data
+
 export const getGames = async (limit = 20, offset = 0) =>
     (await api.get<{ total: number, games: GameSummary[] }>('/games', {...REQUEST, params: {limit, offset}})).data
 

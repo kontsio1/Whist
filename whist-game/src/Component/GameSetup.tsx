@@ -1,12 +1,12 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
 import {
-    addPlayer, canStart, clipName, dropSeat, MAX_NAME, MAX_PLAYERS, movePlayer, nameProblem, removePlayer, Seating,
-    setDealer, startLabel
+    addPlayer, canStart, clipName, dropSeat, MAX_NAME, MAX_PLAYERS, movePlayer, nameProblem, playersFor, removePlayer,
+    Seating, setDealer, startLabel
 } from "../Utils/seating";
-import {getRecentPlayers, rememberPlayers} from "../Utils/recentPlayers";
+import {getKnownPlayers, KEEP} from "../Utils/recentPlayers";
+import {createGame, Player} from "../Utils/gamesApi";
 import {loadSavedGame, SavedGame} from "../Utils/savedGame";
-import {DEALER_NOT_SET, startGame} from "../Utils/startGame";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
 import "./screens.css";
@@ -15,7 +15,6 @@ import "./screens.css";
 export const REPLACE_CONFIRMED = {replaceConfirmed: true}
 
 const START_FAILED = "Could not start the game. Check the connection and try again."
-const DEALER_FAILED = "The players were saved, but the first dealer could not be set. Tap Start to try again."
 const ROW_GAP = 6 // the space between two seat rows (matches the stylesheet)
 
 export const GameSetup = () => {
@@ -30,7 +29,7 @@ export const GameSetup = () => {
     const [seating, setSeating] = useState<Seating>({names: [], dealer: 0})
     const [text, setText] = useState('')
     const [message, setMessage] = useState('')
-    const [recent, setRecent] = useState<string[]>([])
+    const [known, setKnown] = useState<Player[]>([]) // the people the server already has, most-played first
     const [starting, setStarting] = useState(false)
     const [failed, setFailed] = useState('')
     const [toReplace, setToReplace] = useState<SavedGame | null>(null)
@@ -38,10 +37,11 @@ export const GameSetup = () => {
     const inputRef = useRef<HTMLInputElement>(null)
     const {names, dealer} = seating
     const full = names.length >= MAX_PLAYERS
+    const chips = known.filter(p => !names.some(x => x.toLowerCase() === p.name.toLowerCase())).slice(0, KEEP)
 
     useEffect(() => {
         let alive = true
-        getRecentPlayers().then(list => alive && setRecent(list))
+        getKnownPlayers().then(list => alive && setKnown(list)).catch(e => console.error('Could not load the players', e))
         return () => { alive = false }
     }, [])
 
@@ -90,32 +90,29 @@ export const GameSetup = () => {
         handle.addEventListener('pointercancel', onCancel)
     }
 
-    const ownGame = useRef(false) // set when only the dealer failed: the saved game is the one this screen just made
     const begin = async () => {
         setStarting(true)
         setFailed('')
         try {
-            await startGame(names, dealer)
-            await rememberPlayers(names)
-            navigate('/game')
+            const game = await createGame(playersFor(names, known), dealer + 1)
+            navigate(`/game/${game.id}`)
         } catch (e) {
             console.error(e)
-            const dealerOnly = (e as { stage?: string })?.stage === DEALER_NOT_SET
-            ownGame.current = dealerOnly
-            setFailed(dealerOnly ? DEALER_FAILED : START_FAILED)
+            // a refusal from the server (for example a name used twice) says why; anything else is the connection
+            const refused = (e as { response?: { status?: number, data?: { msg?: unknown } } })?.response
+            setFailed(refused?.status === 400 && typeof refused.data?.msg === 'string' ? refused.data.msg : START_FAILED)
             setStarting(false)
         }
     }
     const onStart = async () => {
         if (!canStart(seating) || starting) return
-        if (!confirmed && !ownGame.current) { // opened by a link, not from Home: look whether a game would be lost
+        if (!confirmed) { // opened by a link, not from Home: look whether a game would be lost
             setStarting(true)
             setFailed('')
             let saved: SavedGame | null
             try {
                 saved = await loadSavedGame()
-            } catch (e) { // cannot tell whether a game would be lost, so do not start (a 404 or 500 on /users still reads
-                // as "no game", right for a database that never held one, so only a network error or timeout stops here)
+            } catch (e) { // cannot tell whether a game would be lost, so do not start
                 console.error(e)
                 setFailed(START_FAILED)
                 setStarting(false)
@@ -156,12 +153,12 @@ export const GameSetup = () => {
                                 onClick={() => { setSeating(removePlayer(seating, i)); setMessage('') }}>&times;</button>
                     </div>
                 ))}
-                {!full && recent.some(n => !names.some(x => x.toLowerCase() === n.toLowerCase())) && (
+                {!full && chips.length > 0 && (
                     <>
                         <div className={'lbl'}>Recent</div>
                         <div className={'chips'}>
-                            {recent.filter(n => !names.some(x => x.toLowerCase() === n.toLowerCase())).map(n => (
-                                <button key={n} className={'chip'} onClick={() => add(n)}>+ {n}</button>
+                            {chips.map(p => (
+                                <button key={p.id} className={'chip'} onClick={() => add(p.name)}>+ {p.name}</button>
                             ))}
                         </div>
                     </>

@@ -1,25 +1,49 @@
-import {getRecentPlayers, KEEP, rememberPlayers} from "./recentPlayers";
+import api from "../api";
+import {getKnownPlayers, moveStoredNames} from "./recentPlayers";
 
-beforeEach(() => window.localStorage.clear())
+jest.mock("../api", () => ({__esModule: true, default: {get: jest.fn(), post: jest.fn()}}))
+const mockGet = api.get as jest.Mock
+const mockPost = api.post as jest.Mock
 
-test('starts empty and remembers a game newest first', async () => {
-    expect(await getRecentPlayers()).toEqual([])
-    await rememberPlayers(['Ann', 'Ben'])
-    await rememberPlayers(['Cat', 'ann'])
-    expect(await getRecentPlayers()).toEqual(['Cat', 'ann', 'Ben']) // 'ann' replaces 'Ann', case ignored
+const OLD_KEY = 'whist.recentPlayers'
+beforeEach(() => {
+    window.localStorage.clear()
+    mockGet.mockReset().mockResolvedValue({data: []})
+    mockPost.mockReset().mockResolvedValue({data: {}})
 })
 
-test('keeps only the newest names', async () => {
-    await rememberPlayers(Array.from({length: KEEP + 5}, (_, i) => `P${i}`))
-    expect((await getRecentPlayers())).toHaveLength(KEEP)
+test('the players come from the server, most games first, then by name', async () => {
+    mockGet.mockResolvedValue({data: [
+        {id: 1, name: 'Cat', gamesPlayed: 1}, {id: 2, name: 'Ann', gamesPlayed: 3}, {id: 3, name: 'Ben', gamesPlayed: 1},
+    ]})
+    expect((await getKnownPlayers()).map(p => p.name)).toEqual(['Ann', 'Ben', 'Cat'])
+    expect(mockGet).toHaveBeenCalledWith('/players', expect.anything())
 })
 
-test('damaged or blocked storage gives an empty list, not an error', async () => {
-    window.localStorage.setItem('whist.recentPlayers', '{oops')
-    expect(await getRecentPlayers()).toEqual([])
-    window.localStorage.setItem('whist.recentPlayers', '[1, "Ann", ""]')
-    expect(await getRecentPlayers()).toEqual(['Ann'])
-    const spy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full') })
-    await expect(rememberPlayers(['Ann'])).resolves.toBeUndefined()
-    spy.mockRestore()
+test('names an earlier version kept in the browser go to the server once, oldest first, and are then forgotten', async () => {
+    window.localStorage.setItem(OLD_KEY, JSON.stringify(['Cat', 'Ben', 'Ann']))
+    await getKnownPlayers()
+    expect(mockPost.mock.calls.map(c => [c[0], c[1]])).toEqual([
+        ['/players', {name: 'Ann'}], ['/players', {name: 'Ben'}], ['/players', {name: 'Cat'}],
+    ])
+    expect(window.localStorage.getItem(OLD_KEY)).toBeNull()
+    await getKnownPlayers()
+    expect(mockPost).toHaveBeenCalledTimes(3) // nothing left to send
+})
+
+test('when the server cannot be reached the old names stay for the next visit; a refused name is dropped', async () => {
+    window.localStorage.setItem(OLD_KEY, JSON.stringify(['Ann', 'Ben']))
+    mockPost.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({data: {}})
+    await moveStoredNames()
+    expect(window.localStorage.getItem(OLD_KEY)).not.toBeNull()
+    mockPost.mockReset().mockRejectedValueOnce({response: {status: 400}}).mockResolvedValue({data: {}})
+    await moveStoredNames()
+    expect(window.localStorage.getItem(OLD_KEY)).toBeNull()
+})
+
+test('damaged storage is not an error and is cleared', async () => {
+    window.localStorage.setItem(OLD_KEY, '{oops')
+    await expect(moveStoredNames()).resolves.toBeUndefined()
+    expect(mockPost).not.toHaveBeenCalled()
+    expect(window.localStorage.getItem(OLD_KEY)).toBeNull()
 })
