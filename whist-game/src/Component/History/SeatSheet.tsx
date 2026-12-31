@@ -2,6 +2,7 @@ import React, {useEffect, useState} from "react";
 import {GameDetail, getPlayers, messageOf, Player, setSeatPlayer} from "../../Utils/gamesApi";
 import {displayName, t, useT} from "../../i18n";
 import {BottomSheet} from "./BottomSheet";
+import {Loading} from "../Loaders/Loading";
 
 /** "Who sat here?": the players not already in the game; picking one points the seat at them (the games' scores stay). */
 export const SeatSheet = ({game, seat, onClose, onChanged}: { game: GameDetail, seat: number, onClose: () => void, onChanged: (g: GameDetail) => void }) => {
@@ -23,7 +24,7 @@ export const SeatSheet = ({game, seat, onClose, onChanged}: { game: GameDetail, 
         <BottomSheet title={t('seat.title')} onClose={onClose}>
             <h2>{t('seat.title')}</h2>
             <p>{current ? t('seat.replaced', {name: displayName(current.name)}) : ''}</p>
-            {players === 'loading' && <p>{t('hist.loading.players')}</p>}
+            {players === 'loading' && <Loading/>}
             {players === 'error' && <div className={'hMsg'} role={'alert'}>{t('seat.loadFailed')}</div>}
             {Array.isArray(players) && free.length === 0 && <p>{t('seat.everybody')}</p>}
             {free.map(p => <button key={p.id} className={'hPick'} onClick={() => pick(p)}>{displayName(p.name)}</button>)}

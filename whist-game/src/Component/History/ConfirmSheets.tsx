@@ -5,6 +5,7 @@ import {
 } from "../../Utils/gamesApi";
 import {displayName, rich, t, useT} from "../../i18n";
 import {BottomSheet} from "./BottomSheet";
+import {Loading} from "../Loaders/Loading";
 import {gameDate, plural, STATUS_LABEL} from "./format";
 
 // The confirmation steps of "Whist - Delete and anonymise". Each says what will go, none can be undone, and the
@@ -138,7 +139,7 @@ export const DeletePlayerSheets = ({player, onClose, onAnonymise, onDeleted}: De
         return (
             <BottomSheet title={t('sheet.deletePlayerTitle', {name: pname})} onClose={onClose} initialFocusRef={mainRef} alert>
                 <h2>{t('sheet.deletePlayerTitle', {name: pname})}</h2>
-                <p>{impact === 'loading' ? t('sheet.counting') : t('sheet.noServerNoDelete')}</p>
+                {impact === 'loading' ? <Loading/> : <p>{t('sheet.noServerNoDelete')}</p>}
                 <button ref={mainRef} className={'btn pri'} onClick={onClose}>{t('common.cancel')}</button>
             </BottomSheet>
         )

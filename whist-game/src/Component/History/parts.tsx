@@ -1,4 +1,5 @@
 import React from "react";
+import {Loading} from "../Loaders/Loading";
 import {Link, useNavigate} from "react-router-dom";
 import {Key, t, useT} from "../../i18n";
 import {SeatAvatar} from "../screenParts";
@@ -37,7 +38,7 @@ export const PlayerAvatar = ({name, id, anonymised}: { name: string, id: number,
 /** What a screen shows while it loads and when the server cannot be reached. */
 export const LoadState = ({state, retry, what}: { state: 'loading' | 'error', retry: () => void, what: 'round' | 'player' | 'players' }) => (
     state === 'loading'
-        ? <div className={'hEmpty'} role={'status'} aria-busy>{t(`hist.loading.${what}` as Key)}</div>
+        ? <div className={'hEmpty'}><Loading/></div>
         : <div className={'hEmpty'} role={'alert'}><b>{t(`hist.cantLoad.${what}` as Key)}</b>{t('hist.checkConn')}
             <button className={'btn pri'} onClick={retry}>{t('common.tryAgain')}</button></div>
 )

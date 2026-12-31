@@ -4,6 +4,7 @@ import {GameSummary, getGames} from "../../Utils/gamesApi";
 import {dateText, progressText, resultText, STATUS_LABEL} from "../../Utils/pastGames";
 import {displayName, useT} from "../../i18n";
 import {SeatAvatar} from "../screenParts";
+import {Loading} from "../Loaders/Loading";
 import {HistoryTabs} from "./parts";
 import "../screens.css";
 import "./history.css";
@@ -73,7 +74,7 @@ export const PastGames = () => {
                 <SettingsMenu/>
             </div>
             <div className={'hist'}><HistoryTabs on={'games'}/></div>
-            {state === 'loading' && <div className={'empty'} role={'status'} aria-busy>{t('hist.loadingGames')}</div>}
+            {state === 'loading' && <div className={'empty'}><Loading/></div>}
             {state === 'error' && (
                 <div className={'empty'} role={'alert'}>
                     <b>{t('hist.cantLoadGames')}</b>{t('hist.checkConn')}

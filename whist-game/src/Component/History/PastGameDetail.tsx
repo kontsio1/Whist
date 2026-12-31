@@ -3,6 +3,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {createGame, GameDetail, getGame, getGames, resumeGame} from "../../Utils/gamesApi";
 import {DeleteGameSheet, sheetGameOf} from "./ConfirmSheets";
 import {SeatSheet} from "./SeatSheet";
+import {Loading} from "../Loaders/Loading";
 import {LoadProblem, problemOf, useGameId} from "../../Utils/useGameId";
 import {dateText, rematchDealerSeat, resultText, roundsPlayedIn, STATUS_LABEL} from "../../Utils/pastGames";
 import {ranks} from "../GameScreen/gameSheet";
@@ -125,7 +126,7 @@ export const PastGameDetail = () => {
             <main className={'scr'}>
                 <div className={'pgBar'}>{back}<div className={'ttl'}><b>{t('past.title')}</b></div><SettingsMenu/></div>
                 {load.status === 'loading'
-                    ? <div className={'empty'} role={'status'} aria-busy>{t('past.loadingGame')}</div>
+                    ? <div className={'empty'}><Loading/></div>
                     : (
                         <div className={'empty'} role={'alert'}>
                             <b>{load.problem === 'missing' ? t('past.notFound') : t('past.cantLoadGame')}</b>
