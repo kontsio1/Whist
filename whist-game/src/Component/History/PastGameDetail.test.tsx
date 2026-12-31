@@ -4,7 +4,8 @@ import {MemoryRouter, Route, Routes, useLocation} from "react-router-dom";
 import {PastGameDetail} from "./PastGameDetail";
 import {abandonGame, createGame, deleteGame, GameDetail, getGame, getGames, getPlayers, resumeGame, setSeatPlayer} from "../../Utils/gamesApi";
 
-// the minimum-loop hold is tested in Loaders/Loading.test.tsx; here a slow first render must not keep a loaded sheet behind the animation
+// the minimum-loop hold is tested in Loaders/Loading.test.tsx. Mocked here because the first Chakra render in jsdom takes longer than the 200 ms delay,
+// so the real hold (3.4 s) would outlast the findBy timeouts of tests that only care about the loaded sheet.
 jest.mock("../Loaders/Loading", () => ({...jest.requireActual("../Loaders/Loading"), useMinLoop: (loading: boolean) => loading}))
 jest.mock("../../Utils/gamesApi")
 const mockGame = getGame as jest.Mock, mockGames = getGames as jest.Mock

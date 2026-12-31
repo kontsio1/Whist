@@ -43,6 +43,7 @@ export const GameScreen = () => {
     const [saving, setSaving] = useState(false)
     // the animation covers the screen from the first save until its loop has ended (see useMinLoop); nothing behind it can be used meanwhile
     const overlayOn = useMinLoop(saving)
+    const holdLoad = useMinLoop(loading)
     const busy = saving || overlayOn
     // a refusal from the server (the dealer's blocked call) and a failed save are shown once the overlay has gone
     const [refusal, setRefusal] = useState<string | null>(null)
@@ -203,7 +204,7 @@ export const GameScreen = () => {
                     {t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={busy}>{t('game.retry')}</button>
                 </div>
             )}
-            {loading ? <Loading/> : <>
+                        {loading || holdLoad ? <Loading/> : <>
                 <div className='gsHead'>
                     <span className='gsKey'><i>{t('game.keyCall')}</i><i>{t('game.keyWon')}</i></span>
                     {playerNames.map((user, p) => (

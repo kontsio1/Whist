@@ -6,7 +6,8 @@ import * as api from "../../Utils/gamesApi";
 import {AnonymiseSheet, DeleteGameSheet, DeletePlayerSheets} from "./ConfirmSheets";
 import {PlayersScreen} from "./PlayersScreen";
 
-// the minimum-loop hold is tested in Loaders/Loading.test.tsx; here a slow first render must not keep a loaded sheet behind the animation
+// the minimum-loop hold is tested in Loaders/Loading.test.tsx. Mocked here because the first Chakra render in jsdom takes longer than the 200 ms delay,
+// so the real hold (3.4 s) would outlast the findBy timeouts of tests that only care about the loaded sheet.
 jest.mock("../Loaders/Loading", () => ({...jest.requireActual("../Loaders/Loading"), useMinLoop: (loading: boolean) => loading}))
 jest.mock("../../Utils/gamesApi", () => ({
     getPlayerSummaries: jest.fn(), getPlayerGames: jest.fn(), getDeleteImpact: jest.fn(), deletePlayer: jest.fn(), deleteGame: jest.fn(),

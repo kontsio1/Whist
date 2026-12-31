@@ -123,6 +123,20 @@ describe('useMinLoop: a screen load that has shown the animation lets it finish 
         expect(screen.getByText('loaded')).toBeTruthy()
     })
 
+    it('keeps the loop going when a second load starts and ends during the hold', () => {
+        const {rerender} = render(<Screen loading/>)
+        at(SHOW_AFTER_MS + 300)
+        rerender(<Screen loading={false}/>)
+        at(100)
+        rerender(<Screen loading/>)
+        at(50)
+        rerender(<Screen loading={false}/>)
+        at(LOOP_MS - 300 - 150 - 1)
+        expect(screen.queryByText('loaded')).toBeNull()
+        at(1)
+        expect(screen.getByText('loaded')).toBeTruthy()
+    })
+
     it('holds the still deck for the same time with reduced motion', () => {
         window.matchMedia = (() => ({matches: true, addEventListener: () => undefined, removeEventListener: () => undefined})) as never
         const {rerender} = render(<Screen loading/>)

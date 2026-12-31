@@ -15,10 +15,12 @@ export const useMinLoop = (loading: boolean): boolean => {
     const drawnAt = useRef<number | null>(null)
     const [until, setUntil] = useState<number | null>(null)
     const [was, setWas] = useState(loading)
+    // a load that starts while the deck of the one before is still held continues that loop
+    const resumed = useRef(false)
     // decided while rendering, so the screen never gets a frame in which the load is over and the animation is gone
     if (was !== loading) {
         setWas(loading)
-        if (loading) setUntil(null)
+        if (loading) { resumed.current = until !== null; setUntil(null) }
         else if (drawnAt.current !== null) {
             const elapsed = performance.now() - drawnAt.current
             setUntil(performance.now() + Math.max(1, Math.ceil(elapsed / LOOP_MS)) * LOOP_MS - elapsed)
@@ -26,6 +28,7 @@ export const useMinLoop = (loading: boolean): boolean => {
     }
     useEffect(() => {
         if (!loading) return
+        if (resumed.current) { resumed.current = false; return }
         drawnAt.current = null
         const timer = window.setTimeout(() => { drawnAt.current = performance.now() }, SHOW_AFTER_MS)
         return () => window.clearTimeout(timer)
