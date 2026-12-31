@@ -173,7 +173,7 @@ test('bad ids, bodies and paths get a clear error and never stop the server', {s
         ['GET', '/games/99999/stats', undefined, 404], ['GET', '/games/1/players/99999/stats', undefined, 404],
         ['POST', '/players', {}, 400], ['POST', '/players', {name: 5}, 400], ['POST', '/players', {name: 'x'.repeat(200)}, 400],
         ['POST', '/games/1/call', null, 400], ['POST', '/games/1/trick', [], 400],
-        ['GET', '/nope', undefined, 404], ['POST', '/nope', {}, 404], ['DELETE', '/games/1', undefined, 404],
+        ['GET', '/nope', undefined, 404], ['POST', '/nope', {}, 404], ['DELETE', '/nope', undefined, 404],
     ]) {
         const res = await request(method, url, body === null ? undefined : body, body === null ? 'null' : undefined)
         assert.strictEqual(res.status, status, `${method} ${url} ${JSON.stringify(body)} -> ${res.status} ${JSON.stringify(res.body)}`)

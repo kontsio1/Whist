@@ -55,3 +55,23 @@ All answers are JSON. Errors are `{msg}` with 400 (bad id or body), 404 (not fou
 ## Safety
 - Every write is a transaction that first locks the game's row, so simultaneous writes queue in the database; creating a game takes an advisory lock. No check-then-insert races.
 - All values and ids are query parameters; column names come from fixed lists. Every route is wrapped (`asyncHandler`), so a failure becomes an error response; `unhandledRejection` is only logged.
+
+## Player pages, deleting, anonymising and editing a round
+Own file: `historyRoutes.js` (mounted by one line in `app.js`) and `historyRepo.js`. Errors are `{msg}` as above (409 means
+"refused because of the state of the data").
+
+| endpoint | what |
+|---|---|
+| `GET /player-stats` | Every player: `{id, name, anonymised, gamesPlayed, finishedGames, wins, averageScore, best, worst}`, most games first. |
+| `GET /players/:id/stats` | The same for one player (`playerId` instead of `id`). Wins, average, best and worst count **finished games only**, from the raw rows; `gamesPlayed` counts every game the player sat in. A tie for first is a win for each. `averageScore` has one decimal; `best`/`worst` are `{gameId, score}` (newest game on a tie); all null without a finished game. |
+| `DELETE /games/:id` | Deletes the game, its rounds, entries and seats in one transaction. 409 for the game in progress (abandon it first), 404 unknown. |
+| `POST /players/:id/anonymise` | Renames the player `Former player <id>` (also the name kept for each of their games); every game and score stays and the old name is free again. 409 when already anonymised. Returns `{id, name, gamesKept}`. |
+| `GET /players/:id/delete-impact` | `{playerId, games, inProgress}`: how many games deleting the player would delete, for the confirmation. |
+| `DELETE /players/:id?confirmGames=N` | Deletes the player and every game they sat in (for everybody in it), in one transaction. `confirmGames` must equal the number of games that go (omit it for a player with none); a missing or stale number is a 409 naming the real one. 409 too while the player is in the game being played. |
+| `PUT /games/:id/rounds/:roundNo` `{entries: [{seat, calls, tricks}, ...]}` | Replaces one round in one write, one entry per seat (a number, or null for "not entered"). Same rules as live play, judged once a column is complete: every number 0 to the cards dealt; calls must not add up to the cards; tricks must add up to the cards. Refused as a whole (400) saving nothing; a new round needs the one before it started. Scores are worked out by the server. Returns the game as `GET /games/:id`. |
+| `DELETE /games/:id/rounds/:roundNo` | Clears every call and tricks number of any round (leaving a gap). Returns the game. |
+| `PUT /games/:id/seats/:seat` `{playerId}` | Points a seat at another existing player (409 when that player already sits in the game); the game's name for the seat follows. Dealer swapping is not offered. |
+
+**Finished is derived.** Every write above re-checks it from the rows: a game with every call and tricks number in every round is
+`finished` (`finished_at` set); a finished game that lost a number becomes `abandoned` (`finished_at` cleared) so it can be resumed
+and the one-game-in-progress rule is never broken. An anonymised player is recognised by the name `Former player <n>`.

@@ -40,6 +40,9 @@ app.use(require('./resumeRoutes')) // POST /games/:id/resume
 app.get('/games/:id/stats', games.getGameStats)
 app.get('/games/:id/players/:playerId/stats', games.getPlayerGameStats)
 
+// Player pages, deleting, anonymising and editing a round (own file)
+app.use(require('./historyRoutes'))
+
 app.use(handleWrongPath)
 
 app.use(handleBadRequestBody)
