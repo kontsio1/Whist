@@ -22,6 +22,8 @@
 
 .wnHero { flex: 0 0 auto; background: linear-gradient(160deg, var(--hero-1), var(--hero-2) 60%, var(--hero-3)); color: var(--on-fill); text-align: center; padding: 18px 14px; }
 .wnCrown { font-size: 34px; line-height: 1; }
+/* the settings button sits in the top corner: keep the crown and the name clear of it */
+.wnCrown, .wnTitle { padding-inline: 46px; }
 .wnTitle { font-family: var(--wn-head); font-size: 21px; font-weight: 700; display: flex; justify-content: center; min-width: 0; }
 .wnName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wnWins { flex: 0 0 auto; }

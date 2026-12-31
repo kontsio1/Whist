@@ -19,7 +19,7 @@
 :where(.autoplay button) { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 .autoplay button:focus-visible, .autoplay a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 :where(.autoplay h2) { margin: 0; }
-.apCentered { align-items: center; justify-content: center; gap: 1rem; padding: 1rem; text-align: center; }
+.apCentered { position: relative; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; text-align: center; }
 
 /* top bar, progress rail */
 .apTop { display: flex; align-items: center; gap: 4px; padding: 10px 10px 0; }

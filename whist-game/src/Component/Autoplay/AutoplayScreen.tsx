@@ -150,7 +150,7 @@ export const AutoplayScreen = () => {
 
     if (error && !data) {
         return (
-            <div className="autoplay apCentered">
+            <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
                 <p>{missing ? 'That game was not found.' : 'Could not reach the game.'}</p>
                 {!missing && <button className="apCta" onClick={reload}>Try again</button>}
                 <Link className="apCta secondary" to={missing ? '/' : `/game/${gameId}`}>{missing ? 'Home' : 'Back to the table'}</Link>
@@ -158,11 +158,11 @@ export const AutoplayScreen = () => {
         )
     }
     if (!data || !pos) {
-        return <div className="autoplay apCentered"><p>Loading…</p></div>
+        return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>Loading…</p></div>
     }
     if (players === 0) {
         return (
-            <div className="autoplay apCentered">
+            <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
                 <p>There is no game yet.</p>
                 <Link className="apCta" to="/setup">Set up a game</Link>
             </div>
@@ -172,14 +172,14 @@ export const AutoplayScreen = () => {
     if (pos.kind === 'end') {
         if (endScoresPending && scoresTimedOut) {
             return (
-                <div className="autoplay apCentered">
+                <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
                     <p>The scores did not come through.</p>
                     <button className="apCta" onClick={() => { retryScores(); reload() }}>Try again</button>
                     <Link className="apCta secondary" to={`/game/${gameId}`}>Open the table view</Link>
                 </div>
             )
         }
-        if (endScoresPending) return <div className="autoplay apCentered"><p>Adding up the scores…</p></div>
+        if (endScoresPending) return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>Adding up the scores…</p></div>
         // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
         // a rematch is a new game with its own id: autoplay opens on it, at its first deal
         return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/autoplay/${newGameId}`)}/>

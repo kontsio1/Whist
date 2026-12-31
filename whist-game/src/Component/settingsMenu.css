@@ -20,7 +20,7 @@
 
 /* a corner button, on the screens that have no bar (Home, Game setup, the winner screen, Statistics, Rules) */
 .smCorner { position: absolute; top: 6px; right: 6px; z-index: 40; }
-.winner .smCorner { color: var(--on-fill); }
+.winner:not(.wnCentered) .smCorner { color: var(--on-fill); }
 .smEnd { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 
 /* in the bars the screens already have */
