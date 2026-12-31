@@ -21,7 +21,8 @@
 @keyframes rulesIn { from { opacity: 0; transform: translateX(40px); } }
 .rules .nav { display: flex; gap: 10px; padding: 14px; }
 .rules .nav > * { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.rules .go { min-height: 50px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-fill); font-weight: 700; padding: 0 18px; }
+.rules .go { min-height: 50px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-fill); font-weight: 700; padding: 0 10px; text-align: center; }
+.rules .nav .go { flex: 1.6; } /* the longer Greek label stays on one line at 320px */
 .rules .ghost { min-height: 44px; align-self: center; border: 2px solid var(--line); border-radius: 14px; background: none; padding: 0 16px; }
 .rules .ghost:disabled { opacity: .4; cursor: not-allowed; }
 

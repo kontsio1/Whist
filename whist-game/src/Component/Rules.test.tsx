@@ -70,7 +70,7 @@ test('in Greek every card, the chart label and the buttons are in Greek, with no
         expect(screen.getByRole('progressbar').getAttribute('aria-label')).toMatch(/^Βήμα \d από 5$/)
         if (i < STEPS.length - 1) fireEvent.click(screen.getByRole('button', {name: 'Επόμενο'}))
     }
-    expect(screen.getByRole('link', {name: 'Ξεκίνα ένα παιχνίδι'})).toBeTruthy()
+    expect(screen.getByRole('link', {name: 'Ξεκίνα παιχνίδι'})).toBeTruthy()
     unmount()
     render(<LanguageProvider><Probe to={'en'}/></LanguageProvider>)
 })

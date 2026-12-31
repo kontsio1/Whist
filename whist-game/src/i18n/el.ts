@@ -480,7 +480,7 @@ export const el: Record<Key, Entry> = {
     'seat.changeFailed': 'Δεν άλλαξε ο παίκτης. Δοκίμασε ξανά.',
     // ---- Rules page: the five story cards (drafted by the Programmer: the user reviews this text) ----
     'rulesCards.next': 'Επόμενο',
-    'rulesCards.start': 'Ξεκίνα ένα παιχνίδι',
+    'rulesCards.start': 'Ξεκίνα παιχνίδι',
     'rulesCards.progress': 'Βήμα {n} από {total}',
     'rulesCards.chart': 'Τα φύλλα ανεβαίνουν από 1 μέχρι {peak} και ξανακατεβαίνουν στο 1',
     'rulesCards.notThis': 'όχι {n}!',
