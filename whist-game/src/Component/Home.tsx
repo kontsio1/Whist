@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
-import {Skeleton} from "@chakra-ui/react";
 import {t, useT} from "../i18n";
+import {Loading} from "./Loaders/Loading";
 import {SavedGame, winnerText} from "../Utils/savedGame";
 import {useSavedGame} from "../Utils/useSavedGame";
 import {REPLACE_CONFIRMED} from "./GameSetup";
@@ -54,11 +54,7 @@ export const Home = () => {
                 <p className={'sub'}>{t('home.tagline')}</p>
             </div>
             <div className={'scroll homeScroll'}>
-                {state.status === 'loading' && (
-                    <div aria-busy role={'status'} aria-label={t('home.looking')}>
-                        <Skeleton height={'200px'} borderRadius={'22px'}/>
-                    </div>
-                )}
+                {state.status === 'loading' && <Loading/>}
                 {state.status === 'error' && (
                     <div className={'card'} style={{textAlign: 'center', padding: '24px 16px'}} role={'alert'}>
                         <p style={{margin: '0 0 12px'}}>{t('home.noServer')}</p>

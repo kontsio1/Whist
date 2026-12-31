@@ -1,4 +1,4 @@
-import {Box, Button, Flex, Heading, IconButton, Skeleton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
+import {Box, Button, Flex, Heading, IconButton, Tab, TabList, TabPanel, TabPanels, Tabs, Text} from "@chakra-ui/react";
 import {ArrowBackIcon} from "@chakra-ui/icons";
 import React from "react";
 import {Link, useNavigate, useParams} from "react-router-dom";
@@ -10,6 +10,7 @@ import {t, useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
 import {SettingsMenu} from "../SettingsMenu";
+import {Loading} from "../Loaders/Loading";
 import "./stats.css";
 
 // Open decision: keep the original radar as a "Skill shape" card at the end of the Players tab (true), or drop it (false).
@@ -20,15 +21,6 @@ const tabStyle = {
     _selected: {bg: 'var(--surface)', color: 'var(--accent)', boxShadow: '0 2px 8px -3px rgba(16,11,0,.35)'},
     _focusVisible: {boxShadow: '0 0 0 3px var(--accent-2)'},
 }
-
-const Loading = () => (
-    <Box aria-busy aria-label={t('stats.loading')} role={'status'}>
-        <Skeleton h={'24px'} w={'40%'} mt={5} mb={2} borderRadius={'md'}/>
-        <Skeleton h={'170px'} borderRadius={'18px'}/>
-        <Skeleton h={'24px'} w={'40%'} mt={5} mb={2} borderRadius={'md'}/>
-        <Skeleton h={'230px'} borderRadius={'18px'}/>
-    </Box>
-)
 
 /** The statistics page of a game: "The game" and "Players" tabs. /stats/:gameId/:player opens the Players tab on that player. */
 export const Stats = () => {

@@ -1,7 +1,7 @@
 import {useToast} from "@chakra-ui/react";
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {Link} from "react-router-dom";
-import {SkeletonLoader} from "../Loaders/SkeletonLoader";
+import {Loading} from "../Loaders/Loading";
 import {useT} from "../../i18n";
 import {showError} from "../../Utils/errorToast";
 import {useGameData} from "../../Utils/useGameData";
@@ -181,7 +181,7 @@ export const GameScreen = () => {
                     ? <>{t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={saving}>{t('game.retry')}</button></>
                     : saving ? t('game.saving') : t('game.saved')}
             </div>
-            <SkeletonLoader isLoaded={!loading}>
+            {loading ? <Loading/> : <>
                 <div className='gsHead'>
                     <span className='gsKey'><i>{t('game.keyCall')}</i><i>{t('game.keyWon')}</i></span>
                     {playerNames.map((user, p) => (
@@ -240,7 +240,7 @@ export const GameScreen = () => {
                                   anchor={cellEls.current[`${editing.roundNo}-${editing.player}`]}
                                   container={screenRef.current} onPick={pick} onClose={closePicker}/>
                 )}
-            </SkeletonLoader>
+            </>}
         </div>
     )
 }

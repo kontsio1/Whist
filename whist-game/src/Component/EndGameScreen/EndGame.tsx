@@ -5,6 +5,7 @@ import {useGameId} from "../../Utils/useGameId";
 import {useAutoplayGame} from "../Autoplay/useAutoplayGame";
 import {WinnerScreen} from "./WinnerScreen";
 import {SettingsMenu} from "../SettingsMenu";
+import {Loading} from "../Loaders/Loading";
 import {winnerResult} from "./winnerResult";
 import {useScoresTimeout} from "./useScoresTimeout";
 import "./Winner.css";
@@ -39,7 +40,7 @@ export const EndGame = () => {
             </Centered>
         )
     }
-    if (!data || !result) return <Centered><p>{t('common.loading')}</p></Centered>
+    if (!data || !result) return <Centered><Loading/></Centered>
     if (data.playerNames.length === 0) {
         return (
             <Centered>
@@ -48,7 +49,7 @@ export const EndGame = () => {
             </Centered>
         )
     }
-    if (waiting) return <Centered><p>{t('end.adding')}</p></Centered>
+    if (waiting) return <Centered><Loading/></Centered>
     if (!result.finished && !endAnyway) {
         return (
             <Centered>

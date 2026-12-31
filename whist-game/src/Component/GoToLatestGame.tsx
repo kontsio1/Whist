@@ -2,6 +2,7 @@ import React, {useEffect, useState} from "react";
 import {Navigate} from "react-router-dom";
 import {getLatestGame} from "../Utils/gamesApi";
 import {useT} from "../i18n";
+import {Loading} from "./Loaders/Loading";
 
 type Screen = 'game' | 'endGame' | 'autoplay' | 'stats'
 
@@ -17,5 +18,5 @@ export const GoToLatestGame = ({screen}: { screen: Screen }) => {
             .catch(() => alive && setTarget('/'))
         return () => { alive = false }
     }, [screen])
-    return target ? <Navigate to={target} replace/> : <main className={'scr'} aria-busy><p style={{textAlign: 'center'}}>{t('common.loading')}</p></main>
+    return target ? <Navigate to={target} replace/> : <main className={'scr'}><Loading/></main>
 }

@@ -10,6 +10,7 @@ import {
     stepIndex, stepsOf
 } from "./autoplayFlow";
 import {NumbersView} from "./NumbersView";
+import {Loading} from "../Loaders/Loading";
 import {DealView, PlayView, RecapView} from "./StepViews";
 import {WinnerScreen} from "../EndGameScreen/WinnerScreen";
 import {winnerResult} from "../EndGameScreen/winnerResult";
@@ -161,7 +162,7 @@ export const AutoplayScreen = () => {
         )
     }
     if (!data || !pos) {
-        return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>{t('common.loading')}</p></div>
+        return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><Loading/></div>
     }
     if (players === 0) {
         return (
@@ -182,7 +183,7 @@ export const AutoplayScreen = () => {
                 </div>
             )
         }
-        if (endScoresPending) return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>{t('end.adding')}</p></div>
+        if (endScoresPending) return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><Loading/></div>
         // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
         // a rematch is a new game with its own id: autoplay opens on it, at its first deal
         return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/autoplay/${newGameId}`)}/>
