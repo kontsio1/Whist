@@ -1,10 +1,11 @@
-import {Box, Center, Spinner, Text, Tooltip, useBreakpointValue, VStack} from "@chakra-ui/react";
+import {Box, Center, Text, Tooltip, useBreakpointValue, VStack} from "@chakra-ui/react";
 import {useEffect, useState} from "react";
 import {getPlayerStats, PlayerStats} from "../../Utils/gamesApi";
 import {calculateAverage} from "../../Utils/calculateAverage";
 import {findMaxValue} from "../../Utils/findMaxValue";
 import {Radar} from "./Visuals/Radar/Radar";
 import {formatNumber, t} from "../../i18n";
+import {Loading} from "../Loaders/Loading";
 
 const fmt = (x: number) => formatNumber(x, 2)
 
@@ -30,7 +31,7 @@ export const SkillShape = ({gameId, playerId}: { gameId: number, playerId: numbe
     }, [gameId, playerId])
 
     if (failed) return <Text color={'var(--muted-2)'}>{t('skill.failed')}</Text>
-    if (!stats) return <Center py={6}><Spinner label={t('common.loading')} thickness='4px' speed='0.65s' emptyColor='var(--surface-2)' color='var(--accent)' size='lg'/></Center>
+    if (!stats) return <Loading/>
 
     // the server sends null for call values this player never used
     const orZero = (x: number | null) => x ?? 0

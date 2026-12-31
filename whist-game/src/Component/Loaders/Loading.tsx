@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {useReducedMotion} from "../Autoplay/useReducedMotion";
 import {CARDS, CardFrame, deckFrames, LOOP_MS} from "./deckFrames";
 import "./Loading.css";
@@ -32,7 +32,7 @@ export const Loading = () => {
         return () => window.clearTimeout(timer)
     }, [])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!shown) return
         const draw = (t: number, loop: number) => deckFrames(t, loop).forEach((c, i) => cards.current[i] && place(cards.current[i]!, c))
         if (reduced) { draw(0, 0); return }
@@ -47,9 +47,10 @@ export const Loading = () => {
 
     return (
         <div className={'wlLoading'} role={'status'} aria-label={LOADING_LABEL}>
+            <span className={'wlSr'}>{LOADING_LABEL}</span>
             {shown && (
                 <div className={'wlStage'} aria-hidden>
-                    {Array.from({length: CARDS}, (_, i) => <div key={i} className={'wlCard'} ref={el => { cards.current[i] = el }}/>)}
+                    {Array.from({length: CARDS}, (_, i) => <div key={i} className={'wlCard'} data-testid={'wl-card'} ref={el => { cards.current[i] = el }}/>)}
                 </div>
             )}
         </div>

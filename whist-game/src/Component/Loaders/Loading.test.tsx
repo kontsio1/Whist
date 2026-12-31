@@ -3,7 +3,7 @@ import {act, render, screen} from "@testing-library/react";
 import {Loading, LOADING_LABEL, SHOW_AFTER_MS} from "./Loading";
 import {CARDS, deckFrames, SUITS} from "./deckFrames";
 
-const cardsOf = (c: HTMLElement) => c.querySelectorAll('.wlCard')
+const cardsOf = () => screen.queryAllByTestId('wl-card')
 
 describe('Loading', () => {
     const original = window.matchMedia
@@ -11,40 +11,40 @@ describe('Loading', () => {
     afterEach(() => { jest.useRealTimers(); window.matchMedia = original })
 
     it('is a labelled status that draws nothing until the delay has passed', () => {
-        const {container} = render(<Loading/>)
-        expect(screen.getByRole('status', {name: LOADING_LABEL})).toBeInTheDocument()
-        expect(cardsOf(container)).toHaveLength(0)
+        render(<Loading/>)
+        expect(screen.getByRole('status', {name: LOADING_LABEL})).toHaveTextContent(LOADING_LABEL)
+        expect(cardsOf()).toHaveLength(0)
         act(() => { jest.advanceTimersByTime(SHOW_AFTER_MS - 1) })
-        expect(cardsOf(container)).toHaveLength(0)
+        expect(cardsOf()).toHaveLength(0)
         act(() => { jest.advanceTimersByTime(1) })
-        expect(cardsOf(container)).toHaveLength(CARDS)
+        expect(cardsOf()).toHaveLength(CARDS)
     })
 
     it('shows no animation at all when the load ends before the delay', () => {
-        const {container, unmount} = render(<Loading/>)
+        const {unmount} = render(<Loading/>)
         act(() => { jest.advanceTimersByTime(SHOW_AFTER_MS - 50) })
         unmount()
         act(() => { jest.advanceTimersByTime(1000) })
-        expect(container.querySelector('.wlCard')).toBeNull()
+        expect(screen.queryByTestId('wl-card')).toBeNull()
     })
 
     it('goes at once when the load ends mid-loop and stops its frame loop', () => {
         const cancel = jest.spyOn(window, 'cancelAnimationFrame')
-        const {container, unmount} = render(<Loading/>)
+        const {unmount} = render(<Loading/>)
         act(() => { jest.advanceTimersByTime(SHOW_AFTER_MS + 500) })
-        expect(cardsOf(container)).toHaveLength(CARDS)
+        expect(cardsOf()).toHaveLength(CARDS)
         unmount()
-        expect(container.innerHTML).toBe('')
+        expect(screen.queryByRole('status')).toBeNull()
         expect(cancel).toHaveBeenCalled()
     })
 
     it('moves nothing under reduced motion: a still, squared deck', () => {
         window.matchMedia = (() => ({matches: true, addEventListener: () => undefined, removeEventListener: () => undefined})) as never
         const raf = jest.spyOn(window, 'requestAnimationFrame')
-        const {container} = render(<Loading/>)
+        render(<Loading/>)
         act(() => { jest.advanceTimersByTime(SHOW_AFTER_MS + 2000) })
         expect(raf).not.toHaveBeenCalled()
-        expect((cardsOf(container)[0] as HTMLElement).style.transform).toContain('translate(0px,0px) rotate(0deg)')
+        expect((cardsOf()[0] as HTMLElement).style.transform).toContain('translate(0px,0px) rotate(0deg)')
     })
 })
 
@@ -52,7 +52,7 @@ describe('deckFrames', () => {
     it('starts squared: every card on the pile, none showing a face', () => {
         const frames = deckFrames(0, 0)
         expect(frames).toHaveLength(CARDS)
-        frames.forEach((f, i) => expect(f).toMatchObject({x: 0, rotate: 0, lift: 0, scaleX: 1, suit: null}))
+        frames.forEach(f => expect(f).toMatchObject({x: 0, rotate: 0, lift: 0, scaleX: 1, suit: null}))
         frames.forEach((f, i) => expect(f.y).toBeCloseTo(-i * 1.3))
     })
 
