@@ -16,10 +16,10 @@ interface PlayersTabProps {
 }
 
 const Tile = ({value, label, delay}: { value: number, label: string, delay: number }) => (
-    <Flex className={'stats-pop'} direction={'column'} align={'center'} bg={'white'} border={'1.5px solid'}
-          borderColor={'gray.200'} borderRadius={'16px'} px={2} py={'10px'} textAlign={'center'} style={{animationDelay: `${delay}ms`}}>
-        <Text as={'b'} fontFamily={'"Lucida Console", monospace'} fontSize={'26px'} lineHeight={1.1} color={'#694873'}>{value}</Text>
-        <Text fontSize={'12px'} lineHeight={1.2} color={'#4a5568'} mt={'3px'}>{label}</Text>
+    <Flex className={'stats-pop'} direction={'column'} align={'center'} bg={'var(--surface)'} border={'1.5px solid'}
+          borderColor={'var(--line)'} borderRadius={'16px'} px={2} py={'10px'} textAlign={'center'} style={{animationDelay: `${delay}ms`}}>
+        <Text as={'b'} fontFamily={'"Lucida Console", monospace'} fontSize={'26px'} lineHeight={1.1} color={'var(--accent-2)'}>{value}</Text>
+        <Text fontSize={'12px'} lineHeight={1.2} color={'var(--muted-2)'} mt={'3px'}>{label}</Text>
     </Flex>
 )
 
@@ -46,9 +46,9 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                     <chakra.button key={p} type={'button'} display={'flex'} alignItems={'center'} gap={2} flexShrink={0}
                                    minH={'44px'} maxW={'12rem'} pl={'6px'} pr={'14px'} borderRadius={'full'} fontWeight={'bold'}
                                    fontSize={'14px'} border={'2px solid'} aria-pressed={p === selected}
-                                   borderColor={p === selected ? '#046865' : 'gray.200'} bg={p === selected ? '#e6fffa' : 'white'}
+                                   borderColor={p === selected ? 'var(--accent)' : 'var(--line)'} bg={p === selected ? 'var(--sel-bg)' : 'var(--surface)'}
                                    onClick={() => onSelect(p)} _active={{transform: 'scale(.96)'}}
-                                   _focusVisible={{outline: '3px solid #694873', outlineOffset: '2px'}}>
+                                   _focusVisible={{outline: '3px solid var(--accent-2)', outlineOffset: '2px'}}>
                         <Avatar player={p} name={n}/>
                         <Text noOfLines={1} minW={0}>{n}</Text>
                     </chakra.button>
@@ -58,7 +58,7 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
             {s.played === 0 ? (
                 <Card mt={4} textAlign={'center'}>
                     <Text fontWeight={'bold'}>{name}</Text>
-                    <Text color={'#4a5568'}>No finished rounds yet: fill in the calls and tricks of a round to see their numbers.</Text>
+                    <Text color={'var(--muted-2)'}>No finished rounds yet: fill in the calls and tricks of a round to see their numbers.</Text>
                 </Card>
             ) : (
                 <>
@@ -67,8 +67,8 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                         <Box minW={0}>
                             <Heading as={'h2'} fontFamily={'"Lucida Console", "Courier New", monospace'} fontSize={'24px'}
                                      wordBreak={'break-word'} sx={{borderLeft: `6px solid ${colorOf(selected)}`, paddingLeft: '8px'}}>{name}</Heading>
-                            <Text fontSize={'sm'} color={'#4a5568'}>{`${tied ? 'Joint ' : ''}${ordinal(ranks[selected])} place, ${s.total} points`}</Text>
-                            <Text fontSize={'sm'} color={'#4a5568'}>{`${s.hits} of ${s.played} call${s.played === 1 ? '' : 's'} on the nose`}</Text>
+                            <Text fontSize={'sm'} color={'var(--muted-2)'}>{`${tied ? 'Joint ' : ''}${ordinal(ranks[selected])} place, ${s.total} points`}</Text>
+                            <Text fontSize={'sm'} color={'var(--muted-2)'}>{`${s.hits} of ${s.played} call${s.played === 1 ? '' : 's'} on the nose`}</Text>
                         </Box>
                     </Flex>
 
@@ -89,7 +89,7 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                     <Section level={'h3'} title={'Tendency'}>
                         <Card>
                             <Text as={'b'} fontFamily={'"Lucida Console", monospace'}>{tendencyLabel(name, s.gap)}</Text>
-                            <Text as={'span'} color={'#4a5568'} fontSize={'sm'}>{` (${signed(s.gap)} tricks per round)`}</Text>
+                            <Text as={'span'} color={'var(--muted-2)'} fontSize={'sm'}>{` (${signed(s.gap)} tricks per round)`}</Text>
                             <TendencyGauge gap={s.gap}/>
                         </Card>
                     </Section>
@@ -97,14 +97,14 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                     <Section level={'h3'} title={'Best and worst rounds'}>
                         <Card py={'4px'}>
                             {rows.map(({r, worst}, i) => (
-                                <Flex key={r.round} align={'center'} gap={3} py={'10px'} borderTop={i ? '1px solid' : undefined} borderColor={'gray.200'}>
-                                    <Text as={'b'} fontFamily={'"Lucida Console", monospace'} color={'#694873'} w={'36px'} flexShrink={0}>{`R${r.round}`}</Text>
+                                <Flex key={r.round} align={'center'} gap={3} py={'10px'} borderTop={i ? '1px solid' : undefined} borderColor={'var(--line)'}>
+                                    <Text as={'b'} fontFamily={'"Lucida Console", monospace'} color={'var(--accent-2)'} w={'36px'} flexShrink={0}>{`R${r.round}`}</Text>
                                     <Box flex={1} minW={0} fontSize={'sm'} lineHeight={1.3}>
                                         <Text>{`${worst ? 'Toughest' : 'Best'} round${r.cards !== undefined ? `, ${r.cards} card${r.cards === 1 ? '' : 's'}` : ''}`}</Text>
-                                        <Text color={'#4a5568'} fontSize={'xs'}>{`called ${r.call}, won ${r.tricks}${r.dealt ? ' \u00B7 was dealer' : ''}`}</Text>
+                                        <Text color={'var(--muted-2)'} fontSize={'xs'}>{`called ${r.call}, won ${r.tricks}${r.dealt ? ' \u00B7 was dealer' : ''}`}</Text>
                                     </Box>
                                     <Text as={'b'} fontFamily={'"Lucida Console", monospace'} fontSize={'20px'}
-                                          color={worst ? '#c53030' : '#2f855a'}>{r.score}</Text>
+                                          color={worst ? 'var(--loss)' : 'var(--win)'}>{r.score}</Text>
                                 </Flex>
                             ))}
                         </Card>

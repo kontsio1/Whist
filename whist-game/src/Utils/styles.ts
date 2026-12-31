@@ -3,8 +3,8 @@ import {defineStyle, defineStyleConfig, extendTheme} from "@chakra-ui/react";
 
 const mainButton = defineStyle(()=> {
     return {
-        bg: 'brand.100',
-        color: 'white',
+        bg: 'var(--accent-fill)',
+        color: 'var(--on-fill)',
         margin: 1,
         px: 5,
         py: 6,
@@ -16,7 +16,7 @@ const mainButton = defineStyle(()=> {
         '&:hover': {
             transform: 'translateY(-1px)',
             boxShadow: 'lg',
-            bgGradient: 'linear(to-r, brand.300, brand.100)'
+            bgGradient: 'linear(to-r, var(--accent-2-fill), var(--accent-fill))'
         },
         _active: {
             transform: 'scale(0.98)',
@@ -47,8 +47,8 @@ const secondaryButton = defineStyle(()=> {
 })
 const addPlayerButton = defineStyle(()=> {
     return {
-        color: 'white',
-        background: 'brand.300',
+        color: 'var(--on-fill)',
+        background: 'var(--accent-2-fill)',
         px: 5,
         py: 6,
         minH: '44px',
@@ -59,7 +59,7 @@ const addPlayerButton = defineStyle(()=> {
         '&:hover': {
             transform: 'translateY(-1px)',
             boxShadow: 'lg',
-            bgGradient: 'linear(to-r, brand.500, brand.300)'
+            bgGradient: 'linear(to-r, var(--pop), var(--accent-2-fill))'
         },
         _active: {
             transform: 'scale(0.98)',
@@ -68,8 +68,8 @@ const addPlayerButton = defineStyle(()=> {
 })
 const playerNameBadge = defineStyle(()=> {
     return {
-        color: 'white',
-        bg: 'brand.300',
+        color: 'var(--on-fill)',
+        bg: 'var(--accent-2-fill)',
         margin: 5,
     }
 })

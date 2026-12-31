@@ -35,8 +35,8 @@ export const SkillShape = ({gameId, playerId}: { gameId: number, playerId: numbe
         }
     }, [gameId, playerId])
 
-    if (failed) return <Text color={'#4a5568'}>The skill shape could not be loaded.</Text>
-    if (!stats) return <Center py={6}><Spinner thickness='4px' speed='0.65s' emptyColor='brand.200' color='brand.100' size='lg'/></Center>
+    if (failed) return <Text color={'var(--muted-2)'}>The skill shape could not be loaded.</Text>
+    if (!stats) return <Center py={6}><Spinner thickness='4px' speed='0.65s' emptyColor='var(--surface-2)' color='var(--accent)' size='lg'/></Center>
 
     // the server sends null for call values this player never used
     const orZero = (x: number | null) => x ?? 0

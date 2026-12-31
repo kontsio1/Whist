@@ -14,9 +14,9 @@ import "./stats.css";
 const SHOW_SKILL_SHAPE = true
 
 const tabStyle = {
-    minH: '44px', borderRadius: '11px', fontWeight: 'bold', fontSize: '14px', color: 'gray.600',
-    _selected: {bg: 'white', color: '#046865', boxShadow: '0 2px 8px -3px rgba(16,11,0,.35)'},
-    _focusVisible: {boxShadow: '0 0 0 3px #694873'},
+    minH: '44px', borderRadius: '11px', fontWeight: 'bold', fontSize: '14px', color: 'var(--muted)',
+    _selected: {bg: 'var(--surface)', color: 'var(--accent)', boxShadow: '0 2px 8px -3px rgba(16,11,0,.35)'},
+    _focusVisible: {boxShadow: '0 0 0 3px var(--accent-2)'},
 }
 
 const Loading = () => (
@@ -68,7 +68,7 @@ export const Stats = () => {
         const current = fromUrl >= 0 ? fromUrl : best
         body = (
             <Tabs isFitted isLazy defaultIndex={fromUrl >= 0 ? 1 : 0} variant={'unstyled'} mt={2}>
-                <TabList bg={'#edf2f7'} borderRadius={'14px'} p={1}>
+                <TabList bg={'var(--surface-2)'} borderRadius={'14px'} p={1}>
                     <Tab {...tabStyle}>The game</Tab>
                     <Tab {...tabStyle}>Players</Tab>
                 </TabList>

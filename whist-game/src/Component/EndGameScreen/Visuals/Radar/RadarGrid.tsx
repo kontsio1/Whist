@@ -5,7 +5,7 @@ import * as d3 from 'd3';
 // Constants
 export const INNER_RADIUS = 40;
 const GRID_NUMBER = 5;
-const GRID_COLOR = 'black';
+const GRID_COLOR = 'var(--text)';
 
 //
 // Types

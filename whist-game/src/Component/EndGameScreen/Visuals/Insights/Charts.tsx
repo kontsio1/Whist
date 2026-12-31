@@ -9,8 +9,8 @@ import "../../stats.css";
 // up to desktop and never force a sideways page scroll.
 
 const HEAD_FONT = '"Lucida Console", "Courier New", monospace'
-const MUTED = '#4a5568'
-const TEAL = '#046865'
+const MUTED = 'var(--muted-2)'
+const TEAL = 'var(--accent)'
 
 export const Avatar = ({player, name, size = 34}: { player: number, name: string, size?: number }) => (
     <Flex aria-hidden w={`${size}px`} h={`${size}px`} flexShrink={0} borderRadius={'full'} align={'center'}
@@ -27,9 +27,9 @@ export const RateBars = ({rows, label}: { rows: RateRow[], label: (key: number) 
             <Flex key={row.key} align={'center'} gap={3} fontSize={'sm'} role={'img'}
                   aria-label={`${label(row.key)}: ${row.hits} of ${row.count} exact`}>
                 <Text as={'b'} w={'4.2rem'} flexShrink={0} fontFamily={HEAD_FONT} aria-hidden>{label(row.key)}</Text>
-                <Box flex={1} minW={0} h={'14px'} bg={'#edf2f7'} borderRadius={'7px'} overflow={'hidden'} aria-hidden>
+                <Box flex={1} minW={0} h={'14px'} bg={'var(--surface-2)'} borderRadius={'7px'} overflow={'hidden'} aria-hidden>
                     <Box className={'stats-grow'} h={'100%'} w={`${Math.max(Math.round(row.rate * 100), 3)}%`}
-                         borderRadius={'7px'} bgGradient={'linear(to-r, #046865, #97d8c4)'}
+                         borderRadius={'7px'} bgGradient={'linear(to-r, var(--accent-fill), var(--mint))'}
                          style={{animationDelay: `${i * 70}ms`}}/>
                 </Box>
                 <Text w={'5.6rem'} flexShrink={0} textAlign={'right'} color={MUTED} aria-hidden>
@@ -52,7 +52,7 @@ export const AccuracyRing = ({value, caption}: { value: number, caption: string 
         <Box className={'stats-ring'} position={'relative'} w={'96px'} h={'96px'} flexShrink={0} role={'img'}
              aria-label={`${Math.round(value * 100)}% ${caption}`}>
             <svg viewBox={'0 0 100 100'} width={'100%'} height={'100%'} style={{transform: 'rotate(-90deg)'}}>
-                <circle cx={50} cy={50} r={42} fill={'none'} stroke={'#edf2f7'} strokeWidth={10}/>
+                <circle cx={50} cy={50} r={42} fill={'none'} stroke={'var(--surface-2)'} strokeWidth={10}/>
                 <circle className={'fg'} cx={50} cy={50} r={42} fill={'none'} stroke={TEAL} strokeWidth={10}
                         strokeLinecap={'round'} strokeDasharray={C} strokeDashoffset={C * (1 - shown)}/>
             </svg>
@@ -76,10 +76,10 @@ export const TendencyGauge = ({gap}: { gap: number }) => {
     return (
         <Box role={'img'} aria-label={`Average gap between calls and tricks won: ${signed(gap)} tricks per round`}>
             <Box position={'relative'} h={'12px'} borderRadius={'7px'} mx={'6px'} mt={'26px'} mb={'6px'}
-                 bgGradient={'linear(to-r, #bfe3d6, #edf2f7 50%, #e5d9f7)'}>
-                <Box position={'absolute'} left={'50%'} top={'-4px'} bottom={'-4px'} w={'2px'} bg={'gray.500'} opacity={0.4}/>
+                 bgGradient={'linear(to-r, var(--bar-start), var(--surface-2) 50%, var(--bar-end))'}>
+                <Box position={'absolute'} left={'50%'} top={'-4px'} bottom={'-4px'} w={'2px'} bg={'var(--muted)'} opacity={0.4}/>
                 <Box className={'stats-pin'} position={'absolute'} top={'-7px'} w={'26px'} h={'26px'} ml={'-13px'}
-                     borderRadius={'full'} bg={TEAL} border={'4px solid white'} boxShadow={'0 4px 10px -3px rgba(0,0,0,.5)'}
+                     borderRadius={'full'} bg={'var(--accent-fill)'} border={'4px solid var(--surface)'} boxShadow={'0 4px 10px -3px rgba(0,0,0,.5)'}
                      style={{left: `${pos}%`}}/>
             </Box>
             <Flex justify={'space-between'} fontSize={'xs'} color={MUTED} px={'2px'} aria-hidden>
@@ -123,20 +123,20 @@ export const CalledWonGrid = ({rounds}: { rounds: RoundResult[] }) => {
                             {row.map((count, j) => {
                                 // every square is drawn, like the design: pale tiles for no rounds, an amber edge on the diagonal
                                 if (count === 0) return (
-                                    <Box key={j} aria-hidden data-testid={i === j ? 'empty-diagonal' : 'empty-square'} minH={`${CELL}px`} borderRadius={'8px'} bg={'#f1f5f9'}
-                                         boxShadow={i === j ? 'inset 0 0 0 2px #b7791f' : undefined}/>
+                                    <Box key={j} aria-hidden data-testid={i === j ? 'empty-diagonal' : 'empty-square'} minH={`${CELL}px`} borderRadius={'8px'} bg={'var(--surface-2)'}
+                                         boxShadow={i === j ? 'inset 0 0 0 2px var(--amber)' : undefined}/>
                                 )
                                 const strong = count / peak >= 0.5
-                                const bg = i === j ? (strong ? '#046865' : '#0b7f7a') : (strong ? '#694873' : '#8b62a0')
+                                const bg = i === j ? (strong ? 'var(--accent-fill)' : 'var(--accent-fill-weak)') : (strong ? 'var(--accent-2-fill)' : 'var(--accent-2-fill-weak)')
                                 return (
                                     <chakra.button key={j} type={'button'} minH={`${CELL}px`} borderRadius={'8px'}
-                                                   color={'white'} fontSize={'sm'} fontWeight={'bold'} bg={bg}
-                                                   boxShadow={i === j ? 'inset 0 0 0 2px #f6ad55' : undefined}
-                                                   outline={sel?.i === i && sel?.j === j ? '3px solid #100b00' : undefined}
+                                                   color={'var(--on-fill)'} fontSize={'sm'} fontWeight={'bold'} bg={bg}
+                                                   boxShadow={i === j ? 'inset 0 0 0 2px var(--ring-warn)' : undefined}
+                                                   outline={sel?.i === i && sel?.j === j ? '3px solid var(--text)' : undefined}
                                                    outlineOffset={'1px'} aria-pressed={sel?.i === i && sel?.j === j}
                                                    aria-label={`Called ${i}, won ${j}, ${count} time${count === 1 ? '' : 's'}`}
                                                    onClick={() => setSel({i, j})}
-                                                   _focusVisible={{outline: '3px solid #694873', outlineOffset: '2px'}}>
+                                                   _focusVisible={{outline: '3px solid var(--accent-2)', outlineOffset: '2px'}}>
                                         {count}
                                     </chakra.button>
                                 )
@@ -167,7 +167,7 @@ export const ExactCallDots = ({names, roundNumbers, hits}: { names: string[], ro
                         <Avatar player={p} name={name} size={22}/>
                         {block.map((i, k) => (
                             <Box key={i} justifySelf={'center'} w={'100%'} maxW={'20px'} sx={{aspectRatio: '1'}}
-                                 borderRadius={'full'} border={'2px solid'} borderColor={hits[p][i] ? 'transparent' : '#e2e8f0'}
+                                 borderRadius={'full'} border={'2px solid'} borderColor={hits[p][i] ? 'transparent' : 'var(--line)'}
                                  className={hits[p][i] ? 'stats-pop' : undefined}
                                  style={hits[p][i] ? {background: colorOf(p), animationDelay: `${k * 30 + p * 60}ms`} : undefined}/>
                         ))}

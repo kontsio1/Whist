@@ -6,7 +6,8 @@ import {useRematch} from "./useRematch";
 import {joinNames, ordinal, Standing, winnerResult} from "./winnerResult";
 import "./Winner.css";
 
-const COLOURS = ['#046865', '#694873', '#2e8f77', '#7a62c9', '#9c5b17', '#3d2f33']
+const COLOURS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
+// the confetti is the same in both themes
 const CONFETTI = ['#97d8c4', '#dcccff', '#694873', '#f6c453']
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 

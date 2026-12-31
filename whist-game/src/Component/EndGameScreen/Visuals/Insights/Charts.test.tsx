@@ -27,7 +27,7 @@ test('every square of the grid is drawn: pale empty tiles, the empty diagonal on
     const diagonal = screen.getAllByTestId('empty-diagonal')
     const off = screen.getAllByTestId('empty-square')
     expect(diagonal.length + off.length).toBe(5)
-    diagonal.forEach(el => expect(getComputedStyle(el).boxShadow).toContain('#b7791f'))
+    diagonal.forEach(el => expect(getComputedStyle(el).boxShadow).toContain('var(--amber)'))
     off.forEach(el => expect(getComputedStyle(el).boxShadow).toBe(''))
 })
 

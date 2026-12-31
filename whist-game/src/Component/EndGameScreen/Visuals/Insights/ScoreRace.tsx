@@ -61,16 +61,16 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
                  onPointerMove={scrub}
                  onPointerLeave={e => e.pointerType === 'mouse' && setActive(null)} // a finger stays on the last round it touched
                  onKeyDown={onKey} onBlur={() => setActive(null)}
-                 borderRadius={'md'} _focusVisible={{outline: '3px solid #694873', outlineOffset: '2px'}}>
+                 borderRadius={'md'} _focusVisible={{outline: '3px solid var(--accent-2)', outlineOffset: '2px'}}>
                 <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width={'100%'} aria-hidden>
                     {yScale.ticks(4).map(v => (
                         <g key={v}>
-                            <line x1={LEFT} x2={W - RIGHT} y1={yScale(v)} y2={yScale(v)} stroke={'#e2e8f0'}/>
-                            <text x={LEFT - 6} y={yScale(v) + 4} textAnchor={'end'} fontSize={13} fill={'#4a5568'}>{v}</text>
+                            <line x1={LEFT} x2={W - RIGHT} y1={yScale(v)} y2={yScale(v)} stroke={'var(--line)'}/>
+                            <text x={LEFT - 6} y={yScale(v) + 4} textAnchor={'end'} fontSize={13} fill={'var(--muted-2)'}>{v}</text>
                         </g>
                     ))}
                     {race.rounds.map((n, i) => (i + 1) % xStep === 0 &&
-                        <text key={n} x={x(i + 1)} y={H - 6} textAnchor={'middle'} fontSize={13} fill={'#4a5568'}>{n}</text>)}
+                        <text key={n} x={x(i + 1)} y={H - 6} textAnchor={'middle'} fontSize={13} fill={'var(--muted-2)'}>{n}</text>)}
                     {names.map((_, p) => (
                         <path key={p} pathLength={1} d={line(race.totals.map(row => [row[p]])) ?? ''} stroke={colorOf(p)}
                               className={`line${highlight !== null ? (highlight === p ? ' hi' : ' dim') : ''}`}
@@ -78,13 +78,13 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
                     ))}
                     {changes.map(c => (
                         <circle key={`${c.index}-${c.player}`} cx={x(c.index)} cy={yScale(race.totals[c.index][c.player])}
-                                r={6} fill={'#fff'} stroke={colorOf(c.player)} strokeWidth={3}/>
+                                r={6} fill={'var(--surface)'} stroke={colorOf(c.player)} strokeWidth={3}/>
                     ))}
-                    {active !== null && <line x1={x(active)} x2={x(active)} y1={TOP} y2={H - BOTTOM} stroke={'#100b00'}
+                    {active !== null && <line x1={x(active)} x2={x(active)} y1={TOP} y2={H - BOTTOM} stroke={'var(--text)'}
                                               strokeWidth={1.5} strokeDasharray={'3 3'}/>}
                 </svg>
                 {active !== null && (
-                    <Box ref={tipRef} position={'absolute'} top={'-6px'} left={0} pointerEvents={'none'} zIndex={3} bg={'#100b00'} color={'white'}
+                    <Box ref={tipRef} position={'absolute'} top={'-6px'} left={0} pointerEvents={'none'} zIndex={3} bg={'var(--pop)'} color={'var(--on-pop)'}
                          borderRadius={'12px'} px={'10px'} py={'8px'} fontSize={'12px'} minW={'112px'} maxW={'11rem'}
                          boxShadow={'0 10px 20px -8px rgba(0,0,0,.5)'}
                          >
@@ -108,11 +108,11 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
             <Flex wrap={'wrap'} gap={'6px'} mt={2}>
                 {names.map((name, p) => (
                     <chakra.button key={p} type={'button'} display={'flex'} alignItems={'center'} gap={'6px'} minH={'44px'}
-                                   maxW={'100%'} px={'12px'} borderRadius={'full'} bg={highlight === p ? 'gray.50' : 'white'}
-                                   border={'1.5px solid'} borderColor={highlight === p ? '#100b00' : 'gray.200'}
+                                   maxW={'100%'} px={'12px'} borderRadius={'full'} bg={highlight === p ? 'var(--surface-2)' : 'var(--surface)'}
+                                   border={'1.5px solid'} borderColor={highlight === p ? 'var(--text)' : 'var(--line)'}
                                    fontSize={'13px'} fontWeight={600} aria-pressed={highlight === p}
                                    onClick={() => setHighlight(h => h === p ? null : p)}
-                                   _focusVisible={{outline: '3px solid #694873', outlineOffset: '2px'}}>
+                                   _focusVisible={{outline: '3px solid var(--accent-2)', outlineOffset: '2px'}}>
                         <Box w={'12px'} h={'12px'} borderRadius={'full'} flexShrink={0} bg={colorOf(p)}/>
                         <Text noOfLines={1} minW={0}>{name}</Text>
                     </chakra.button>
