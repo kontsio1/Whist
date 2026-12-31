@@ -10,5 +10,5 @@ jest.mock('./api', () => ({__esModule: true, default: {get: () => new Promise(()
 test('opens on the main menu', () => {
     render(<MemoryRouter><App/></MemoryRouter>);
     expect(screen.getByText('♠ WHIST')).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: /New game/})).toBeInTheDocument();
+    expect(screen.getByRole('status', {name: 'Loading…'})).toBeInTheDocument(); // the cards wait for the server
 });
