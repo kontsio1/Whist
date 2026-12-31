@@ -33,7 +33,7 @@ beforeEach(() => {
 })
 
 const savedGame = {
-    names: ['Ben', 'Dan'], totals: [52, 50], order: [0, 1], round: 7, totalRounds: 25, cards: 7, finished: false,
+    id: 3, names: ['Ben', 'Dan'], totals: [52, 50], order: [0, 1], round: 7, totalRounds: 25, cards: 7, finished: false,
     leaders: ['Ben'], topTotal: 52,
 }
 
@@ -179,20 +179,29 @@ test('opened directly, a server that cannot be asked about a saved game stops th
     expect(mockStart).not.toHaveBeenCalled()
 })
 
-test('opened directly with a saved game, Start asks first; keep leaves it alone, erase starts', async () => {
+test('opened directly with a game in progress, Start asks first; back leaves it alone, start goes ahead', async () => {
     mockSaved.mockResolvedValue(savedGame)
     renderSetup()
     ;['Ann', 'Ben'].forEach(addName)
     fireEvent.click(screen.getByRole('button', {name: /^Start/}))
     const sheet = await screen.findByRole('alertdialog')
-    expect(within(sheet).getByText("The game at round 7 (Ben leads with 52) will be erased. This can't be undone.")).toBeTruthy()
-    expect(within(sheet).getAllByRole('button')[0].textContent).toBe('Keep my game') // first
+    expect(within(sheet).getByText('The game at round 7 (Ben leads with 52) will be kept as abandoned.')).toBeTruthy()
+    expect(within(sheet).getAllByRole('button')[0].textContent).toBe('Back to my game') // first
     expect(mockStart).not.toHaveBeenCalled()
-    fireEvent.click(within(sheet).getByRole('button', {name: 'Keep my game'}))
+    fireEvent.click(within(sheet).getByRole('button', {name: 'Back to my game'}))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     expect(mockStart).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', {name: /^Start/}))
-    fireEvent.click(await screen.findByRole('button', {name: 'Erase it and start new'}))
+    fireEvent.click(await screen.findByRole('button', {name: 'Start a new game'}))
     await screen.findByText('the game')
     expect(mockStart).toHaveBeenCalledWith(['Ann', 'Ben'], 1)
+})
+
+test('opened directly after a finished game, Start does not ask: nothing is lost', async () => {
+    mockSaved.mockResolvedValue({...savedGame, finished: true})
+    renderSetup()
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    await screen.findByText('the game')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
 })

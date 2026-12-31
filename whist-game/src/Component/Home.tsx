@@ -25,13 +25,13 @@ const ResumeCard = ({game}: { game: SavedGame }) => (
                 </div>
             ))}
         </div>
-        <Link className={'btn'} to={game.finished ? '/endGame' : '/game'}>
+        <Link className={'btn'} to={game.finished ? `/endGame/${game.id}` : `/game/${game.id}`}>
             <span>{game.finished ? 'See the result' : 'Resume game'}</span>
         </Link>
     </div>
 )
 
-/** The landing page: resume the saved game, or start a new one (after saying what that erases). */
+/** The landing page: resume the newest game, or start a new one (a game in progress is kept as abandoned, and it says so). */
 export const Home = () => {
     const navigate = useNavigate()
     const {state, reload} = useSavedGame()
@@ -39,7 +39,7 @@ export const Home = () => {
     const game = state.status === 'ready' ? state.game : null
 
     const onNew = () => {
-        if (game) setAsking(game)
+        if (game && !game.finished) setAsking(game)
         else navigate('/setup')
     }
 
@@ -61,12 +61,7 @@ export const Home = () => {
                         <button className={'btn sec'} onClick={reload}>Try again</button>
                     </div>
                 )}
-                {state.status === 'ready' && game && !game.incomplete && <ResumeCard game={game}/>}
-                {state.status === 'ready' && game?.incomplete && (
-                    <div className={'card'} style={{textAlign: 'center', padding: '34px 16px'}}>
-                        The last game was not set up completely, so it cannot be resumed.<br/>Start a new game to replace it.
-                    </div>
-                )}
+                {state.status === 'ready' && game && <ResumeCard game={game}/>}
                 {state.status === 'ready' && !game && (
                     <div className={'card'} style={{textAlign: 'center', padding: '34px 16px'}}>
                         No game in progress.<br/>Add 2 to 6 players and deal.
@@ -74,14 +69,14 @@ export const Home = () => {
                 )}
             </div>
             <div className={'foot'}>
-                <button className={`btn ${game && !game.incomplete ? 'sec' : 'pri'}`} onClick={onNew} disabled={state.status === 'loading'}>New game</button>
+                <button className={`btn ${game ? 'sec' : 'pri'}`} onClick={onNew} disabled={state.status === 'loading'}>New game</button>
                 <div className={'links'} style={{marginTop: 0}}>
                     <Link className={'btn sec'} to={'/stats'}>Statistics</Link>
                     <Link className={'btn sec'} to={'/rules'}>Rules</Link>
                 </div>
             </div>
-            <ReplaceGameSheet game={asking} onKeep={() => setAsking(null)}
-                              onErase={() => { setAsking(null); navigate('/setup', {state: REPLACE_CONFIRMED}) }}/>
+            <ReplaceGameSheet game={asking} onBack={() => setAsking(null)}
+                              onStart={() => { setAsking(null); navigate('/setup', {state: REPLACE_CONFIRMED}) }}/>
         </main>
     )
 }

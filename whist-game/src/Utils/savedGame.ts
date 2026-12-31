@@ -2,9 +2,10 @@ import {loadStatsData} from "../Component/EndGameScreen/useStatsData";
 import {getLatestGame} from "./gamesApi";
 import {DealerRow, rankPlayers, RoundResult, summarize} from "./gameStats";
 
-// The game the server holds right now, described for the start screen and for the "replace this game?" sheet.
+// The newest game on the server, described for the start screen and for the "start a new game?" sheet.
 
 export interface SavedGame {
+    id: number
     names: string[]
     totals: number[]      // points per player, in seating order
     order: number[]       // seats from first place to last (ties keep seating order)
@@ -15,7 +16,6 @@ export interface SavedGame {
     finished: boolean
     leaders: string[]     // everyone on the top total
     topTotal: number
-    incomplete: boolean   // players saved but no dealer table: hand sizes and dealers are unknown, so it cannot be resumed
 }
 
 /** Rounds in a game for this many players: 2 players 51, 3: 33, 4: 25, 5: 19, 6: 16. */
@@ -25,7 +25,7 @@ export const roundsInGame = (players: number) => Math.floor(104 / players) - 1
  *  middle of the game; after it the hands get smaller again, which only the dealer table knows). */
 export const cardsInRound = (round: number) => round
 
-export const describeGame = (names: string[], playerRounds: RoundResult[][], hasDealer = true, dealerRows: DealerRow[] = []): SavedGame => {
+export const describeGame = (id: number, names: string[], playerRounds: RoundResult[][], dealerRows: DealerRow[] = []): SavedGame => {
     const totalRounds = roundsInGame(names.length)
     const totals = playerRounds.map(rs => summarize(rs).total)
     const done = Math.min(...playerRounds.map(rs => rs.length)) // a round counts once every player has a call and a trick
@@ -34,18 +34,19 @@ export const describeGame = (names: string[], playerRounds: RoundResult[][], has
     const {order, ranks} = rankPlayers(totals)
     const topTotal = totals[order[0]]
     return {
-        names, totals, order, ranks, round, totalRounds, cards: dealerRows.find(d => d.roundno === round)?.cards ?? cardsInRound(round), finished, topTotal, incomplete: !hasDealer,
+        id, names, totals, order, ranks, round, totalRounds, cards: dealerRows.find(d => d.roundno === round)?.cards ?? cardsInRound(round), finished, topTotal,
         leaders: order.filter(p => totals[p] === topTotal).map(p => names[p]),
     }
 }
 
-/** null when the server holds no game; rejects when the server cannot be reached. */
+/** The newest game: the one in progress, or the one that finished last. null when the server holds no game; rejects when
+ *  the server cannot be reached. */
 export const loadSavedGame = async (): Promise<SavedGame | null> => {
     const latest = await getLatestGame()
     if (!latest) return null
     const data = await loadStatsData(latest.id)
     if (data.status !== 'ready' || data.names.length === 0) return null
-    return describeGame(data.names, data.playerRounds, data.dealerRows.length > 0, data.dealerRows)
+    return describeGame(data.gameId, data.names, data.playerRounds, data.dealerRows)
 }
 
 // ---- every sentence about a saved game lives here, so the wording changes in one place ----
@@ -69,10 +70,8 @@ export const leadText = (game: SavedGame): string => {
 export const winnerText = (game: SavedGame): string =>
     `${who(game)} ${game.leaders.length === 1 ? 'won' : 'tied'} with ${game.topTotal}`
 
-/** What the "Replace this game?" sheet says is lost. True today: starting a new game erases the saved one. */
-export const eraseWarning = (game: SavedGame): string => {
-    if (game.incomplete) return `The game that was not set up completely (${game.names.length} players) will be erased. This can't be undone.`
-    if (game.finished) return `The finished game (${winnerText(game)}) will be erased. This can't be undone.`
+/** What the "Start a new game?" sheet says happens to the game in progress: nothing is lost, it is kept as abandoned. */
+export const abandonWarning = (game: SavedGame): string => {
     const lead = leadText(game)
-    return `The game at round ${game.round}${lead ? ` (${lead})` : ''} will be erased. This can't be undone.`
+    return `The game at round ${game.round}${lead ? ` (${lead})` : ''} will be kept as abandoned.`
 }

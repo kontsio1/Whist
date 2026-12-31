@@ -11,7 +11,7 @@ import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
 import "./screens.css";
 
-/** Router state Home sets when the player has already said "Erase it and start new", so setup does not ask again. */
+/** Router state Home sets when the player has already said "Start a new game", so setup does not ask again. */
 export const REPLACE_CONFIRMED = {replaceConfirmed: true}
 
 const START_FAILED = "Could not start the game. Check the connection and try again."
@@ -20,8 +20,8 @@ const ROW_GAP = 6 // the space between two seat rows (matches the stylesheet)
 export const GameSetup = () => {
     const navigate = useNavigate()
     const location = useLocation()
-    // Home's "Erase it and start new" arrives as router state. It is read once and then removed from this history
-    // entry, so Back or a reload to this page asks again instead of erasing a game that was started in between.
+    // Home's "Start a new game" arrives as router state. It is read once and then removed from this history
+    // entry, so Back or a reload to this page asks again instead of abandoning a game that was started in between.
     const confirmed = useRef((location.state as typeof REPLACE_CONFIRMED | null)?.replaceConfirmed === true).current
     useEffect(() => {
         if (location.state !== null) navigate(location.pathname, {replace: true, state: null})
@@ -119,7 +119,7 @@ export const GameSetup = () => {
                 return
             }
             setStarting(false)
-            if (saved) return setToReplace(saved)
+            if (saved && !saved.finished) return setToReplace(saved) // a finished game loses nothing
         }
         begin()
     }
@@ -172,8 +172,8 @@ export const GameSetup = () => {
                         : <span className={'dealsFirst'}>Start · <span className={'dn'}>{names[dealer]}</span>&nbsp;deals first</span>}
                 </button>
             </div>
-            <ReplaceGameSheet game={toReplace} onKeep={() => setToReplace(null)}
-                              onErase={() => { setToReplace(null); begin() }}/>
+            <ReplaceGameSheet game={toReplace} onBack={() => setToReplace(null)}
+                              onStart={() => { setToReplace(null); begin() }}/>
         </main>
     )
 }
