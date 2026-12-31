@@ -24,7 +24,7 @@ export interface WinnerResult {
 const isNumber = (value: unknown): value is number => typeof value === 'number'
 
 // a round counts once every player has a trick entered
-const playedRounds = (data: GameData): number[] =>
+export const playedRounds = (data: GameData): number[] =>
     data.tricks
         .filter((row) => data.playerNames.every((_, p) => isNumber((row as unknown as Record<string, unknown>)[`player${p + 1}`])))
         .map((row) => row.roundno)
