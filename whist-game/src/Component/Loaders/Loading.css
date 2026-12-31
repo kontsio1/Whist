@@ -1,0 +1,10 @@
+/* The loading animation: its own colours (the cards look the same in light and dark), no theme variables. */
+.wlLoading { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 190px; width: 100%; max-width: 100%; overflow: hidden; }
+.wlStage { position: relative; width: 260px; height: 190px; flex: none; }
+.wlCard {
+    position: absolute; left: 104px; top: 58px; width: 52px; height: 76px; box-sizing: border-box; border-radius: 7px; border: 2px solid #fff;
+    background: repeating-linear-gradient(45deg, #046865 0 5px, #97d8c4 5px 7px); box-shadow: 0 2px 5px #0007;
+    display: grid; place-items: center; font-size: 34px; line-height: 1; will-change: transform;
+}
+.wlCard.face { background: #fffdf8; border: 1px solid #c9c4d6; color: #046865; }
+.wlCard.face.red { color: #c2255c; }
