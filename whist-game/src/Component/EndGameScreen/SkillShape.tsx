@@ -1,10 +1,9 @@
 import {Box, Center, Spinner, Text, Tooltip, useBreakpointValue, VStack} from "@chakra-ui/react";
 import {useEffect, useState} from "react";
-import {statsGetRequest} from "../../Constants";
+import {getPlayerStats, PlayerStats} from "../../Utils/gamesApi";
 import {calculateAverage} from "../../Utils/calculateAverage";
 import {findMaxValue} from "../../Utils/findMaxValue";
 import {Radar} from "./Visuals/Radar/Radar";
-import api from "../../api";
 
 const customLabels = {
     accuracy: "Measures how often you correctly predicted the right number of tricks. It tells you the proportion of correct calls against all the calls you made in the game",
@@ -15,9 +14,9 @@ const customLabels = {
 
 const fmt = (x: number) => x.toFixed(2)
 
-/** The original radar (accuracy, precision, recall from the server's /stats/:player), kept as an optional card. */
-export const SkillShape = ({player}: { player: string }) => {
-    const [stats, setStats] = useState<statsGetRequest>()
+/** The original radar (accuracy, precision, recall from the server's statistics of the player in this game), kept as an optional card. */
+export const SkillShape = ({gameId, playerId}: { gameId: number, playerId: number }) => {
+    const [stats, setStats] = useState<PlayerStats>()
     const [failed, setFailed] = useState(false)
     const radarSize = useBreakpointValue({base: 190, sm: 260, md: 300}) ?? 190 // inside a card: 320px phone => ~270px wide
 
@@ -25,8 +24,8 @@ export const SkillShape = ({player}: { player: string }) => {
         let cancelled = false
         setStats(undefined)
         setFailed(false)
-        api.get(`/stats/${encodeURIComponent(player)}`)
-            .then(resp => !cancelled && setStats(resp.data))
+        getPlayerStats(gameId, playerId)
+            .then(found => { if (cancelled) return; if (found) setStats(found); else setFailed(true) })
             .catch(e => {
                 console.log("Could not load the skill shape", e)
                 if (!cancelled) setFailed(true)
@@ -34,7 +33,7 @@ export const SkillShape = ({player}: { player: string }) => {
         return () => {
             cancelled = true
         }
-    }, [player])
+    }, [gameId, playerId])
 
     if (failed) return <Text color={'#4a5568'}>The skill shape could not be loaded.</Text>
     if (!stats) return <Center py={6}><Spinner thickness='4px' speed='0.65s' emptyColor='brand.200' color='brand.100' size='lg'/></Center>

@@ -52,7 +52,7 @@ it('shows two steps for two players', () => {
 it('goes where the buttons say', () => {
     show(game(['Ann', 'Ben'], [4, 12]))
     expect(screen.getByRole('link', {name: 'New players'})).toHaveAttribute('href', '/setup')
-    expect(screen.getByRole('link', {name: 'Statistics'})).toHaveAttribute('href', '/stats')
+    expect(screen.getByRole('link', {name: 'Statistics'})).toHaveAttribute('href', '/stats/9')
     expect(screen.getByRole('link', {name: 'See the scoresheet'})).toHaveAttribute('href', '/game/9')
 })
 

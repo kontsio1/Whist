@@ -26,7 +26,8 @@ export const AppRoutes =(props: any)=>{
             <Route path="/autoplay/:gameId" element={<PerGame><AutoplayScreen/></PerGame>} />
             <Route path="/endGame" element={<GoToLatestGame screen="endGame"/>} />
             <Route path="/endGame/:gameId" element={<PerGame><EndGame/></PerGame>} />
-            <Route path="/stats/:player?" element={<Stats/>} />
+            <Route path="/stats" element={<GoToLatestGame screen="stats"/>} />
+            <Route path="/stats/:gameId/:player?" element={<Stats/>} />
         </Routes>
     )
 }

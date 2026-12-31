@@ -98,7 +98,7 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
                 </button>
                 <div className="wnDuo">
                     <Link className="wnBtn sec" to="/setup">New players</Link>
-                    <Link className="wnBtn alt" to="/stats">Statistics</Link>
+                    <Link className="wnBtn alt" to={`/stats/${data.gameId}`}>Statistics</Link>
                 </div>
                 <Link className="wnBtn plain" to={`/game/${data.gameId}`}>See the scoresheet</Link>
             </div>

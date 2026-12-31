@@ -1,4 +1,5 @@
 import {loadStatsData} from "../Component/EndGameScreen/useStatsData";
+import {getLatestGame} from "./gamesApi";
 import {DealerRow, rankPlayers, RoundResult, summarize} from "./gameStats";
 
 // The game the server holds right now, described for the start screen and for the "replace this game?" sheet.
@@ -40,9 +41,11 @@ export const describeGame = (names: string[], playerRounds: RoundResult[][], has
 
 /** null when the server holds no game; rejects when the server cannot be reached. */
 export const loadSavedGame = async (): Promise<SavedGame | null> => {
-    const data = await loadStatsData()
+    const latest = await getLatestGame()
+    if (!latest) return null
+    const data = await loadStatsData(latest.id)
     if (data.status !== 'ready' || data.names.length === 0) return null
-    return describeGame(data.names, data.playerRounds, data.hasDealer !== false, data.dealerRows)
+    return describeGame(data.names, data.playerRounds, data.dealerRows.length > 0, data.dealerRows)
 }
 
 // ---- every sentence about a saved game lives here, so the wording changes in one place ----

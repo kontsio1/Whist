@@ -7,7 +7,7 @@ import {Stats} from "./Stats";
 const names = ['Ann', 'Ben']
 const mk = (calls: number[], tricks: number[]) => buildRounds('player1',
     calls.map((p, i) => ({roundno: i + 1, player1: p})), tricks.map((p, i) => ({roundno: i + 1, player1: p})))
-const mockData = {status: 'ready' as const, names, playerRounds: [mk([1, 2], [1, 2]), mk([0, 1], [1, 1])]}
+const mockData = {status: 'ready' as const, gameId: 4, playerIds: [11, 12], dealerRows: [], names, playerRounds: [mk([1, 2], [1, 2]), mk([0, 1], [1, 1])]}
 const mockReload = jest.fn()
 // the radar and the score race pull in d3, which is ESM-only and not what is under test here
 jest.mock("./SkillShape", () => ({SkillShape: () => null}))
@@ -24,22 +24,22 @@ const Where = () => { nav = useNavigate(); return <div data-testid={'where'}>{us
 const renderAt = (path: string) => render(
     <ChakraProvider><MemoryRouter initialEntries={[path]}>
         <Where/>
-        <Routes><Route path="/stats/:player?" element={<Stats/>}/></Routes>
+        <Routes><Route path="/stats/:gameId/:player?" element={<Stats/>}/></Routes>
     </MemoryRouter></ChakraProvider>)
 
 test('choosing a player changes the address without reloading the data, and the address picks the player', () => {
-    renderAt('/stats')
+    renderAt('/stats/4')
     fireEvent.click(screen.getByRole('tab', {name: 'Players'}))
     fireEvent.click(screen.getByRole('button', {name: /Ben/}))
-    expect(screen.getByTestId('where').textContent).toBe('/stats/Ben')
+    expect(screen.getByTestId('where').textContent).toBe('/stats/4/Ben')
     expect(screen.getByRole('heading', {name: 'Ben'})).toBeTruthy()
     expect(mockReload).not.toHaveBeenCalled() // same route element: nothing reloaded or remounted
     // Back / Forward style navigation to another player is followed by the page
-    act(() => nav('/stats/Ann'))
+    act(() => nav('/stats/4/Ann'))
     expect(screen.getByRole('heading', {name: 'Ann'})).toBeTruthy()
 })
 
-test('/stats/:player opens the Players tab on that player', () => {
-    renderAt('/stats/Ben')
+test('/stats/:gameId/:player opens the Players tab on that player', () => {
+    renderAt('/stats/4/Ben')
     expect(screen.getByRole('heading', {name: 'Ben'})).toBeTruthy()
 })

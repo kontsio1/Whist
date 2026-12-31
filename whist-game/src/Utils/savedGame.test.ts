@@ -20,22 +20,24 @@ test('a game in progress: the round after the last finished one, its cards, the 
     expect(eraseWarning(game)).toBe("The game at round 3 (Ann leads with 14) will be erased. This can't be undone.")
 })
 
-// the dealer request is the only one that may fail without the game being lost
-const serve = (dealer: () => Promise<unknown>) => (api.get as jest.Mock).mockImplementation((url: string) => {
-    if (url === '/users') return Promise.resolve({data: [{username: 'Ann'}, {username: 'Ben'}]})
-    if (url === '/dealer') return dealer()
-    return Promise.resolve({data: []}) // /calls, /tricks
+const detail = {
+    id: 5, status: 'in_progress', startedAt: '', finishedAt: null, playerCount: 2,
+    players: [{seat: 1, playerId: 1, name: 'Ann', nameInGame: 'Ann', totalScore: 12}, {seat: 2, playerId: 2, name: 'Ben', nameInGame: 'Ben', totalScore: 10}],
+    rounds: [{roundNo: 1, cards: 1, dealerSeat: 1, entries: [{seat: 1, calls: 1, tricks: 1, score: 12}, {seat: 2, calls: 0, tricks: 0, score: 10}]},
+             {roundNo: 2, cards: 2, dealerSeat: 2, entries: [{seat: 1, calls: null, tricks: null, score: null}, {seat: 2, calls: null, tricks: null, score: null}]}],
+}
+const serve = (games: object[]) => (api.get as jest.Mock).mockImplementation((url: string) =>
+    Promise.resolve({data: url === '/games' ? {total: games.length, games} : detail}))
+
+test('the newest game on the server is the saved game', async () => {
+    serve([{id: 5}])
+    expect(await loadSavedGame()).toMatchObject({names: ['Ann', 'Ben'], totals: [12, 10], round: 2, cards: 2, finished: false, incomplete: false})
+    expect(api.get).toHaveBeenCalledWith('/games', expect.objectContaining({params: {limit: 1, offset: 0}}))
 })
 
-test('a dealer request that gets no answer does not make a healthy game incomplete; a 404 or 500 does', async () => {
-    serve(() => Promise.reject(new Error('Network Error')))
-    expect((await loadSavedGame())?.incomplete).toBe(false)
-    serve(() => Promise.reject({response: {status: 404}}))
-    expect((await loadSavedGame())?.incomplete).toBe(true)
-    serve(() => Promise.reject({response: {status: 500}}))
-    expect((await loadSavedGame())?.incomplete).toBe(true)
-    serve(() => Promise.resolve({data: [{roundno: 1, cards: 1, dealerplayer: '1'}]}))
-    expect((await loadSavedGame())?.incomplete).toBe(false)
+test('a server with no game has no saved game', async () => {
+    serve([])
+    expect(await loadSavedGame()).toBeNull()
 })
 
 test('the hand size comes from the dealer table, which counts back down after the middle of the game', () => {

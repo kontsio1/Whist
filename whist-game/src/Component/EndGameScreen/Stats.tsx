@@ -6,6 +6,7 @@ import {rankPlayers, summarize} from "../../Utils/gameStats";
 import {Card, GameTab, Section} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
 import {SkillShape} from "./SkillShape";
+import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
 import "./stats.css";
 
@@ -27,15 +28,16 @@ const Loading = () => (
     </Box>
 )
 
-/** The statistics page: "The game" and "Players" tabs. /stats/:player opens the Players tab on that player. */
+/** The statistics page of a game: "The game" and "Players" tabs. /stats/:gameId/:player opens the Players tab on that player. */
 export const Stats = () => {
     const {player: playerParam} = useParams()
-    const {data, reload} = useStatsData()
+    const gameId = useGameId()
+    const {data, reload} = useStatsData(gameId)
     const navigate = useNavigate()
-    // the address is the single source of truth for the chosen player: /stats/:player? is one route, so changing the
-    // segment does not remount the page (no data reload), and a reload or Back/Forward lands on the same player
+    // the address is the single source of truth for the chosen player: /stats/:gameId/:player? is one route, so changing
+    // the segment does not remount the page (no data reload), and a reload or Back/Forward lands on the same player
     const select = (player: number) => {
-        if (data.status === 'ready') navigate(`/stats/${encodeURIComponent(data.names[player])}`, {replace: true})
+        if (data.status === 'ready') navigate(`/stats/${gameId}/${encodeURIComponent(data.names[player])}`, {replace: true})
     }
 
     let body: React.ReactNode
@@ -44,16 +46,18 @@ export const Stats = () => {
     } else if (data.status === 'error') {
         body = (
             <Card mt={4} textAlign={'center'}>
-                <Text mb={3}>The statistics could not be loaded.</Text>
-                <Button variant={'main'} minH={'44px'} onClick={reload}>Try again</Button>
+                <Text mb={3}>{data.problem === 'missing' ? 'That game was not found.' : 'The statistics could not be loaded.'}</Text>
+                {data.problem === 'missing'
+                    ? <Link to={'/'}><Button variant={'main'} minH={'44px'}>Home</Button></Link>
+                    : <Button variant={'main'} minH={'44px'} onClick={reload}>Try again</Button>}
             </Card>
         )
-    } else if (data.names.length === 0 || data.playerRounds.every(rs => rs.length === 0)) {
+    } else if (data.playerRounds.every(rs => rs.length === 0)) {
         body = (
             <Card mt={4} textAlign={'center'}>
-                <Text mb={3}>{data.names.length === 0 ? 'There is no game yet.' : 'No round has been completed yet. Fill in the calls and tricks of a round and its statistics appear here.'}</Text>
-                <Link to={data.names.length === 0 ? '/setup' : '/game'}>
-                    <Button variant={'main'} minH={'44px'}>{data.names.length === 0 ? 'Start a game' : 'Back to the game'}</Button>
+                <Text mb={3}>No round has been completed yet. Fill in the calls and tricks of a round and its statistics appear here.</Text>
+                <Link to={`/game/${gameId}`}>
+                    <Button variant={'main'} minH={'44px'}>Back to the game</Button>
                 </Link>
             </Card>
         )
@@ -74,7 +78,7 @@ export const Stats = () => {
                         <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={select}>
                             {SHOW_SKILL_SHAPE && summarize(playerRounds[current]).played > 0 && (
                                 <Section level={'h3'} title={'Skill shape'} hint={'accuracy, precision and sensitivity'}>
-                                    <Card><SkillShape player={names[current]}/></Card>
+                                    <Card><SkillShape gameId={data.gameId} playerId={data.playerIds[current]}/></Card>
                                 </Section>
                             )}
                         </PlayersTab>
@@ -87,7 +91,7 @@ export const Stats = () => {
     return (
         <Box className={'pageSection'}>
             <Flex align={'center'} justify={'center'} position={'relative'}>
-                <Link to={'/endGame'} aria-label={'Back to the end of the game'} style={{position: 'absolute', left: 0}}>
+                <Link to={`/endGame/${gameId}`} aria-label={'Back to the end of the game'} style={{position: 'absolute', left: 0}}>
                     <IconButton as={'span'} variant={'main'} aria-label={'back'} icon={<ArrowBackIcon/>} minW={'44px'} h={'44px'}/>
                 </Link>
                 <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}>Stats</Heading>
