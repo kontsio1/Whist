@@ -19,6 +19,14 @@ test('a game in progress: the round after the last finished one, its cards, the 
     expect(eraseWarning(game)).toBe("The game at round 3 (Ann leads with 14) will be erased. This can't be undone.")
 })
 
+test('a game whose dealer table is missing is marked incomplete', () => {
+    const r = rounds([[1, 0]], [[1, 0]])
+    expect(describeGame(['Ann', 'Ben'], r).incomplete).toBe(false)
+    const game = describeGame(['Ann', 'Ben'], r, false)
+    expect(game.incomplete).toBe(true)
+    expect(eraseWarning(game)).toBe("The game that was not set up completely (2 players) will be erased. This can't be undone.")
+})
+
 test('a round only counts once every player has a call and a trick', () => {
     const calls = [[1, 0], [0, 1]].map((r, i) => ({roundno: i + 1, player1: r[0], player2: r[1]}))
     const tricks = [{roundno: 1, player1: 1, player2: 0}, {roundno: 2, player1: 1, player2: null}]

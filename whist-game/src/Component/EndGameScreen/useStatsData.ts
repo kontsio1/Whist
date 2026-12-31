@@ -5,7 +5,7 @@ import {buildRounds, DealerRow, RoundResult, RoundRow} from "../../Utils/gameSta
 
 export type GameData =
     { status: 'loading' } | { status: 'error' } |
-    { status: 'ready', names: string[], playerRounds: RoundResult[][] }
+    { status: 'ready', names: string[], playerRounds: RoundResult[][], hasDealer?: boolean }
 
 const LIMIT = {timeout: 15000} // show the error state instead of an endless skeleton when the server does not answer
 
@@ -26,7 +26,7 @@ export const loadStatsData = async (): Promise<GameData> => {
     const names = users.map(u => u.username)
     // the player in position n is stored in column player<n>, like the server's /stats/:player route
     const playerRounds = names.map((_, i) => buildRounds(`player${i + 1}`, calls.data, tricks.data, dealer.data))
-    return {status: 'ready', names, playerRounds}
+    return {status: 'ready', names, playerRounds, hasDealer: dealer.data.length > 0}
 }
 
 /** Loads the game from the existing endpoints: users, calls, tricks and (optionally) the dealer table. */

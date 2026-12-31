@@ -59,7 +59,12 @@ export const Home = () => {
                         <button className={'btn sec'} onClick={reload}>Try again</button>
                     </div>
                 )}
-                {state.status === 'ready' && game && <ResumeCard game={game}/>}
+                {state.status === 'ready' && game && !game.incomplete && <ResumeCard game={game}/>}
+                {state.status === 'ready' && game?.incomplete && (
+                    <div className={'card'} style={{textAlign: 'center', padding: '34px 16px'}}>
+                        The last game was not set up completely, so it cannot be resumed.<br/>Start a new game to replace it.
+                    </div>
+                )}
                 {state.status === 'ready' && !game && (
                     <div className={'card'} style={{textAlign: 'center', padding: '34px 16px'}}>
                         No game in progress.<br/>Add 2 to 6 players and deal.
@@ -67,7 +72,7 @@ export const Home = () => {
                 )}
             </div>
             <div className={'foot'}>
-                <button className={`btn ${game ? 'sec' : 'pri'}`} onClick={onNew} disabled={state.status === 'loading'}>New game</button>
+                <button className={`btn ${game && !game.incomplete ? 'sec' : 'pri'}`} onClick={onNew} disabled={state.status === 'loading'}>New game</button>
                 <div className={'links'} style={{marginTop: 0}}>
                     <Link className={'btn sec'} to={'/stats'}>Statistics</Link>
                     <Link className={'btn sec'} to={'/rules'}>Rules</Link>

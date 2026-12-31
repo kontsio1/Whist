@@ -11,7 +11,7 @@ const reload = jest.fn()
 
 const game = {
     names: ['Ann', 'Ben', 'Cat', 'Dan'], totals: [20, 52, 40, 50], order: [1, 3, 2, 0], ranks: [4, 1, 3, 2],
-    round: 7, totalRounds: 25, cards: 7, finished: false, leaders: ['Ben'], topTotal: 52,
+    round: 7, totalRounds: 25, cards: 7, finished: false, leaders: ['Ben'], topTotal: 52, incomplete: false,
 }
 const ready = (g: object | null) => mockUse.mockReturnValue({state: {status: 'ready', game: g}, reload})
 
@@ -34,6 +34,18 @@ test('with a game in progress the card shows the round, the cards and the standi
     expect(screen.getByRole('button', {name: 'New game'}).className).toContain('sec') // not the main button
     expect(screen.getByRole('link', {name: 'Statistics'}).getAttribute('href')).toBe('/stats')
     expect(screen.getByRole('link', {name: 'Rules'}).getAttribute('href')).toBe('/rules')
+})
+
+test('a game with no dealer table cannot be resumed: no Resume, New game is the main button, the sheet says what is lost', async () => {
+    ready({...game, incomplete: true})
+    renderHome()
+    expect(screen.queryByRole('link', {name: 'Resume game'})).toBeNull()
+    expect(screen.getByText(/not set up completely/)).toBeTruthy()
+    const nw = screen.getByRole('button', {name: 'New game'})
+    expect(nw.className).toContain('pri')
+    fireEvent.click(nw)
+    const sheet = await screen.findByRole('alertdialog')
+    expect(within(sheet).getByText(/not set up completely \(4 players\) will be erased/)).toBeTruthy()
 })
 
 test('one card is said in the singular', () => {
