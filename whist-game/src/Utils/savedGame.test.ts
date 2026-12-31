@@ -1,4 +1,4 @@
-import {buildRounds} from "./gameStats";
+import {buildRounds, RoundResult} from "./gameStats";
 import api from "../api";
 import {describeGame, eraseWarning, leadText, loadSavedGame, roundsInGame, winnerText} from "./savedGame";
 
@@ -36,6 +36,16 @@ test('a dealer request that gets no answer does not make a healthy game incomple
     expect((await loadSavedGame())?.incomplete).toBe(true)
     serve(() => Promise.resolve({data: [{roundno: 1, cards: 1, dealerplayer: '1'}]}))
     expect((await loadSavedGame())?.incomplete).toBe(false)
+})
+
+test('the hand size comes from the dealer table, which counts back down after the middle of the game', () => {
+    const none: never[] = []
+    const rows = (n: number) => Array.from({length: n}, (_, i) => ({roundno: i + 1, cards: i + 1 <= 12 ? i + 1 : 25 - (i + 1)}))
+    const at = (done: number) => describeGame(['A', 'B', 'C', 'D'], [0, 1, 2, 3].map(() => Array.from({length: done}, (_, i) =>
+        ({round: i + 1, call: 0, tricks: 0, hit: true, score: 10} as RoundResult))), true, rows(24))
+    expect(at(3).cards).toBe(4)   // round 4: before the peak
+    expect(at(13).cards).toBe(11) // round 14 of 25: 25 - 14
+    expect(describeGame(['A', 'B'], [none, none]).cards).toBe(1) // no table: the round number
 })
 
 test('a game whose dealer table is missing is marked incomplete', () => {

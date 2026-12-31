@@ -1,5 +1,5 @@
 import {loadStatsData} from "../Component/EndGameScreen/useStatsData";
-import {rankPlayers, RoundResult, summarize} from "./gameStats";
+import {DealerRow, rankPlayers, RoundResult, summarize} from "./gameStats";
 
 // The game the server holds right now, described for the start screen and for the "replace this game?" sheet.
 
@@ -20,10 +20,11 @@ export interface SavedGame {
 /** Rounds in a game for this many players: 2 players 51, 3: 33, 4: 25, 5: 19, 6: 16. */
 export const roundsInGame = (players: number) => Math.floor(104 / players) - 1
 
-/** The hand size of a round: the round's number (round 7 is dealt 7 cards). */
+/** The hand size of a round when the server's dealer table is not at hand: the number of the round (right up to the
+ *  middle of the game; after it the hands get smaller again, which only the dealer table knows). */
 export const cardsInRound = (round: number) => round
 
-export const describeGame = (names: string[], playerRounds: RoundResult[][], hasDealer = true): SavedGame => {
+export const describeGame = (names: string[], playerRounds: RoundResult[][], hasDealer = true, dealerRows: DealerRow[] = []): SavedGame => {
     const totalRounds = roundsInGame(names.length)
     const totals = playerRounds.map(rs => summarize(rs).total)
     const done = Math.min(...playerRounds.map(rs => rs.length)) // a round counts once every player has a call and a trick
@@ -32,7 +33,7 @@ export const describeGame = (names: string[], playerRounds: RoundResult[][], has
     const {order, ranks} = rankPlayers(totals)
     const topTotal = totals[order[0]]
     return {
-        names, totals, order, ranks, round, totalRounds, cards: cardsInRound(round), finished, topTotal, incomplete: !hasDealer,
+        names, totals, order, ranks, round, totalRounds, cards: dealerRows.find(d => d.roundno === round)?.cards ?? cardsInRound(round), finished, topTotal, incomplete: !hasDealer,
         leaders: order.filter(p => totals[p] === topTotal).map(p => names[p]),
     }
 }
@@ -41,7 +42,7 @@ export const describeGame = (names: string[], playerRounds: RoundResult[][], has
 export const loadSavedGame = async (): Promise<SavedGame | null> => {
     const data = await loadStatsData()
     if (data.status !== 'ready' || data.names.length === 0) return null
-    return describeGame(data.names, data.playerRounds, data.hasDealer !== false)
+    return describeGame(data.names, data.playerRounds, data.hasDealer !== false, data.dealerRows)
 }
 
 // ---- every sentence about a saved game lives here, so the wording changes in one place ----
