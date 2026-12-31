@@ -13,6 +13,7 @@ import {PastGames} from "./Component/History/PastGames";
 import {PastGameDetail} from "./Component/History/PastGameDetail";
 import {PlayersScreen} from "./Component/History/PlayersScreen";
 import {PlayerPage} from "./Component/History/PlayerPage";
+import {EditRound} from "./Component/History/EditRound";
 
 /** Opens a screen afresh when the game in the address changes (a rematch goes from one game to the next). */
 const PerGame = ({children}: { children: React.ReactNode }) => <React.Fragment key={useParams().gameId}>{children}</React.Fragment>
@@ -36,6 +37,7 @@ export const AppRoutes =(props: any)=>{
             <Route path="/history/:gameId" element={<PastGameDetail/>} />
             <Route path="/players" element={<PlayersScreen/>} />
             <Route path="/players/:playerId" element={<PlayerPage/>} />
+            <Route path="/games/:gameId/rounds/:roundNo/edit" element={<EditRound/>} />
         </Routes>
     )
 }
