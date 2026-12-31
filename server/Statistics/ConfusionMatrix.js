@@ -1,15 +1,7 @@
-const db = require('../db/connection');
-const ConfusionMatrixForPlayer = async (player) => {
-    console.log("Getting data...")
-    const callsDbo = await db.query(`SELECT ${player}
-                                     FROM roundscalls
-                                     ORDER BY roundno`)
-    const tricksDbo = await db.query(`SELECT ${player}
-                                      FROM roundstricks
-                                      ORDER BY roundno`)
-
-    const calls = callsDbo.rows.map(e => e[player] ?? 0)
-    const tricks = tricksDbo.rows.map(e => e[player] ?? 0)
+// Statistics from raw calls and tricks: calls[i] is what was called in round i, tricks[i] what was won (null counts as 0).
+const ConfusionMatrixFromData = (callsInput, tricksInput) => {
+    const calls = callsInput.map(e => e ?? 0)
+    const tricks = tricksInput.map(e => e ?? 0)
     console.log("calls:", calls, "\ntricks:", tricks)
 
     console.log("Constructing confusion matrix...")
@@ -92,4 +84,4 @@ function F1ScoreForClass(precision, recall) {
     return 2 * (precision * recall) / (precision + recall)
 }
 
-module.exports = {ConfusionMatrixForPlayer}
+module.exports = {ConfusionMatrixFromData}

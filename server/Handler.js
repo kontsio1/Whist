@@ -1,83 +1,50 @@
-const {getUsersRepo, getRoundScoresRepo, getRoundCallsRepo, updateScores, postUsersRepo, postRoundCallRepo, postRoundTrickRepo,
+const {getUsersRepo, getRoundScoresRepo, getRoundCallsRepo, postUsersRepo, postRoundCallRepo, postRoundTrickRepo,
     getRoundTricksRepo,
     getGameDealersRepo,
     postFirstDealerRepo,
     getEndOfGameStatistics
 } = require("./Repo");
 const {asyncHandler} = require("./asyncHandler");
-const getUsers = (req, res, next) => {
-    getUsersRepo().then((users)=> {
-        console.log('Api: getUsers')
-        res.status(200).send(users)
-    }).catch((err)=>{
-        next(err)
-    })
-}
-const getRoundScores = (req, res, next) => {
+
+// Every handler is wrapped so a failure (including a rejected promise) reaches the error middleware instead of
+// escaping as an unhandled rejection.
+const getUsers = asyncHandler(async (req, res) => {
+    console.log('Api: getUsers')
+    res.status(200).send(await getUsersRepo())
+})
+const getRoundScores = asyncHandler(async (req, res) => {
     console.log("Api: getRoundScores")
-    getRoundScoresRepo().then((data)=> {
-        res.status(200).send(data)
-    }).catch((err)=>{
-        next(err)
-    })
-}
-const getRoundCalls = (req, res, next) => {
+    res.status(200).send(await getRoundScoresRepo())
+})
+const getRoundCalls = asyncHandler(async (req, res) => {
     console.log("Api: getRoundCalls")
-    getRoundCallsRepo().then((data)=> {
-        res.status(200).send(data)
-    }).catch((err)=>{
-        console.log(err)
-        next(err)
-    })
-}
+    res.status(200).send(await getRoundCallsRepo())
+})
 const postRoundCall = asyncHandler(async (req, res) => {
-    const msg = await postRoundCallRepo(req.body)
-    await updateScores()
-    res.status(200).send(msg)
+    await postRoundCallRepo(req.body)
+    res.status(200).send()
 })
 const postRoundTrick = asyncHandler(async (req, res) => {
     console.log("Api: postRoundTricks")
-    const msg = await postRoundTrickRepo(req.body)
-    await updateScores()
-    res.status(200).send(msg)
+    await postRoundTrickRepo(req.body)
+    res.status(200).send()
 })
-const getRoundTricks = (req, res, next) => {
+const getRoundTricks = asyncHandler(async (req, res) => {
     console.log("Api: getRoundTricks")
-    getRoundTricksRepo().then((data)=>{
-        res.status(200).send(data)
-    }).catch((err)=>{
-        next(err)
-    })
-}
-const postUsers = (req, res, next) => {
+    res.status(200).send(await getRoundTricksRepo())
+})
+const postUsers = asyncHandler(async (req, res) => {
     console.log("Api: postUsers")
-    if (req.body){
-        postUsersRepo(req.body).then((data)=>{
-            res.status(200).send(data)
-        }).catch((err)=>{
-            next(err)
-        })
-    }
-}
-
-const getGameDealers = (req, res, next) => {
-    console.log("Api: getRoundTricks")
-    getGameDealersRepo().then((data)=>{
-        res.status(200).send(data)
-    }).catch((err)=>{
-        next(err)
-    })
-}
-
-const postFirstToDeal = (req, res, next) => {
+    res.status(200).send(await postUsersRepo(req.body))
+})
+const getGameDealers = asyncHandler(async (req, res) => {
+    console.log("Api: getGameDealers")
+    res.status(200).send(await getGameDealersRepo())
+})
+const postFirstToDeal = asyncHandler(async (req, res) => {
     console.log("Api: Posting First Dealer")
-    postFirstDealerRepo(req.body).then((data)=>{
-        res.status(200).send(data)
-    }).catch((err)=>{
-        next(err)
-    })
-}
-
+    res.status(200).send(await postFirstDealerRepo(req.body))
+})
 const getEndOfGameInfo = asyncHandler(async (req, res) => {
     console.log(`Api: Checking if ${req.params.player} is a valid player`)
     const activeUsers = await getUsersRepo()

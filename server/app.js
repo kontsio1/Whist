@@ -1,10 +1,12 @@
 const express = require('express')
 const cors = require('cors')
 const bodyParser = require('body-parser');
-const {getUsers, getRoundScores, getRoundCalls, postRoundCalls, postRoundScores, postRoundTricks, getScores, postUsers,
+const {getUsers, getRoundScores, getRoundCalls, postUsers,
     postRoundCall, postRoundTrick, getRoundTricks, getGameDealers, postFirstToDeal, getEndOfGameInfo
 } = require("./Handler");
-const {handleWrongPath, handleNotFoundErrors, handleCustomErrors, finalHandleErrors} = require("./errorHandlers");
+const {handleWrongPath, handleCustomErrors, handleBadRequestBody, finalHandleErrors} = require("./errorHandlers");
+const db = require("./db/connection");
+const {migrate} = require("./db/migrate");
 
 // Last resort: a promise nobody handled must never take the whole game server down. Routes pass their errors to the
 // error middleware (see asyncHandler); this only logs whatever slips through.
@@ -19,11 +21,6 @@ const { port = 8080 } = process.env;
 app.use(cors())
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-
-app.listen(port, () => {
-    console.log("App.js executing:")
-    console.log(`Whist server listening on port ${port}`)
-})
 
 app.get('/', (req, res) => {
     res.send('Hello World!')
@@ -45,10 +42,36 @@ app.post('/dealer', postFirstToDeal)
 
 app.get('/stats/:player', getEndOfGameInfo);
 
-app.get('*', handleWrongPath);
+app.use(handleWrongPath)
 
+app.use(handleBadRequestBody)
 app.use(handleCustomErrors)
-
-app.use(handleCustomErrors)
-
 app.use(finalHandleErrors)
+
+/** Brings the database schema up to date (waiting for the database to be reachable), then starts listening. */
+async function start() {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const applied = await migrate(db)
+            console.log(applied.length ? `Migrations applied: ${applied.join(", ")}` : "Database schema is up to date")
+            break
+        } catch (err) {
+            console.error(`Database not ready (attempt ${attempt}):`, err.message)
+            if (attempt >= 15) throw err
+            await new Promise(resolve => setTimeout(resolve, 2000))
+        }
+    }
+    return app.listen(port, () => {
+        console.log("App.js executing:")
+        console.log(`Whist server listening on port ${port}`)
+    })
+}
+
+if (require.main === module) {
+    start().catch(err => {
+        console.error("Could not start the server:", err.message)
+        process.exit(1)
+    })
+}
+
+module.exports = {app, start}
