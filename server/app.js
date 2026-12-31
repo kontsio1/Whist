@@ -1,9 +1,6 @@
 const express = require('express')
 const cors = require('cors')
 const bodyParser = require('body-parser');
-const {getUsers, getRoundScores, getRoundCalls, postUsers,
-    postRoundCall, postRoundTrick, getRoundTricks, getGameDealers, postFirstToDeal, getEndOfGameInfo
-} = require("./Handler");
 const games = require("./gameHandler");
 const {handleWrongPath, handleCustomErrors, handleBadRequestBody, finalHandleErrors} = require("./errorHandlers");
 const db = require("./db/connection");
@@ -27,23 +24,7 @@ app.get('/', (req, res) => {
     res.send('Hello World!')
 })
 
-app.get('/users', getUsers)
-app.post('/users', postUsers)
-
-app.get('/scores', getRoundScores)
-
-app.get('/calls', getRoundCalls)
-app.post('/call', postRoundCall)
-
-app.post('/trick', postRoundTrick)
-app.get('/tricks', getRoundTricks)
-
-app.get('/dealer', getGameDealers)
-app.post('/dealer', postFirstToDeal)
-
-app.get('/stats/:player', getEndOfGameInfo);
-
-// New: players and games (history, editing by id, statistics)
+// Players and games (history, editing by id, statistics)
 app.get('/players', games.getPlayers)
 app.post('/players', games.postPlayer)
 app.get('/players/:id', games.getPlayer)

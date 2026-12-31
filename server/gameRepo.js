@@ -94,7 +94,7 @@ async function createGame(players, firstToDeal = 1) {
         for (const p of players) {
             if (p.name !== undefined) {
                 const {player} = await findOrCreatePlayer(client, p.name)
-                seats.push({playerId: player.id, nameAsEntered: p.nameAsEntered ?? p.name})
+                seats.push({playerId: player.id, nameAsEntered: p.name})
             } else {
                 const {rows} = await client.query("SELECT id, name FROM players WHERE id = $1", [p.id])
                 if (rows.length === 0) throw httpError(400, `Unknown player id ${p.id}`)
@@ -116,12 +116,6 @@ async function createGame(players, firstToDeal = 1) {
 async function insertRounds(q, gameId, playerCount, firstToDeal) {
     await q.query(format("INSERT INTO rounds (game_id, round_no, cards, dealer_seat) VALUES %L",
         planRounds(playerCount, firstToDeal).map(r => [gameId, r.roundNo, r.cards, r.dealerSeat])))
-}
-
-/** The game the existing endpoints work on: the latest one in progress, otherwise the latest game (a finished one, so its results stay visible). */
-async function currentGameId(q = db) {
-    const {rows} = await q.query("SELECT id FROM games ORDER BY (status = 'in_progress') DESC, id DESC LIMIT 1")
-    return rows.length > 0 ? rows[0].id : null
 }
 
 async function gameExists(q, id) {
@@ -181,21 +175,6 @@ async function writeEntry(gameId, kind, {roundNo, seat, value}) {
             await client.query("UPDATE games SET updated_at = now() WHERE id = $1", [gameId])
         }
         return {gameId, roundNo, seat, calls: entry.calls, tricks: entry.tricks, score: entry.score, gameStatus: status}
-    })
-}
-
-/** Replaces who deals first for a game (the dealer of every round moves on from there); cards are unchanged. */
-async function setFirstDealer(gameId, firstToDeal) {
-    return withTransaction(async client => {
-        const {rows} = await client.query("SELECT player_count FROM games WHERE id = $1 FOR UPDATE", [gameId])
-        if (rows.length === 0) throw httpError(404, "Game not found")
-        if (!Number.isInteger(firstToDeal) || firstToDeal < 1 || firstToDeal > rows[0].player_count) {
-            throw httpError(400, "Not a valid first dealer")
-        }
-        const plan = planRounds(rows[0].player_count, firstToDeal)
-        await client.query(
-            "UPDATE rounds r SET dealer_seat = v.dealer_seat, updated_at = now() FROM (SELECT unnest($2::int[]) AS round_no, unnest($3::int[]) AS dealer_seat) v WHERE r.game_id = $1 AND r.round_no = v.round_no",
-            [gameId, plan.map(r => r.roundNo), plan.map(r => r.dealerSeat)])
     })
 }
 
@@ -313,6 +292,6 @@ async function getPlayerGameStats(gameId, playerId) {
 
 module.exports = {
     withTransaction, listPlayers, getPlayer, createPlayer, renamePlayer, findOrCreatePlayer,
-    createGame, currentGameId, gameExists, seatsOf, writeEntry, setFirstDealer,
+    createGame, gameExists, seatsOf, writeEntry,
     getGame, listGames, getGameStats, getPlayerGameStats,
 }

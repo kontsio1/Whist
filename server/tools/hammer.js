@@ -13,29 +13,29 @@ const call = (method, path, body) => new Promise(resolve => {
     req.end()
 })
 const safe = t => { try { return JSON.parse(t) } catch (e) { return 'not json' } }
-const names = Array.from({length: N}, (_, i) => ({username: 'P' + (i + 1)}))
+const names = Array.from({length: N}, (_, i) => 'P' + (i + 1))
 const counts = {}
 const tally = r => { counts[r.status] = (counts[r.status] || 0) + 1; return r }
 ;(async () => {
-    await call('POST', '/users', names)
-    await call('POST', '/dealer', {firstToDeal: 1})
-    const dealer = JSON.parse((await call('GET', '/dealer')).body || '[]')
-    if (!Array.isArray(dealer) || !dealer.length) { console.log(JSON.stringify({error: 'no dealer table (server down?)', statuses: counts})); return }
-    const rounds = Math.min(R, dealer.length)
+    const made = await call('POST', '/games', {players: names, firstToDeal: 1})
+    const game = safe(made.body)
+    if (made.status !== 201 || !Array.isArray(game.rounds)) { console.log(JSON.stringify({error: 'no game (server down?)', statuses: counts})); return }
+    const base = '/games/' + game.id
+    const rounds = Math.min(R, game.rounds.length)
     const doRound = async r => {
-        const c = dealer[r - 1].cards
+        const c = game.rounds[r - 1].cards
         const posts = []
         for (let p = 1; p <= N; p++) {
             const v = Math.floor(Math.random() * (c + 1))
-            posts.push(call('POST', '/call', {roundNo: r, ['player' + p]: v}).then(tally))
-            posts.push(call('POST', '/call', {roundNo: r, ['player' + p]: v}).then(tally)) // same cell twice
+            posts.push(call('POST', base + '/call', {roundNo: r, ['player' + p]: v}).then(tally))
+            posts.push(call('POST', base + '/call', {roundNo: r, ['player' + p]: v}).then(tally)) // same cell twice
         }
         await Promise.all(posts)
         const tposts = []
         for (let p = 1; p <= N; p++) {
             const v = Math.floor(Math.random() * (c + 1))
-            tposts.push(call('POST', '/trick', {roundNo: r, ['player' + p]: v}).then(tally))
-            tposts.push(call('GET', '/scores').then(tally))
+            tposts.push(call('POST', base + '/trick', {roundNo: r, ['player' + p]: v}).then(tally))
+            tposts.push(call('GET', base).then(tally))
         }
         await Promise.all(tposts)
     }
@@ -44,6 +44,7 @@ const tally = r => { counts[r.status] = (counts[r.status] || 0) + 1; return r }
     } else for (let r = 1; r <= rounds; r++) await doRound(r)
     await new Promise(r => setTimeout(r, 1500))
     const alive = await call('GET', '/')
-    const calls = safe((await call('GET', '/calls')).body), scores = safe((await call('GET', '/scores')).body)
-    console.log(JSON.stringify({rounds, players: N, statuses: counts, serverAlive: alive.status, callRows: Array.isArray(calls) ? calls.length : calls, scoreRows: Array.isArray(scores) ? scores.length : scores}))
+    const detail = safe((await call('GET', base)).body)
+    const scored = Array.isArray(detail.rounds) ? detail.rounds.filter(r => r.entries.every(e => e.score !== null)).length : detail
+    console.log(JSON.stringify({rounds, players: N, statuses: counts, serverAlive: alive.status, scoredRounds: scored}))
 })()
