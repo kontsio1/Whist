@@ -69,7 +69,7 @@ export const ShareSheet = ({data, onClose}: Props) => {
         setReady(false)
         if (canvas.current) renderCard(kind, model, canvas.current)
             .then(() => new Promise<void>(resolve => canvas.current!.toBlob(b => {
-                image.current = b ? new File([b], `${C.fileName}-${kind}.png`, {type: 'image/png'}) : null
+                if (current) image.current = b ? new File([b], `${C.fileName}-${kind}.png`, {type: 'image/png'}) : null // a stale draw never replaces the file
                 resolve()
             }, 'image/png')))
             .then(() => current && setReady(true))

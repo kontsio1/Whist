@@ -117,6 +117,17 @@ describe('in Greek', () => {
         const Probe = () => { const {setLanguage} = useT(); React.useEffect(() => setLanguage('en'), [setLanguage]); return null }
         render(React.createElement(LanguageProvider, null, React.createElement(Probe)))
     })
+    it('uses the singular for one exact call and one point', () => {
+        const Probe = () => { const {setLanguage} = useT(); React.useEffect(() => setLanguage('el'), [setLanguage]); return null }
+        render(React.createElement(LanguageProvider, null, React.createElement(Probe)))
+        const m = shareModel(game(['Μαρία', 'Γιάννης'], [[hit(0), miss(0)]]))
+        expect(m.winners[0].total).toBe(10)
+        const sharp = shareModel(game(['Μαρία', 'Γιάννης'], [[hit(1), miss(0)], [miss(1), miss(1)]]))
+        expect(awardLines(sharp)[1].value).toBe('1 ακριβής')
+        const two = shareModel(game(['Μαρία', 'Γιάννης'], [[hit(1), miss(0)], [hit(1), miss(1)]]))
+        expect(awardLines(two)[1].value).toBe('2 ακριβείς')
+    })
+
     it('writes the headline, the card lines and the copied text in Greek', () => {
         const Probe = () => { const {setLanguage} = useT(); React.useEffect(() => setLanguage('el'), [setLanguage]); return null }
         render(React.createElement(LanguageProvider, null, React.createElement(Probe)))
