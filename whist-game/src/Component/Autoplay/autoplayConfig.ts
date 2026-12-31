@@ -8,3 +8,6 @@ export const ONE_TAP_ENTRY = false
 
 // The scores screen after the last tricks of a round. It is the designer's addition to the ten steps.
 export const SHOW_RECAP = true
+
+// Where the autoplay screen was, kept for the tab so the table and back lands on the same step
+export const SAVED_POSITION_KEY = 'whist.autoplay.position'
