@@ -22,34 +22,9 @@ const Fan = ({cards}: {cards: number}) => {
     )
 }
 
-interface DealViewProps {
-    data: GameData
-    pos: Position
-    dealerPicked: boolean
-    onPickDealer: (player: number) => void
-}
-
-export const DealView = ({data, pos, dealerPicked, onPickDealer}: DealViewProps) => {
+export const DealView = ({data, pos}: {data: GameData, pos: Position}) => {
     const cards = cardsIn(data, pos.round)
     const dealer = dealerIn(data, pos.round)
-    // a first deal nobody has chosen yet is picked here; the setup screen normally chose it already, and afterwards the deal moves round the table
-    if (pos.round === 1 && data.calls.length === 0 && !dealerPicked) {
-        return (
-            <>
-                <div className="apWho"><h2>Who deals first?</h2><p>Tap a player. The deal then moves round the table.</p></div>
-                <div className="apDealPick" role="group" aria-label="Who deals first">
-                    {data.playerNames.map((name, i) => (
-                        <button key={i} type="button" className={`apPick${dealerPicked && dealer === i + 1 ? ' sel' : ''}`}
-                                aria-pressed={dealerPicked && dealer === i + 1} onClick={() => onPickDealer(i + 1)}>
-                            <Avatar name={name} player={i} small/>{name}
-                        </button>
-                    ))}
-                </div>
-                <Fan cards={cards}/>
-                <div className="apBigNum small">{cards}<small>{cards === 1 ? 'card' : 'cards'} each this round</small></div>
-            </>
-        )
-    }
     const dealerName = dealer ? data.playerNames[dealer - 1] : '-'
     const first = data.playerNames[orderOf(data, pos.round)[0]]
     return (

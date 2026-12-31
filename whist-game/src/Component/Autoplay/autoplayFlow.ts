@@ -170,9 +170,9 @@ export const entryState = (data: GameData, pos: Position): EntryState => {
 export const checkEntry = (entry: EntryState, value: number): RuleResult => verdictFor(entry, value)
 export const isAllowed = (entry: EntryState, value: number): boolean => verdictFor(entry, value).ok
 
-export const canAdvance = (data: GameData, pos: Position, dealerPicked = true): boolean => {
+export const canAdvance = (data: GameData, pos: Position): boolean => {
     switch (pos.kind) {
-        case 'deal': return pos.round > 1 || (dealerIn(data, 1) !== undefined && dealerPicked)
+        case 'deal': return pos.round > 1 || dealerIn(data, 1) !== undefined
         case 'play':
         case 'recap': return true
         case 'call':

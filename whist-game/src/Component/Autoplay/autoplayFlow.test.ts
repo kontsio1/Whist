@@ -167,11 +167,10 @@ describe('the rules in the steps', () => {
         expect(canAdvance(game({tricks}), at(2, 'trick', 2))).toBe(true)
     })
 
-    it('only lets round 1 move on once a dealer is picked', () => {
+    it('only lets round 1 move on once the game has a dealer', () => {
         expect(canAdvance(game({dealers: []}), at(1, 'deal'))).toBe(false)
-        expect(canAdvance(game(), at(1, 'deal'), false)).toBe(false)
-        expect(canAdvance(game(), at(1, 'deal'), true)).toBe(true)
-        expect(canAdvance(game(), at(2, 'deal'), false)).toBe(true)
+        expect(canAdvance(game(), at(1, 'deal'))).toBe(true)
+        expect(canAdvance(game(), at(2, 'deal'))).toBe(true)
         expect(canAdvance(game(), at(1, 'end'))).toBe(false)
     })
 

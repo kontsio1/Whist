@@ -28,15 +28,14 @@ const readSaved = (): Position | undefined => {
 }
 
 export const AutoplayScreen = () => {
-    const {data, error, reload, setDealer, setCall, setTrick} = useAutoplayGame()
+    const {data, error, reload, setCall, setTrick} = useAutoplayGame()
     const [pos, setPos] = useState<Position>()
     const [direction, setDirection] = useState<'fwd' | 'back' | 'fade'>('fade')
     const [saving, setSaving] = useState(false)
     const [pending, setPending] = useState<number>()
-    const [dealerPicked, setDealerPicked] = useState(false)
     const stage = useRef<HTMLDivElement>(null)
     const firstStep = useRef(true)
-    const latest = useRef<{data?: typeof data, pos?: Position, dealerPicked: boolean}>({dealerPicked: false})
+    const latest = useRef<{data?: typeof data, pos?: Position}>({})
     const oneTapTimer = useRef<ReturnType<typeof setTimeout>>()
     const width = useWindowWidth()
     const toast = useToast()
@@ -48,8 +47,6 @@ export const AutoplayScreen = () => {
         const n = data.playerNames.length
         const usable = saved && saved.round >= 1 && rankOf(saved, n) <= rankOf(start, n)
         setPos(usable ? saved : start)
-        // the first dealer is chosen on the setup screen, so a game that has one is not asked again
-        setDealerPicked(!!usable || data.calls.length > 0 || dealerIn(data, 1) !== undefined)
     }, [data, pos])
 
     useEffect(() => {
@@ -74,12 +71,12 @@ export const AutoplayScreen = () => {
         return () => clearInterval(timer)
     }, [endScoresPending, scoresTimedOut, reload])
 
-    latest.current = {data, pos, dealerPicked}
+    latest.current = {data, pos}
     useEffect(() => () => clearTimeout(oneTapTimer.current), [])
 
     const players = data?.playerNames.length ?? 0
     const entry = data && pos && (pos.kind === 'call' || pos.kind === 'trick') ? entryState(data, pos) : undefined
-    const ready = !!data && !!pos && !saving && canAdvance(data, pos, dealerPicked)
+    const ready = !!data && !!pos && !saving && canAdvance(data, pos)
 
     const go = (target: Position, how: 'fwd' | 'back') => {
         clearTimeout(oneTapTimer.current)
@@ -118,15 +115,11 @@ export const AutoplayScreen = () => {
         if (!done || !ONE_TAP_ENTRY) return
         // one-tap entry: a moment later (so the pick is seen), move on if it is still the same step and valid
         oneTapTimer.current = setTimeout(() => {
-            const {data: d, pos: p, dealerPicked: picked} = latest.current
-            if (d && p && p.round === pos.round && p.kind === pos.kind && p.player === pos.player && canAdvance(d, p, picked)) {
+            const {data: d, pos: p} = latest.current
+            if (d && p && p.round === pos.round && p.kind === pos.kind && p.player === pos.player && canAdvance(d, p)) {
                 go(next(p, d), 'fwd')
             }
         }, 380)
-    }
-    const pickDealer = async (player: number) => {
-        setDealerPicked(true)
-        if (!(await save(() => setDealer(player)))) setDealerPicked(false)
     }
 
     const gestures = useStageGestures(goNext, goBack)
@@ -191,7 +184,6 @@ export const AutoplayScreen = () => {
                                  await reload()
                                  setDirection('fade')
                                  setPos(start)
-                                 setDealerPicked(true)
                              }}/>
     }
 
@@ -211,7 +203,7 @@ export const AutoplayScreen = () => {
     let cta: {label: ReactNode, disabled?: boolean, onClick: () => void, extra?: JSX.Element}
     switch (pos.kind) {
         case 'deal':
-            cta = {label: pos.round === 1 && !dealerPicked ? 'Choose a dealer' : 'Cards dealt, start calls', onClick: goNext}
+            cta = {label: 'Cards dealt, start calls', onClick: goNext}
             break
         case 'call':
         case 'trick': {
@@ -265,7 +257,7 @@ export const AutoplayScreen = () => {
             <div className="apViewWrap">
                 <div key={stepKey} ref={stage} tabIndex={-1} role="region" aria-label={`${stepLabel(pos)}, round ${pos.round}`}
                      className={`apView in-${direction}`}>
-                    {pos.kind === 'deal' && <DealView data={data} pos={pos} dealerPicked={dealerPicked} onPickDealer={pickDealer}/>}
+                    {pos.kind === 'deal' && <DealView data={data} pos={pos}/>}
                     {entry && <NumbersView data={data} pos={pos} entry={entry} shown={pending ?? entry.value} onPick={pick} busy={saving}/>}
                     {pos.kind === 'play' && <PlayView data={data} pos={pos}/>}
                     {pos.kind === 'recap' && <RecapView data={data} pos={pos}/>}

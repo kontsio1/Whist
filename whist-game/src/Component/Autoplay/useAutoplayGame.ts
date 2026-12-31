@@ -51,12 +51,10 @@ export const useAutoplayGame = () => {
         await reload()
         setTimeout(() => mounted.current && reload(), 800)
     }
-    // choosing the first dealer rebuilds the server's dealer table
-    const setDealer = (player: number) => write("/dealer", {firstToDeal: player})
     const setCall = (round: number, player: number, value: number) =>
         write("/call", {roundNo: round, [`player${player + 1}`]: value})
     const setTrick = (round: number, player: number, value: number) =>
         write("/trick", {roundNo: round, [`player${player + 1}`]: value})
 
-    return {data, error, reload, setDealer, setCall, setTrick}
+    return {data, error, reload, setCall, setTrick}
 }

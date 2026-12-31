@@ -124,12 +124,8 @@
 .apCard::after { content: ""; position: absolute; inset: 7px; border-radius: 7px; border: 1.5px dashed var(--ap-mint); }
 @keyframes apFan { from { transform: translateX(-50%) rotate(0) translateY(0); } }
 .apBigNum { font-family: var(--ap-head); font-size: 88px; line-height: 1; color: var(--ap-teal); text-align: center; margin: 26px 0 0; animation: apPop .5s var(--ap-ease); }
-.apBigNum.small { font-size: 54px; }
+
 .apBigNum small { display: block; font-size: 17px; color: var(--ap-muted); margin-top: 6px; font-family: -apple-system, "Segoe UI", sans-serif; }
-.apDealPick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-.apPick { min-height: 76px; border-radius: 18px; background: #fff; border: 2px solid var(--ap-line) !important; display: flex; align-items: center; gap: 12px; padding: 10px 14px !important; font-weight: 700; font-size: 17px; text-align: left; min-width: 0; overflow-wrap: anywhere; transition: transform .15s, border-color .2s, background .2s; }
-.apPick:active { transform: scale(.97); }
-.apPick.sel { border-color: var(--ap-teal) !important; background: #e6fffa; }
 
 /* play the round */
 .apRing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -171,7 +167,6 @@
   .apBottom { padding-top: 6px; }
   .apBigCards { height: 120px; flex-basis: 120px; margin-top: 10px; transform: scale(.85); transform-origin: 50% 100%; }
   .apBigNum { margin-top: 18px; font-size: 68px; }
-  .apBigNum.small { font-size: 44px; }
   .apPulse { width: 120px; height: 120px; flex-basis: 120px; margin-top: 10px; }
   .apPulse div { width: 80px; height: 80px; }
 }
