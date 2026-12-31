@@ -1,5 +1,5 @@
 import {locale} from "../../../i18n";
-import {ordinal, Standing} from "../winnerResult";
+import {joinNames, ordinal, Standing} from "../winnerResult";
 import {SHARE_COPY as C} from "./shareCopy";
 import {awardLines, headline, ShareModel, subline} from "./shareModel";
 
@@ -68,6 +68,17 @@ export const roundedRect = (c: Ctx, x: number, y: number, w: number, h: number, 
     c.closePath()
 }
 
+/** The headline with a long name cut (not the verb after it), so "Ann wins!" never loses its "wins!". */
+export const headlineFitting = (c: Ctx, m: ShareModel, maxW: number, size: number): string => {
+    if (m.draw) return headline(m)
+    const make = (name: string) => m.tied ? C.winPlural(name) : C.wins(name)
+    const chars = Array.from(m.tied ? joinNames(m.winners.map(w => w.name)) : m.winners[0].name)
+    c.font = font(700, size * 0.55, HEAD) // the smallest the card will draw it
+    let cut = false
+    while (chars.length > 1 && c.measureText(make(chars.join('') + (cut ? '\u2026' : ''))).width > maxW) { chars.pop(); cut = true }
+    return make(chars.join('') + (cut ? '\u2026' : ''))
+}
+
 const painter = (c: Ctx) => {
     const box = (x: number, y: number, w: number, h: number, r: number | number[], fill: string) => {
         c.fillStyle = fill; c.beginPath(); roundedRect(c, x, y, w, h, r); c.fill()
@@ -94,7 +105,7 @@ const drawPodium = (c: Ctx, m: ShareModel) => {
     const crownSize = Math.min(110, Math.floor(860 / crowns / 1.2))
     c.font = font(400, crownSize, EMOJI)
     c.fillText('\u{1F451}'.repeat(crowns), 540, 290)
-    text(headline(m), 540, 410, 92, '#fff', {maxW: 960})
+    text(headlineFitting(c, m, 960, 92), 540, 410, 92, '#fff', {maxW: 960})
     text(subline(m), 540, 475, 38, MINT, {family: UI, weight: 400, maxW: 960})
     const {steps, others, baseline} = podiumLayout(m)
     steps.forEach(({standing: s, x, w, h, fill}) => {

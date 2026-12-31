@@ -15,7 +15,7 @@
 .shPreview canvas { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1080 / 1350; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, .27); opacity: 0; }
 .shPreview canvas.ready { opacity: 1; animation: shIn .35s both; }
 .shDrawing { position: absolute; font-size: 13px; color: var(--muted); }
-.shBtn { height: 48px; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; width: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; border: 2px solid transparent; cursor: pointer; touch-action: manipulation; color: var(--text); }
+.shBtn { height: 48px; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; line-height: 1.15; width: 100%; display: flex; gap: 8px; text-align: center; align-items: center; justify-content: center; border: 2px solid transparent; cursor: pointer; touch-action: manipulation; color: var(--text); }
 .shBtn.pri { background: var(--accent-2-fill); color: var(--on-fill); }
 .shBtn.sec { background: var(--surface); border-color: var(--tint); color: var(--accent-2); }
 .shBtn:disabled { cursor: not-allowed; opacity: .55; }
