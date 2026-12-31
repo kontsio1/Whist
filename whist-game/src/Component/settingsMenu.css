@@ -1,0 +1,36 @@
+/* The settings menu: a button in the header of every screen and a panel with one row per setting. The screens place the
+   button (the bar it sits in sets its size and colour); the panel is the same everywhere. */
+.sm { position: relative; flex: 0 0 auto; color: inherit; }
+.sm .smBtn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sm .smBtn svg { width: 22px; height: 22px; }
+.sm .smBtn[aria-expanded="true"] { background: color-mix(in srgb, currentColor 14%, transparent); }
+.sm .smBtn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 1px; }
+
+.sm .smPanel { position: absolute; z-index: 60; top: calc(100% + 4px); right: 0; width: max-content; min-width: 14.5rem; max-width: calc(100vw - 16px);
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px 6px; text-align: left;
+  font-size: 14px; font-weight: 600; line-height: 1.3; box-shadow: 0 14px 30px -10px rgba(16, 11, 0, .45); user-select: none; }
+.sm .smRow { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sm .smRow + .smRow { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; }
+.sm .smRow legend { padding: 0 0 2px; font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.sm .smOpt { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.sm .smOpt input { width: 22px; height: 22px; margin: 0; flex: 0 0 auto; accent-color: var(--accent-fill); }
+.sm .smOpt input:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.sm .smOpt span { min-width: 0; }
+
+/* a corner button, on the screens that have no bar (Home, Game setup, the winner screen, Statistics, Rules) */
+.smCorner { position: absolute; top: 6px; right: 6px; z-index: 40; }
+.winner .smCorner { color: var(--on-fill); }
+.smEnd { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+/* in the bars the screens already have */
+.gsBar .sm { flex: 0 0 44px; }
+.gsBar .sm .smBtn { width: 44px; }
+.apTop .sm { flex: 0 0 48px; }
+.apTop .sm .smBtn { width: 48px; height: 48px; border-radius: 14px; color: var(--accent-2); }
+.pgBar .sm, .hBar .sm { justify-self: end; }
+.hBar .sm .smBtn { color: var(--accent); }
+@media (max-width: 360px) {
+  .gsBar .sm { flex-basis: 40px; }
+  .gsBar .sm .smBtn { width: 40px; }
+}
