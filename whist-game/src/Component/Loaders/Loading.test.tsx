@@ -1,8 +1,8 @@
 import React from "react";
-import {act, fireEvent, render, screen} from "@testing-library/react";
-import {Loading, SHOW_AFTER_MS} from "./Loading";
+import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {Loading, SHOW_AFTER_MS, useMinLoop} from "./Loading";
 import {LanguageProvider, useT} from "../../i18n";
-import {CARDS, deckFrames, SUITS} from "./deckFrames";
+import {CARDS, deckFrames, LOOP_MS, SUITS} from "./deckFrames";
 
 const cardsOf = () => screen.queryAllByTestId('wl-card')
 
@@ -80,5 +80,72 @@ describe('Loading in Greek', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Loading…')
         fireEvent.click(screen.getByText('greek'))
         expect(screen.getByRole('status', {name: 'Φόρτωση…'})).toHaveTextContent('Φόρτωση…')
+    })
+})
+
+describe('useMinLoop: a screen load that has shown the animation lets it finish its loop', () => {
+    const original = window.matchMedia
+    beforeEach(() => { jest.useFakeTimers(); window.matchMedia = original })
+    afterEach(() => { jest.useRealTimers(); window.matchMedia = original })
+
+    // renders the animation while `loading` is true (or held), the loaded content otherwise
+    const Screen = ({loading}: { loading: boolean }) => useMinLoop(loading) ? <Loading/> : <p>loaded</p>
+    const at = (ms: number) => act(() => { jest.advanceTimersByTime(ms) })
+
+    it('shows nothing and no delay when the load ends before 200 ms', () => {
+        const {rerender} = render(<Screen loading/>)
+        at(SHOW_AFTER_MS - 1)
+        rerender(<Screen loading={false}/>)
+        expect(screen.getByText('loaded')).toBeTruthy()
+        expect(cardsOf()).toHaveLength(0)
+    })
+
+    it('keeps the animation until the first loop is over when the data arrives mid-loop', () => {
+        const {rerender} = render(<Screen loading/>)
+        at(SHOW_AFTER_MS + 500)
+        rerender(<Screen loading={false}/>)
+        expect(screen.queryByText('loaded')).toBeNull()
+        expect(cardsOf()).toHaveLength(CARDS)
+        at(LOOP_MS - 500 - 1)
+        expect(screen.queryByText('loaded')).toBeNull()
+        at(1)
+        expect(screen.getByText('loaded')).toBeTruthy()
+        expect(cardsOf()).toHaveLength(0)
+    })
+
+    it('waits for the end of the loop it is in, not only the first', () => {
+        const {rerender} = render(<Screen loading/>)
+        at(SHOW_AFTER_MS + LOOP_MS + 1)
+        rerender(<Screen loading={false}/>)
+        at(LOOP_MS - 2)
+        expect(screen.queryByText('loaded')).toBeNull()
+        at(1)
+        expect(screen.getByText('loaded')).toBeTruthy()
+    })
+
+    it('holds the still deck for the same time with reduced motion', () => {
+        window.matchMedia = (() => ({matches: true, addEventListener: () => undefined, removeEventListener: () => undefined})) as never
+        const {rerender} = render(<Screen loading/>)
+        at(SHOW_AFTER_MS + 1000)
+        rerender(<Screen loading={false}/>)
+        at(LOOP_MS - 1001)
+        expect(cardsOf()).toHaveLength(CARDS)
+        at(1)
+        expect(screen.getByText('loaded')).toBeTruthy()
+    })
+})
+
+describe('Loading as an overlay', () => {
+    beforeEach(() => jest.useFakeTimers())
+    afterEach(() => jest.useRealTimers())
+    it('takes the taps from the first moment and dims only once the deck is drawn', () => {
+        const {container} = render(<Loading overlay/>)
+        const layer = container.querySelector('.wlOverlay') as HTMLElement
+        expect(layer).not.toBeNull()
+        expect(layer.classList.contains('wlDim')).toBe(false)
+        act(() => { jest.advanceTimersByTime(SHOW_AFTER_MS) })
+        expect(layer.classList.contains('wlDim')).toBe(true)
+        expect(screen.getByRole('status')).toBeTruthy()
+        cleanup()
     })
 })

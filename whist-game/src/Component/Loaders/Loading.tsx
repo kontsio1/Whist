@@ -11,31 +11,31 @@ export const SHOW_AFTER_MS = 200
  *  Pass the real "is it loading" flag and render `<Loading/>` while the result is true: it stays true after `loading` ends
  *  until the current 3.4s loop is complete. A load that ended before the 200 ms delay holds nothing. */
 export const useMinLoop = (loading: boolean): boolean => {
-    const [held, setHeld] = useState(false)
-    // when the animation first drew (null: not drawn, because the load is younger than the delay)
+    // when the animation first drew (null: it has not, because the load is younger than the delay)
     const drawnAt = useRef<number | null>(null)
-    const delay = useRef<number | undefined>(undefined)
-    useLayoutEffect(() => {
-        if (loading) {
-            setHeld(false)
-            if (delay.current === undefined && drawnAt.current === null) {
-                delay.current = window.setTimeout(() => { drawnAt.current = performance.now(); delay.current = undefined }, SHOW_AFTER_MS)
-            }
-            return
+    const [until, setUntil] = useState<number | null>(null)
+    const [was, setWas] = useState(loading)
+    // decided while rendering, so the screen never gets a frame in which the load is over and the animation is gone
+    if (was !== loading) {
+        setWas(loading)
+        if (loading) setUntil(null)
+        else if (drawnAt.current !== null) {
+            const elapsed = performance.now() - drawnAt.current
+            setUntil(performance.now() + Math.max(1, Math.ceil(elapsed / LOOP_MS)) * LOOP_MS - elapsed)
         }
-        window.clearTimeout(delay.current)
-        delay.current = undefined
-        if (drawnAt.current === null) return
-        const elapsed = performance.now() - drawnAt.current
+    }
+    useEffect(() => {
+        if (!loading) return
         drawnAt.current = null
-        const wait = Math.ceil(elapsed / LOOP_MS) * LOOP_MS - elapsed
-        if (wait <= 0) return
-        setHeld(true)
-        const timer = window.setTimeout(() => setHeld(false), wait)
+        const timer = window.setTimeout(() => { drawnAt.current = performance.now() }, SHOW_AFTER_MS)
         return () => window.clearTimeout(timer)
     }, [loading])
-    useEffect(() => () => window.clearTimeout(delay.current), [])
-    return loading || held
+    useEffect(() => {
+        if (until === null) return
+        const timer = window.setTimeout(() => setUntil(null), Math.max(0, until - performance.now()))
+        return () => window.clearTimeout(timer)
+    }, [until])
+    return loading || until !== null
 }
 
 const place = (el: HTMLElement, c: CardFrame) => {
