@@ -4,6 +4,7 @@ import {SAVED_POSITION_KEY} from "../Autoplay/autoplayConfig";
 import {useAutoplayGame} from "../Autoplay/useAutoplayGame";
 import {WinnerScreen} from "./WinnerScreen";
 import {winnerResult} from "./winnerResult";
+import {useScoresTimeout} from "./useScoresTimeout";
 import "./Winner.css";
 
 const Centered = ({children}: {children: React.ReactNode}) => <main className="winner wnCentered">{children}</main>
@@ -18,17 +19,18 @@ export const EndGame = () => {
 
     // the server works the scores out a moment after the last trick: look again until they are there
     const waiting = !!result?.scoresPending
+    const {timedOut, retry} = useScoresTimeout(waiting)
     useEffect(() => {
-        if (!waiting) return
+        if (!waiting || timedOut) return
         const timer = setInterval(reload, 800)
         return () => clearInterval(timer)
-    }, [waiting, reload])
+    }, [waiting, timedOut, reload])
 
-    if (error && !data) {
+    if ((error && !data) || (waiting && timedOut)) {
         return (
             <Centered>
-                <p>Could not reach the game.</p>
-                <button type="button" className="wnBtn pri" onClick={reload}>Try again</button>
+                <p>{waiting && timedOut ? 'The scores did not come through.' : 'Could not reach the game.'}</p>
+                <button type="button" className="wnBtn pri" onClick={() => { retry(); reload() }}>Try again</button>
                 <Link className="wnBtn sec" to="/game">Back to the table</Link>
             </Centered>
         )
@@ -53,6 +55,6 @@ export const EndGame = () => {
             </Centered>
         )
     }
-    return <WinnerScreen data={data} onRematched={() => navigate('/game')}
+    return <WinnerScreen data={data} onRematched={() => navigate('/game', {state: {dealerChosen: true}})}
                          onNewPlayers={() => sessionStorage.removeItem(SAVED_POSITION_KEY)}/>
 }

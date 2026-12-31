@@ -10,6 +10,7 @@ import {NumbersView} from "./NumbersView";
 import {DealView, PlayView, RecapView} from "./StepViews";
 import {WinnerScreen} from "../EndGameScreen/WinnerScreen";
 import {winnerResult} from "../EndGameScreen/winnerResult";
+import {useScoresTimeout} from "../EndGameScreen/useScoresTimeout";
 import {Icon, plural} from "./parts";
 import {useAutoplayGame} from "./useAutoplayGame";
 import {useStageGestures} from "./useStageGestures";
@@ -65,11 +66,12 @@ export const AutoplayScreen = () => {
 
     // keep looking until the scores of the last round are in, so the winner screen never shows zeros
     const endScoresPending = pos?.kind === 'end' && !!data && winnerResult(data).scoresPending
+    const {timedOut: scoresTimedOut, retry: retryScores} = useScoresTimeout(endScoresPending)
     useEffect(() => {
-        if (!endScoresPending) return
+        if (!endScoresPending || scoresTimedOut) return
         const timer = setInterval(reload, 800)
         return () => clearInterval(timer)
-    }, [endScoresPending, reload])
+    }, [endScoresPending, scoresTimedOut, reload])
 
     latest.current = {data, pos, dealerPicked}
     useEffect(() => () => clearTimeout(oneTapTimer.current), [])
@@ -170,6 +172,15 @@ export const AutoplayScreen = () => {
     }
 
     if (pos.kind === 'end') {
+        if (endScoresPending && scoresTimedOut) {
+            return (
+                <div className="autoplay apCentered">
+                    <p>The scores did not come through.</p>
+                    <button className="apCta" onClick={() => { retryScores(); reload() }}>Try again</button>
+                    <Link className="apCta secondary" to="/game">Open the table view</Link>
+                </div>
+            )
+        }
         if (endScoresPending) return <div className="autoplay apCentered"><p>Adding up the scores…</p></div>
         // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
         return <WinnerScreen data={data} onNewPlayers={() => sessionStorage.removeItem(SAVED)}
