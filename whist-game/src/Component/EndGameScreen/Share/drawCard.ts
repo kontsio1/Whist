@@ -55,9 +55,21 @@ export const fitText = (c: Ctx, text: string, maxW: number, size: number, family
     return {text: chars.join('') + '\u2026', size: s}
 }
 
+/** roundRect where the browser has it; Safari before 16 and old Android WebViews do not, so build the path by hand. */
+export const roundedRect = (c: Ctx, x: number, y: number, w: number, h: number, r: number | number[]) => {
+    if (typeof c.roundRect === 'function') return c.roundRect(x, y, w, h, r)
+    const [tl, tr, br, bl] = Array.isArray(r) ? [r[0], r[1], r[2] ?? r[0], r[3] ?? r[1]] : [r, r, r, r]
+    c.moveTo(x + tl, y)
+    c.lineTo(x + w - tr, y); c.arcTo(x + w, y, x + w, y + tr, tr)
+    c.lineTo(x + w, y + h - br); c.arcTo(x + w, y + h, x + w - br, y + h, br)
+    c.lineTo(x + bl, y + h); c.arcTo(x, y + h, x, y + h - bl, bl)
+    c.lineTo(x, y + tl); c.arcTo(x, y, x + tl, y, tl)
+    c.closePath()
+}
+
 const painter = (c: Ctx) => {
     const box = (x: number, y: number, w: number, h: number, r: number | number[], fill: string) => {
-        c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill()
+        c.fillStyle = fill; c.beginPath(); roundedRect(c, x, y, w, h, r); c.fill()
     }
     const text = (s: string, x: number, y: number, size: number, fill: string, o: {align?: CanvasTextAlign, family?: string, weight?: number, maxW?: number} = {}) => {
         const family = o.family ?? HEAD, weight = o.weight ?? 700
@@ -76,7 +88,7 @@ const drawPodium = (c: Ctx, m: ShareModel) => {
     const {box, text, brand} = painter(c)
     box(0, 0, CARD_W, CARD_H, 0, TEAL)
     brand(MINT, 90)
-    const crowns = m.winners.length
+    const crowns = Math.min(m.winners.length, 3) // one per step shown
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'
     const crownSize = Math.min(110, Math.floor(860 / crowns / 1.2))
     c.font = font(400, crownSize, EMOJI)
@@ -92,7 +104,7 @@ const drawPodium = (c: Ctx, m: ShareModel) => {
     })
     box(90, baseline, 900, 8, 0, '#ffffff55')
     others.forEach(({standing: s, y}) => {
-        text(`${ordinal(s.place)}  ${s.name}  ${s.total}`, 540, y + 18, 40, '#fff', {maxW: 900})
+        text(C.row(ordinal(s.place), s.name, s.total), 540, y + 18, 40, '#fff', {maxW: 900})
     })
     text(C.tagline, 540, 1300, 30, MINT, {family: UI, weight: 400})
 }

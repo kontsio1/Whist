@@ -104,7 +104,7 @@ export const awardLines = (m: ShareModel): AwardLine[] => {
     const all = (players: number[]) => joinNames(players.map(p => m.names[p]))
     const winnerPlayers = m.winners.map(w => w.player)
     const climbText = comeback && (comeback.players.length === 1
-        ? `${fromPlace(m, comeback.from)} \u2192 ${ordinal(comeback.to)}` : C.upPlaces(comeback.climb))
+        ? C.climb(fromPlace(m, comeback.from), ordinal(comeback.to)) : C.upPlaces(comeback.climb))
     return [
         {id: 'winner', rank: 'A', suit: '\u2660', label: C.awardWinner, names: shortNames(m, winnerPlayers), value: C.pts(m.winners[0].total),
             textLabel: C.textAwardWinner, textValue: `${all(winnerPlayers)}, ${C.pts(m.winners[0].total)}`},
@@ -122,7 +122,7 @@ export const awardLines = (m: ShareModel): AwardLine[] => {
 
 /** The plain text for the clipboard: the winner, the standings and the awards. */
 export const shareText = (m: ShareModel): string => {
-    const places = m.standings.map(s => `${ordinal(s.place)} ${s.name} ${s.total}`)
+    const places = m.standings.map(s => C.textPlace(ordinal(s.place), s.name, s.total))
     const awards = awardLines(m).map(a => `${a.suit} ${a.textLabel}: ${a.textValue}`)
     return [C.textTitle(`${headline(m)} ${subline(m)}`), '', ...places, '', ...awards].join('\n')
 }

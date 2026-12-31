@@ -1,5 +1,5 @@
 import {GameData} from "../../Autoplay/autoplayFlow";
-import {CARD_H, CARD_W, podiumLayout, ROW_GAP, ROW_Y} from "./drawCard";
+import {CARD_H, CARD_W, podiumLayout, roundedRect, ROW_GAP, ROW_Y} from "./drawCard";
 import {shareModel} from "./shareModel";
 
 const game = (totals: number[]): GameData => ({
@@ -24,4 +24,13 @@ it('puts second place left, first in the middle, and level leaders side by side'
     const tie = podiumLayout(shareModel(game([10, 10, 4]))).steps
     expect(tie.map(s => [s.standing.name, s.h])).toEqual([['P1', 340], ['P2', 340], ['P3', 180]])
     expect(podiumLayout(shareModel(game([4, 10]))).steps.map(s => s.standing.name)).toEqual(['P1', 'P2'])
+})
+
+it('builds a rounded rectangle by hand where the canvas has no roundRect (Safari before 16)', () => {
+    const calls: string[] = []
+    const c = new Proxy({}, {get: (_, name: string) => name === 'roundRect' ? undefined : (...a: number[]) => calls.push(`${name}:${a.join(',')}`)})
+    roundedRect(c as unknown as CanvasRenderingContext2D, 10, 20, 100, 50, [24, 24, 0, 0])
+    expect(calls.filter(x => x.startsWith('arcTo'))).toHaveLength(4)
+    expect(calls[0]).toBe('moveTo:34,20')
+    expect(calls[calls.length - 1]).toBe('closePath:')
 })

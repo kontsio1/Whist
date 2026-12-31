@@ -53,6 +53,7 @@ export const ShareSheet = ({data, onClose}: Props) => {
     const canvas = useRef<HTMLCanvasElement>(null)
     const sheet = useRef<HTMLDivElement>(null)
     const sharing = useMemo(canShareFiles, [])
+    const image = useRef<File | null>(null) // built after each draw, so Share image can call navigator.share at once (iOS wants it inside the tap)
 
     const say = useCallback((message: string) => setToast(message), [])
     useEffect(() => {
@@ -66,6 +67,10 @@ export const ShareSheet = ({data, onClose}: Props) => {
         let current = true
         setReady(false)
         if (canvas.current) renderCard(kind, model, canvas.current)
+            .then(() => new Promise<void>(resolve => canvas.current!.toBlob(b => {
+                image.current = b ? new File([b], `${C.fileName}-${kind}.png`, {type: 'image/png'}) : null
+                resolve()
+            }, 'image/png')))
             .then(() => current && setReady(true))
             .catch(() => current && say(C.failed))
         return () => { current = false }
@@ -92,7 +97,8 @@ export const ShareSheet = ({data, onClose}: Props) => {
 
     const share = async () => {
         try {
-            await navigator.share({files: [new File([await blob()], file, {type: 'image/png'})], title: C.sheetTitle})
+            if (!image.current) throw new Error('no image')
+            await navigator.share({files: [image.current], title: C.sheetTitle})
             say(C.shared)
         } catch (e) {
             if ((e as Error)?.name !== 'AbortError') say(C.failed) // closing the share menu is not an error

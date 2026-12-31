@@ -18,10 +18,14 @@ const data = {
 const open = async () => {
     render(<MemoryRouter><WinnerScreen data={data} onRematched={jest.fn()}/></MemoryRouter>)
     await userEvent.click(screen.getByRole('button', {name: 'Share results'}))
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Save image'})).toBeEnabled()) // the card is drawn
     return screen.getByRole('dialog', {name: 'Share results'})
 }
 
-beforeEach(() => { (renderCard as jest.Mock).mockResolvedValue(undefined) }) // CRA resets mocks between tests
+beforeEach(() => {
+    HTMLCanvasElement.prototype.toBlob = jest.fn(cb => cb(new Blob(['x'])))
+    ;(renderCard as jest.Mock).mockResolvedValue(undefined)
+}) // CRA resets mocks between tests
 
 afterEach(() => {
     delete (navigator as unknown as Record<string, unknown>).share
@@ -34,6 +38,7 @@ it('opens a sheet from the end screen, draws the Podium first and switches to Hi
     await waitFor(() => expect(renderCard).toHaveBeenLastCalledWith('podium', expect.anything(), expect.anything()))
     await userEvent.click(screen.getByRole('button', {name: 'Highlights'}))
     await waitFor(() => expect(renderCard).toHaveBeenLastCalledWith('highlights', expect.anything(), expect.anything()))
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Save image'})).toBeEnabled())
 })
 
 it('offers Share image only where the browser can share a file', async () => {

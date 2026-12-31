@@ -45,7 +45,10 @@ export const SHARE_COPY = {
     inARow: (n: number) => `${n} in a row`,
     upPlaces: (n: number) => `up ${n} places`,
     last: 'last',
+    row: (place: string, name: string, total: number) => `${place}  ${name}  ${total}`,
+    climb: (from: string, to: string) => `${from} \u2192 ${to}`,
     // the plain text
+    textPlace: (place: string, name: string, total: number) => `${place} ${name} ${total}`,
     textTitle: (headline: string) => `${headline} \u00b7 Whist`,
     textAwardWinner: 'Winner',
     textSharpest: 'Sharpest (most exact calls)',
