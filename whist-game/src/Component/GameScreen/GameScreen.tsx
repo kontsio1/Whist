@@ -204,7 +204,7 @@ export const GameScreen = () => {
                     {t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={busy}>{t('game.retry')}</button>
                 </div>
             )}
-                        {loading || holdLoad ? <Loading/> : <>
+            {loading || holdLoad ? <Loading/> : <>
                 <div className='gsHead'>
                     <span className='gsKey'><i>{t('game.keyCall')}</i><i>{t('game.keyWon')}</i></span>
                     {playerNames.map((user, p) => (

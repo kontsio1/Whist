@@ -121,8 +121,8 @@ test('a failed save is not forgotten: no other cell opens until Retry has gone t
     expect(screen.getByText(/Could not save that/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
     await waitFor(() => expect(screen.queryByText(/Could not save that/)).toBeNull())
-    fireEvent.click(cell(/^Ann, round 3,/))
-    expect(screen.getByRole('dialog')).toBeTruthy()
+    // the warning is hidden while the retry is saving (the overlay's moment); the screen is usable once it has gone through
+    await waitFor(() => { fireEvent.click(cell(/^Ann, round 3,/)); expect(screen.getByRole('dialog')).toBeTruthy() })
 })
 
 test('the title says Game over only when every round is played', () => {
