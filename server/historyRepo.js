@@ -96,7 +96,10 @@ async function deletePlayer(playerId, confirmGames) {
     return withTransaction(async client => {
         const {rows} = await client.query("SELECT id FROM players WHERE id = $1 FOR UPDATE", [playerId])
         if (rows.length === 0) throw httpError(404, "Player not found")
-        const games = await gamesOfPlayer(client, playerId)
+        // lock their games too (in id order), so an edit or a resume running at the same moment waits for this delete
+        // instead of adding rows under it; the statuses are read after the lock
+        const ids = (await gamesOfPlayer(client, playerId)).map(g => g.id)
+        const {rows: games} = await client.query("SELECT id, status FROM games WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE", [ids])
         if (games.some(g => g.status === "in_progress")) throw httpError(409, "That player is in the game being played. Abandon that game first.")
         if (games.length > 0 && confirmGames !== games.length) {
             throw httpError(409, `Deleting this player deletes ${games.length} game${games.length === 1 ? "" : "s"}. Confirm with confirmGames=${games.length}.`)
@@ -105,6 +108,17 @@ async function deletePlayer(playerId, confirmGames) {
         await client.query("DELETE FROM players WHERE id = $1", [playerId])
         return {deleted: true, playerId, gamesDeleted: games.length}
     })
+}
+
+/** Puts a game that is being played aside as abandoned (it can be resumed later). 409 for any other game. */
+async function abandonGame(gameId) {
+    await withTransaction(async client => {
+        const {rows} = await client.query("SELECT status FROM games WHERE id = $1 FOR UPDATE", [gameId])
+        if (rows.length === 0) throw httpError(404, "Game not found")
+        if (rows[0].status !== "in_progress") throw httpError(409, "Only a game being played can be abandoned")
+        await client.query("UPDATE games SET status = 'abandoned', updated_at = now() WHERE id = $1", [gameId])
+    })
+    return getGame(gameId)
 }
 
 /** Renames the player "Former player <id>" everywhere (the name in each of their games too), keeping every game and score. */
@@ -236,6 +250,6 @@ async function setSeatPlayer(gameId, seat, playerId) {
 }
 
 module.exports = {
-    getPlayerStats, listPlayerSummaries, deleteGame, gamesThatWouldGo, deletePlayer, anonymisePlayer,
+    getPlayerStats, listPlayerSummaries, deleteGame, abandonGame, gamesThatWouldGo, deletePlayer, anonymisePlayer,
     saveRound, clearRound, setSeatPlayer,
 }

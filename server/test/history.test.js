@@ -254,3 +254,40 @@ test('delete player: needs the number of games it will delete, deletes them for 
     assert.deepStrictEqual((await env.request('DELETE', `/players/${again.body.id}`)).body, {deleted: true, playerId: again.body.id, gamesDeleted: 0})
     assert.strictEqual((await get(`/games/${live.id}`)).status, 200)
 })
+
+test('abandon: only a game being played, and it can then be deleted', {skip: !hasDb}, async () => {
+    const [a, b] = [await newPlayer('Aband Ann'), await newPlayer('Aband Ben')]
+    const g = await newGame(a, b); await play(g, 2)
+    assert.strictEqual((await env.request('DELETE', `/games/${g.id}`)).status, 409)
+    const res = await post(`/games/${g.id}/abandon`)
+    assert.strictEqual(res.status, 200)
+    assert.strictEqual(res.body.status, 'abandoned')
+    assert.strictEqual((await post(`/games/${g.id}/abandon`)).status, 409) // no longer being played
+    assert.strictEqual((await post('/games/99999/abandon')).status, 404)
+    assert.strictEqual((await post('/games/abc/abandon')).status, 400)
+    assert.strictEqual((await get(`/games/${g.id}`)).body.rounds[0].entries[0].calls, 0) // nothing was lost
+    assert.strictEqual((await env.request('DELETE', `/games/${g.id}`)).status, 200)
+})
+
+test('delete player waits for a write running on one of their games instead of failing under it', {skip: !hasDb}, async () => {
+    const [a, b] = [await newPlayer('Lock Ann'), await newPlayer('Lock Ben')]
+    const g = await newGame(a, b); await play(g, 2)
+    await newGame(await newPlayer('Lock Cat'), await newPlayer('Lock Dan')) // g is no longer in progress
+    const holder = await env.db.connect()
+    try {
+        await holder.query('BEGIN')
+        await holder.query('SELECT id FROM games WHERE id = $1 FOR UPDATE', [g.id]) // an edit is running on the game
+        let settled = false
+        const deleting = env.request('DELETE', `/players/${a.id}?confirmGames=1`).then(r => { settled = true; return r })
+        await new Promise(r => setTimeout(r, 400))
+        assert.strictEqual(settled, false) // it is waiting for the game, not racing it
+        await holder.query('INSERT INTO round_entries (game_id, round_no, seat, calls, tricks, score) VALUES ($1, 3, 1, 0, 0, 10)', [g.id])
+        await holder.query('COMMIT')
+        const res = await deleting
+        assert.strictEqual(res.status, 200, JSON.stringify(res.body))
+        assert.strictEqual((await q('SELECT count(*)::int AS n FROM round_entries WHERE game_id = $1', [g.id])).rows[0].n, 0)
+    } finally {
+        await holder.query('ROLLBACK').catch(() => {})
+        holder.release()
+    }
+})

@@ -44,6 +44,7 @@ router.delete("/players/:id", asyncHandler(async (req, res) => {
 
 // games
 router.delete("/games/:id", asyncHandler(async (req, res) => send(res, await repo.deleteGame(parseId(req.params.id, "game id")))))
+router.post("/games/:id/abandon", asyncHandler(async (req, res) => send(res, await repo.abandonGame(parseId(req.params.id, "game id")))))
 router.put("/games/:id/rounds/:roundNo", asyncHandler(async (req, res) =>
     send(res, await repo.saveRound(parseId(req.params.id, "game id"), parseId(req.params.roundNo, "round"), parseRoundBody(req.body)))))
 router.delete("/games/:id/rounds/:roundNo", asyncHandler(async (req, res) =>
