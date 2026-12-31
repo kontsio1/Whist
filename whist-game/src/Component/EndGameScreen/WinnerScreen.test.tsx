@@ -5,7 +5,7 @@ import api from "../../api";
 import {GameData} from "../Autoplay/autoplayFlow";
 import {WinnerScreen} from "./WinnerScreen";
 
-jest.mock("../../api", () => ({__esModule: true, default: {post: jest.fn()}}))
+jest.mock("../../api", () => ({__esModule: true, default: {post: jest.fn(), get: jest.fn()}}))
 
 const game = (names: string[], totals: number[], firstDealer = 1): GameData => ({
     gameId: 9,
@@ -25,6 +25,7 @@ const show = (data: GameData, onRematched = jest.fn()) => {
 beforeEach(() => {
     jest.clearAllMocks()
     ;(api.post as jest.Mock).mockResolvedValue({data: {id: 55}}) // POST /games answers with the new game
+    ;(api.get as jest.Mock).mockResolvedValue({data: {total: 1, games: [{id: 9, status: 'finished'}]}}) // this game is the newest
 })
 
 it('names the winner, the margin and the rounds, and lists the others', () => {
@@ -62,6 +63,17 @@ it('starts a rematch with the same players and the dealer one seat on', async ()
     await waitFor(() => expect(done).toHaveBeenCalledWith(55))
     expect(api.post).toHaveBeenCalledTimes(1)
     expect(api.post).toHaveBeenCalledWith('/games', {players: [100, 101, 102], firstToDeal: 1}, expect.anything())
+})
+
+it('asks first when a newer game is in progress, because a rematch keeps it as abandoned', async () => {
+    ;(api.get as jest.Mock).mockResolvedValue({data: {total: 2, games: [{id: 12, status: 'in_progress'}]}})
+    const done = show(game(['Ann', 'Ben'], [4, 12]))
+    await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
+    expect(await screen.findByRole('status')).toHaveTextContent('keeps it as abandoned')
+    expect(api.post).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', {name: 'Rematch anyway'}))
+    await waitFor(() => expect(done).toHaveBeenCalledWith(55))
+    expect(api.post).toHaveBeenCalledTimes(1)
 })
 
 it('says so when the rematch fails, and tries again with the same dealer', async () => {

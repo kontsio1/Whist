@@ -41,7 +41,7 @@ interface Props {
 export const WinnerScreen = ({data, onRematched}: Props) => {
     const reduce = useReducedMotion()
     const result = useMemo(() => winnerResult(data), [data])
-    const {rematch, busy, failed} = useRematch(data, onRematched)
+    const {rematch, busy, failed, confirming} = useRematch(data, onRematched)
     const {standings, winners, tied, margin, rounds} = result
     const podium = standings.slice(0, 3)
     // second place on the left, first in the middle, third on the right; players level for first stand side by side
@@ -93,8 +93,9 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
             </div>
             <div className="wnFoot">
                 {failed && <p className="wnErr" role="alert">Could not start the rematch. Check the connection and try again.</p>}
+                {confirming && <p className="wnErr" role="status">A newer game is still being played. A rematch keeps it as abandoned.</p>}
                 <button type="button" className="wnBtn pri" onClick={rematch} disabled={busy}>
-                    {busy ? 'Starting…' : 'Rematch, same players'}
+                    {busy ? 'Starting…' : confirming ? 'Rematch anyway' : 'Rematch, same players'}
                 </button>
                 <div className="wnDuo">
                     <Link className="wnBtn sec" to="/setup">New players</Link>
