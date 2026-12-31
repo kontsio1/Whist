@@ -114,7 +114,7 @@ export const GameScreen = () => {
 
     const undo = async () => {
         const last = corrections[corrections.length - 1]
-        if (!last || saving) return
+        if (!last || saving || saveFailed) return
         closePicker()
         const attempt = async () => {
             const saved = await save(last.kind === 'call' ? addCall : addTrick, last, last.previous)
@@ -128,7 +128,8 @@ export const GameScreen = () => {
     const retry = () => { if (!saving) retryRef.current?.() }
 
     const openCell = (round: SheetRound, player: number) => {
-        if (saving || round.roundNo > lastCalledRound + 1) return
+        // a failed save stays on screen with its Retry until it goes through, so no other cell is opened meanwhile
+        if (saving || saveFailed || round.roundNo > lastCalledRound + 1) return
         setEditing({roundNo: round.roundNo, player})
     }
 
@@ -167,7 +168,7 @@ export const GameScreen = () => {
                 <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
                 <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label='autoplay'><Icon d='M7 4l13 8-13 8z'/></Link>
                 <button className='gsIb' aria-label='undo last correction' title='Undo the last correction'
-                        disabled={corrections.length === 0 || saving} onClick={undo}>
+                        disabled={corrections.length === 0 || saving || saveFailed} onClick={undo}>
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
                 <Link to={`/endGame/${gameId}`} className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>

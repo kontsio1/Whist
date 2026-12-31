@@ -108,6 +108,22 @@ test('a save that fails shows the retry state, and Retry sends the same number a
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'))
 })
 
+test('a failed save is not forgotten: no other cell opens until Retry has gone through', async () => {
+    mockHook.addCall.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({ok: true})
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    screenUnderTest()
+    fireEvent.click(cell(/^Ben, round 2,/))
+    fireEvent.click(num('Call 0'))
+    expect(await screen.findByText(/Could not save that/)).toBeTruthy()
+    fireEvent.click(cell(/^Ann, round 3,/))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText(/Could not save that/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'))
+    fireEvent.click(cell(/^Ann, round 3,/))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+})
+
 test('the title says Game over only when every round is played', () => {
     screenUnderTest()
     expect(screen.queryByText('Game over')).toBeNull()

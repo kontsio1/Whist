@@ -71,6 +71,8 @@ export const winnerText = (game: SavedGame): string =>
     `${who(game)} ${game.leaders.length === 1 ? 'won' : 'tied'} with ${game.topTotal}`
 
 /** What the "Start a new game?" sheet says happens to the game in progress: nothing is lost, it is kept as abandoned. */
+// Assumes the newest game is never already abandoned: only creating a game abandons one, and that game is then not the
+// newest. When a past-games list lets people resume older games this stops being true, and Home and this sentence change.
 export const abandonWarning = (game: SavedGame): string => {
     const lead = leadText(game)
     return `The game at round ${game.round}${lead ? ` (${lead})` : ''} will be kept as abandoned.`

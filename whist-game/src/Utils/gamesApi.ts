@@ -100,7 +100,7 @@ type Row = { roundno: number } & Record<string, number | null>
 export const toRows = (game: GameDetail): GameRows => {
     const row = (roundNo: number, entries: GameEntry[], pick: (e: GameEntry) => number | null) => {
         const r: Row = {roundno: roundNo}
-        game.players.forEach(p => { r[`player${p.seat}`] = pick(entries.find(e => e.seat === p.seat) as GameEntry) })
+        game.players.forEach(p => { r[`player${p.seat}`] = pick(entries.find(e => e.seat === p.seat) ?? {seat: p.seat, calls: null, tricks: null, score: null}) })
         return r
     }
     const rowsWhere = (keep: (e: GameEntry[]) => boolean, pick: (e: GameEntry) => number | null) =>
