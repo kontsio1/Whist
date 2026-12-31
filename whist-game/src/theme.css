@@ -12,6 +12,8 @@
   --cell: #fbfcfd;             /* a scoresheet cell on a card */
   --line: #e2e8f0;
   --disabled: #cbd5e0;
+  --faint: #a0aec0;            /* the text of a button that cannot be used */
+  --edge: transparent;         /* a thin edge on sheets and popups (visible in dark) */
 
   /* text */
   --text: #1a202c;
@@ -33,6 +35,7 @@
   --tint-2: #f0eaff;           /* chips and a called cell */
   --tint-3: #f3eeff;           /* the current row, a changed value */
   --tint-line: #c3b5f0;
+  --sel-bg: #e6fffa;           /* the chosen player's chip */
   --mint: #97d8c4;
   --on-mint: #100b00;
   --gold: #f6c453;
@@ -47,6 +50,7 @@
   --loss-bg: #fff5f5;
   --loss-line: #feb2b2;
   --loss-chip: #fed7d7;
+  --loss-fill: #c53030;        /* a red button, white text */
   --warn: #8a5a10;
   --warn-bg: #fffaf0;
   --warn-line: #f6e05e;
@@ -54,12 +58,11 @@
   --amber: #b7791f;            /* a dot or a ring, not text */
   --ring-warn: #f6ad55;
 
-  /* the dark number sheet and picker (dark in both themes; in dark it gets an edge so it shows on the page) */
+  /* the dark number sheet and picker (dark in both themes) */
   --pop: #100b00;
   --on-pop: #ffffff;
   --pop-muted: #cbd5e1;
   --pop-lav: #dcccff;
-  --pop-edge: transparent;
   --call-btn: #5a3d66;
   --won-btn: #05534f;
   --scrim: rgba(16, 11, 0, .55);
@@ -91,6 +94,8 @@
   --cell: #1c1726;
   --line: #362e47;
   --disabled: #3a3348;
+  --faint: #6f6785;
+  --edge: #362e47;
 
   --text: #ece8f4;
   --muted: #aca3bd;
@@ -109,6 +114,7 @@
   --tint-2: #2a2140;
   --tint-3: #251d38;
   --tint-line: #4a3a6e;
+  --sel-bg: #123631;
   --mint: #97d8c4;
   --on-mint: #100b00;
   --gold: #f6c453;
@@ -122,6 +128,7 @@
   --loss-bg: #391820;
   --loss-line: #8c3a45;
   --loss-chip: #4b2029;
+  --loss-fill: #b4323c;
   --warn: #f2bd63;
   --warn-bg: #322510;
   --warn-line: #8a6a22;
@@ -133,14 +140,13 @@
   --on-pop: #ece8f4;
   --pop-muted: #aca3bd;
   --pop-lav: #dcccff;
-  --pop-edge: #362e47;
   --call-btn: #5a3d66;
   --won-btn: #05534f;
   --scrim: rgba(0, 0, 0, .65);
 
-  --hero-1: #14908a;
-  --hero-2: #10807a;
-  --hero-3: #0b5d59;
+  --hero-1: #0c6a66;
+  --hero-2: #0a5a56;
+  --hero-3: #07423f;
   --av-lav: #a693f5;
   --on-av-lav: #100b00;
 

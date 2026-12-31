@@ -1,8 +1,6 @@
 /* The start screens (Home and Game setup), built from the approved designs
    "Whist - Start or resume" and "Whist - Game setup". Colours and sizes are the designs' own. */
 .scr, .sheetBox {
-  --teal: #046865; --mint: #97d8c4; --purple: #694873; --lav: #dcccff; --ink: #100b00; --bg: #f7fafc;
-  --text: #1a202c; --muted: #64748b; --line: #e2e8f0; --red: #c53030;
   --head: "Lucida Console", "Courier New", monospace;
 }
 .scr {
@@ -11,7 +9,7 @@
 }
 :is(.scr, .sheetBox) button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :is(.scr, .sheetBox) button:disabled { cursor: not-allowed; opacity: .35; }
-:is(.scr, .sheetBox) button:focus-visible, .scr input:focus-visible { outline: 3px solid var(--purple); outline-offset: 1px; }
+:is(.scr, .sheetBox) button:focus-visible, .scr input:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 1px; }
 :is(.scr, .sheetBox) h2 { font-family: var(--head); font-size: 21px; margin: 0; text-align: center; }
 :is(.scr, .sheetBox) .sub { text-align: center; color: var(--muted); font-size: 12.5px; margin: 3px 0 0; }
 .scr .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; }
@@ -20,34 +18,34 @@
 .scr .btn .dealsFirst { display: flex; max-width: 100%; }
 .scr .btn .dealsFirst .dn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: .3em; }
 :is(.scr, .sheetBox) .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.scr, .sheetBox) .pri { background: var(--teal); color: #fff; }
-.scr .sec { background: #fff; border: 1.5px solid var(--line); color: var(--text); }
-:is(.scr, .sheetBox) .danger { background: var(--red); color: #fff; }
-.scr .av { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-family: var(--head); font-weight: 700; font-size: 13px; flex: 0 0 auto; }
-.scr .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+:is(.scr, .sheetBox) .pri { background: var(--accent-fill); color: var(--on-fill); }
+.scr .sec { background: var(--surface); border: 1.5px solid var(--line); color: var(--text); }
+:is(.scr, .sheetBox) .danger { background: var(--loss-fill); color: var(--on-fill); }
+.scr .av { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--on-fill); font-family: var(--head); font-weight: 700; font-size: 13px; flex: 0 0 auto; }
+.scr .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
 .scr .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: 14px; }
 .scr .li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.scr .num { font-family: var(--head); font-weight: 700; color: var(--teal); font-size: 18px; }
-.scr .err { color: var(--red); font-size: 12px; margin: 4px 2px 0; min-height: 15px; }
+.scr .num { font-family: var(--head); font-weight: 700; color: var(--accent); font-size: 18px; }
+.scr .err { color: var(--loss); font-size: 12px; margin: 4px 2px 0; min-height: 15px; }
 .scr .lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px; }
 .scr .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.scr .chip { min-height: 40px; padding: 0 13px; border-radius: 99px; background: #f0eaff; font-weight: 700; font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scr input { font: inherit; font-size: 16px; height: 46px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; min-width: 0; width: 100%; background: #fff; color: var(--text); }
+.scr .chip { min-height: 40px; padding: 0 13px; border-radius: 99px; background: var(--tint-2); font-weight: 700; font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr input { font: inherit; font-size: 16px; height: 46px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; min-width: 0; width: 100%; background: var(--surface); color: var(--text); }
 
 /* the confirmation sheet, shared by Home and Game setup: a bottom sheet on a dark scrim */
-.sheetBox { background: #fff; width: 100%; max-width: 30rem; border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: sheetUp .2s ease-out; color: #1a202c; }
+.sheetBox { background: var(--surface); width: 100%; max-width: 30rem; border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: sheetUp .2s ease-out; color: var(--text); outline: 1px solid var(--edge); }
 @keyframes sheetUp { from { transform: translateY(30px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .scr *, .sheetBox { animation: none !important; transition: none !important; } }
 
 /* ---- Home: start or resume ---- */
 .scr .brand { flex: 0 0 auto; padding: 22px 14px 4px; text-align: center; }
-.scr .brand h2 { font-size: 30px; color: var(--teal); }
-.scr .resume { background: linear-gradient(160deg, #07807c, #046865); color: #fff; border-radius: 22px; padding: 14px; }
+.scr .brand h2 { font-size: 30px; color: var(--accent); }
+.scr .resume { background: linear-gradient(160deg, var(--hero-1), var(--hero-2)); color: var(--on-fill); border-radius: 22px; padding: 14px; }
 .scr .resume small { color: var(--mint); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .scr .resume h3 { font-family: var(--head); margin: 4px 0 8px; font-size: 19px; }
 .scr .resume .li { min-height: 38px; }
-.scr .resume .num { color: #fff; }
-.scr .resume .btn { background: #fff; color: var(--teal); margin-top: 10px; }
+.scr .resume .num { color: var(--on-fill); }
+.scr .resume .btn { background: var(--surface); color: var(--accent); margin-top: 10px; }
 /* on a short screen the card shrinks and only the standings scroll: Resume stays pinned at the bottom of the card */
 .scr .homeScroll { display: flex; flex-direction: column; }
 .scr .homeScroll .resume { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
@@ -60,13 +58,13 @@
 .scr .head { flex: 0 0 auto; padding: 14px 14px 0; }
 .scr .addrow { display: flex; gap: 8px; margin-top: 10px; }
 .scr .addrow .btn { width: 76px; height: 46px; flex: 0 0 auto; }
-.scr .seat { display: grid; grid-template-columns: 28px 30px minmax(0, 1fr) 40px 30px 30px 34px; gap: 4px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 2px 2px 2px 0; margin-bottom: 6px; min-height: 48px; position: relative; }
-.scr .seat.drag { box-shadow: 0 8px 20px -6px rgba(16, 11, 0, .4); border-color: var(--purple); z-index: 2; }
+.scr .seat { display: grid; grid-template-columns: 28px 30px minmax(0, 1fr) 40px 30px 30px 34px; gap: 4px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 2px 2px 2px 0; margin-bottom: 6px; min-height: 48px; position: relative; }
+.scr .seat.drag { box-shadow: 0 8px 20px -6px rgba(16, 11, 0, .4); border-color: var(--accent-2); z-index: 2; }
 .scr .grip { touch-action: none; cursor: grab; height: 44px; color: var(--muted); text-align: center; line-height: 44px; user-select: none; }
-.scr .dl { width: 36px; height: 36px; border-radius: 10px; border: 1.5px dashed #cbd5e1; font-weight: 800; color: var(--muted); }
-.scr .dl.on { background: var(--purple); border: 0; color: #fff; }
+.scr .dl { width: 36px; height: 36px; border-radius: 10px; border: 1.5px dashed var(--line); font-weight: 800; color: var(--muted); }
+.scr .dl.on { background: var(--accent-2-fill); border: 0; color: var(--on-fill); }
 .scr .mv { height: 44px; color: var(--muted); font-size: 12px; }
-.scr .rm { height: 44px; font-size: 20px; color: var(--red); }
+.scr .rm { height: 44px; font-size: 20px; color: var(--loss); }
 @media (max-width: 360px) {
   .scr .seat { grid-template-columns: 18px 30px minmax(0, 1fr) 34px 24px 24px 28px; gap: 2px; }
   .scr .dl { width: 32px; }
