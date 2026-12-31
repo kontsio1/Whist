@@ -21,7 +21,7 @@
 /* a corner button, on the screens that have no bar (Home, Game setup, the winner screen, Statistics, Rules) */
 .smCorner { position: absolute; top: 6px; right: 6px; z-index: 40; }
 .winner:not(.wnCentered) .smCorner { color: var(--on-fill); }
-.smEnd { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.smEnd { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 60; } /* the transform makes its own layer: lift it above the page (Chakra tabs, cards) so the open panel can be tapped */
 
 /* in the bars the screens already have */
 .gsBar .sm { flex: 0 0 44px; }
