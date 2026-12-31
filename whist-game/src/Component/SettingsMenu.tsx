@@ -37,7 +37,7 @@ export const SettingsMenu = ({className = ''}: { className?: string }) => {
     }, [open])
 
     return (
-        <div className={`sm ${className}`} ref={root}>
+        <div className={`sm ${className}`} ref={root} data-no-advance data-no-gesture>
             <button type={'button'} className={'smBtn'} ref={button} aria-label={'Settings'} title={'Settings'}
                     aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(o => !o)}>
                 <svg viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={2.2} strokeLinecap={'round'} aria-hidden>

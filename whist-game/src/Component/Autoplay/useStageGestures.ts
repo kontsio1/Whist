@@ -5,6 +5,8 @@ export const SWIPE_DISTANCE = 70
 export const TAP_SLOP = 10
 // taps on these never move the game on
 const INTERACTIVE = 'button, a, input, select, textarea, [data-no-advance]'
+// a press that starts on one of these is no gesture at all (not even a swipe back): the settings menu
+const NO_GESTURE = '[data-no-gesture]'
 
 export type Gesture = 'swipe-back' | 'tap' | 'none'
 
@@ -29,6 +31,7 @@ export const useStageGestures = (onTap: () => void, onSwipeBack: () => void) => 
             const from = start.current
             start.current = null
             if (!from) return
+            if ((e.target as HTMLElement).closest(NO_GESTURE)) return
             const gesture = classifyGesture(e.clientX - from.x, e.clientY - from.y, !!(e.target as HTMLElement).closest(INTERACTIVE))
             if (gesture === 'swipe-back') onSwipeBack()
             else if (gesture === 'tap') onTap()
