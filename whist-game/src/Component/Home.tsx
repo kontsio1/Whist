@@ -1,81 +1,94 @@
 import React, {useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
-import {t, useT} from "../i18n";
+import {useT} from "../i18n";
+import {Ace, aceFor, inProgress, startRematch, statusText} from "../Utils/menu";
+import {SavedGame} from "../Utils/savedGame";
 import {Loading} from "./Loaders/Loading";
-import {SavedGame, winnerText} from "../Utils/savedGame";
 import {useSavedGame} from "../Utils/useSavedGame";
 import {REPLACE_CONFIRMED} from "./GameSetup";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
-import {SeatAvatar} from "./screenParts";
 import {SettingsMenu} from "./SettingsMenu";
 import "./screens.css";
 
-const cardsText = (cards: number) => t('unit.cards', {count: cards})
+interface DealtProps {
+    rank: string
+    suit: string
+    label: string
+    tilt: number
+    to?: string                 // a card that opens a screen is a link; one that does something is a button
+    onClick?: () => void
+    disabled?: boolean
+}
 
-/** The card for the game on the server: where it stands, who leads, and the way back into it. */
-const ResumeCard = ({game}: { game: SavedGame }) => (
-    <div className={'resume'}>
-        <small>{game.finished ? t('home.finished') : t('home.inProgress')}</small>
-        <h3>{game.finished ? winnerText(game) : t('home.roundOf', {round: game.round, total: game.totalRounds, cards: cardsText(game.cards)})}</h3>
-        <div className={'standings'}>
-            {game.order.map(p => (
-                <div className={'li'} key={p}>
-                    <span className={'rank'}>{game.ranks[p]}</span>
-                    <SeatAvatar name={game.names[p]} seat={p} border={'2px solid var(--on-fill)'}/>
-                    <span className={'nm'}>{game.names[p]}</span>
-                    <span className={'num'}>{game.totals[p]}</span>
-                </div>
-            ))}
-        </div>
-        <Link className={'btn'} to={game.finished ? `/endGame/${game.id}` : `/game/${game.id}`}>
-            <span>{game.finished ? t('home.seeResult') : t('home.resume')}</span>
-        </Link>
-    </div>
-)
+/** One playing card of the hand. Its corner and suit are decoration: the label is its name. */
+const DealtCard = ({rank, suit, label, tilt, to, onClick, disabled}: DealtProps) => {
+    const red = suit === '♥' || suit === '♦'
+    const face = <>
+        <em aria-hidden className={red ? 'red' : ''}>{rank}<br/>{suit}</em>
+        <i aria-hidden className={red ? 'red' : ''}>{suit}</i>
+        <b>{label}</b>
+    </>
+    const style = {'--r': `${tilt}deg`} as React.CSSProperties
+    return to
+        ? <Link className={'pc'} to={to} style={style}>{face}</Link>
+        : <button type={'button'} className={'pc'} style={style} onClick={onClick} disabled={disabled}>{face}</button>
+}
 
-/** The landing page: resume the newest game, or start a new one (a game in progress is kept as abandoned, and it says so). */
+/** The main menu: four cards dealt on the table (Resume or Rematch, New game, History, Statistics), what the game
+ *  stands at, and Players and Rules. A game in progress is kept as abandoned when a new one is started, and it says so. */
 export const Home = () => {
     const navigate = useNavigate()
     const {t} = useT()
     const {state, reload} = useSavedGame()
     const [asking, setAsking] = useState<SavedGame | null>(null)
+    const [busy, setBusy] = useState(false)
+    const [failed, setFailed] = useState(false)
     const game = state.status === 'ready' ? state.game : null
+    const ace: Ace = aceFor(game)
 
     const onNew = () => {
-        if (game && !game.finished) setAsking(game)
+        if (inProgress(game)) setAsking(game)
         else navigate('/setup')
+    }
+    const onRematch = async () => {
+        if (!game || busy) return
+        setBusy(true)
+        setFailed(false)
+        try {
+            navigate(`/game/${await startRematch(game.id)}`)
+        } catch (e) {
+            console.error(e)
+            setFailed(true)
+            setBusy(false)
+        }
     }
 
     return (
-        <main className={'scr'}>
+        <main className={'scr menuScr'}>
             <SettingsMenu className={'smCorner'}/>
             <div className={'brand'}>
-                <h2>Whiiist</h2>
-                <p className={'sub'}>{t('home.tagline')}</p>
+                <h2>♠ WHIST</h2>
+                <p className={'sub'}>{t('menu.pick')}</p>
             </div>
-            <div className={'scroll homeScroll'}>
+            <div className={'scroll'}>
                 {state.status === 'loading' && <Loading/>}
+                {state.status !== 'loading' && <div className={'hand'}>
+                    {ace === 'resume'
+                        ? <DealtCard rank={'A'} suit={'♠'} label={t('menu.resume')} tilt={-4} to={`/game/${game!.id}`}/>
+                        : <DealtCard rank={'A'} suit={'♠'} label={t('menu.rematch')} tilt={-4} onClick={onRematch} disabled={ace === 'none' || busy}/>}
+                    <DealtCard rank={'K'} suit={'♥'} label={t('home.newGame')} tilt={4} onClick={onNew} />
+                    <DealtCard rank={'Q'} suit={'♣'} label={t('menu.history')} tilt={3} to={'/history'}/>
+                    <DealtCard rank={'J'} suit={'♦'} label={t('nav.stats')} tilt={-3} to={'/stats'}/>
+                </div>}
                 {state.status === 'error' && (
-                    <div className={'card'} style={{textAlign: 'center', padding: '24px 16px'}} role={'alert'}>
-                        <p style={{margin: '0 0 12px'}}>{t('home.noServer')}</p>
-                        <button className={'btn sec'} onClick={reload}>{t('common.tryAgain')}</button>
-                    </div>
+                    <p className={'status'} role={'alert'}>{t('home.noServer')} <button className={'again'} onClick={reload}>{t('common.tryAgain')}</button></p>
                 )}
-                {state.status === 'ready' && game && <ResumeCard game={game}/>}
-                {state.status === 'ready' && !game && (
-                    <div className={'card'} style={{textAlign: 'center', padding: '34px 16px'}}>
-                        {t('home.noneA')}<br/>{t('home.noneB')}
-                    </div>
-                )}
+                {state.status === 'ready' && <p className={'status'} role={'status'}>{statusText(game)}</p>}
+                {failed && <p className={'status'} role={'alert'}>{t('menu.rematchFailed')}</p>}
             </div>
-            <div className={'foot'}>
-                <button className={`btn ${game ? 'sec' : 'pri'}`} onClick={onNew} disabled={state.status === 'loading'}>{t('home.newGame')}</button>
-                <div className={'links'} style={{marginTop: 0}}>
-                    <Link className={'btn sec'} to={'/history'}>{t('nav.pastGames')}</Link>
-                    <Link className={'btn sec'} to={'/stats'}>{t('nav.stats')}</Link>
-                    <Link className={'btn sec'} to={'/players'}>{t('nav.players')}</Link>
-                    <Link className={'btn sec'} to={'/rules'}>{t('nav.rules')}</Link>
-                </div>
+            <div className={'foot menuFoot'}>
+                <Link className={'btn small'} to={'/players'}>{t('nav.players')}</Link>
+                <Link className={'btn small'} to={'/rules'}>{t('nav.rules')}</Link>
             </div>
             <ReplaceGameSheet game={asking} onBack={() => setAsking(null)}
                               onStart={() => { setAsking(null); navigate('/setup', {state: REPLACE_CONFIRMED}) }}/>

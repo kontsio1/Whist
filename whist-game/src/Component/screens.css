@@ -40,22 +40,26 @@
 /* ---- Home: start or resume ---- */
 .scr .brand { flex: 0 0 auto; padding: 22px 14px 4px; text-align: center; }
 .scr .brand h2 { font-size: 30px; color: var(--accent); }
-.scr .resume { background: linear-gradient(160deg, var(--hero-1), var(--hero-2)); color: var(--on-fill); border-radius: 22px; padding: 14px; }
-.scr .resume small { color: var(--hero-soft); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
-.scr .resume h3 { font-family: var(--head); margin: 4px 0 8px; font-size: 19px; }
-.scr .resume .li { min-height: 38px; }
-.scr .resume .num { color: var(--on-fill); }
-.scr .resume .btn { background: var(--surface); color: var(--accent); margin-top: 10px; }
-/* on a short screen the card shrinks and only the standings scroll: Resume stays pinned at the bottom of the card */
-.scr .homeScroll { display: flex; flex-direction: column; }
-.scr .homeScroll .resume { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
-.scr .resume .standings { min-height: 0; overflow-y: auto; }
-.scr .resume small, .scr .resume h3, .scr .resume .btn { flex: 0 0 auto; }
-.scr .links { display: flex; gap: 8px; margin-top: 10px; }
-/* longer wording (Greek) can't fit four buttons on a narrow phone: let them wrap into rows */
-.scr .links { flex-wrap: wrap; }
-.scr .links .btn { flex: 1 1 auto; width: auto; white-space: nowrap; }
-.scr .rank { width: 12px; flex: 0 0 auto; }
+/* ---- Main menu: four cards dealt on a teal felt table (approved design "Whist - Main menu", Dealt cards).
+   The felt is the teal band of the theme in both themes; the card faces are light in both. ---- */
+.scr.menuScr { background: radial-gradient(circle at 50% 30%, var(--hero-1), var(--hero-2) 55%, var(--hero-3)); color: var(--on-fill); }
+.scr.menuScr .brand h2 { color: var(--on-fill); letter-spacing: 3px; }
+.menuScr .sub { color: var(--hero-soft); }
+.menuScr .scroll { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
+.menuScr .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 6px 4px; }
+.menuScr .pc { position: relative; height: clamp(112px, 22dvh, 164px); min-width: 0; padding: 8px; border-radius: 12px; background: var(--on-pop); color: var(--on-mint);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .45); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center;
+  text-decoration: none; transform: rotate(var(--r)); transition: transform .25s; }
+.menuScr .pc:hover, .menuScr .pc:focus-visible { transform: rotate(var(--r)) translateY(-10px); z-index: 2; }
+.menuScr .pc:disabled { opacity: .5; box-shadow: none; transform: rotate(var(--r)); }
+.menuScr .pc b { font-family: var(--head); font-size: 14px; max-width: 100%; overflow-wrap: anywhere; }
+.menuScr .pc i { font-style: normal; font-size: 34px; line-height: 1; }
+.menuScr .pc em { position: absolute; left: 9px; top: 6px; font: 700 15px/1.05 Georgia, serif; font-style: normal; }
+.menuScr .red { color: var(--loss-fill); }
+.menuScr .status { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .22); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+.menuScr .again { text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 6px; }
+.menuScr .menuFoot { flex-direction: row; }
+.menuScr .menuFoot .btn { flex: 1 1 0; min-width: 0; background: rgba(255, 255, 255, .14); border: 1.5px solid rgba(255, 255, 255, .35); color: var(--on-fill); }
 
 /* ---- Game setup: the seating list ---- */
 .scr .head { flex: 0 0 auto; padding: 14px 14px 0; }
