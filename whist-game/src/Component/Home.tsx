@@ -6,6 +6,7 @@ import {useSavedGame} from "../Utils/useSavedGame";
 import {REPLACE_CONFIRMED} from "./GameSetup";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
+import {SettingsMenu} from "./SettingsMenu";
 import "./screens.css";
 
 const cardsText = (cards: number) => `${cards} card${cards === 1 ? '' : 's'}`
@@ -45,6 +46,7 @@ export const Home = () => {
 
     return (
         <main className={'scr'}>
+            <SettingsMenu className={'smCorner'}/>
             <div className={'brand'}>
                 <h2>Whiiist</h2>
                 <p className={'sub'}>Keep score, not paper</p>

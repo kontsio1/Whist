@@ -1,9 +1,13 @@
-import {Box, Heading, ListItem, Stack, Text, UnorderedList} from "@chakra-ui/react";
+import {Box, Flex, Heading, ListItem, Stack, Text, UnorderedList} from "@chakra-ui/react";
+import {SettingsMenu} from "./SettingsMenu";
 
 export const Rules = () => {
     return (
         <Box className={'pageSection'}>
-            <Heading textAlign={'center'}>How to play Whist</Heading>
+            <Flex align={'center'} justify={'center'} position={'relative'} px={'44px'}>
+                <Heading textAlign={'center'}>How to play Whist</Heading>
+                <SettingsMenu className={'smEnd'}/>
+            </Flex>
             <Stack spacing={4} maxW={'4xl'} mx={'auto'}>
             <Text>Whist is a classic English trick-taking card game which was widely played in the 18th and 19th centuries. Although the rules are simple, there is scope for strategic play.</Text>
             <Heading size={'md'}>History</Heading>

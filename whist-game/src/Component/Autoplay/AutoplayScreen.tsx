@@ -17,6 +17,7 @@ import {useAutoplayGame} from "./useAutoplayGame";
 import {useStageGestures} from "./useStageGestures";
 import {useWindowWidth} from "./useWindowWidth";
 import "./Autoplay.css";
+import {SettingsMenu} from "../SettingsMenu";
 
 // Where you were, so the table and back lands on the same step. It is only used if the game has got that far.
 const readSaved = (key: string): Position | undefined => {
@@ -235,6 +236,7 @@ export const AutoplayScreen = () => {
                 <Link className="apIcon" to={`/game/${gameId}`} aria-label="Open the table view">
                     <Icon name="table"/>
                 </Link>
+                <SettingsMenu/>
             </div>
             <>
                     <div className={`apRail${railTappable ? '' : ' flat'}`}>

@@ -1,6 +1,7 @@
 import React from "react";
 import {Link, useNavigate} from "react-router-dom";
 import {SeatAvatar} from "../screenParts";
+import {SettingsMenu} from "../SettingsMenu";
 import "../screens.css";
 import "./history.css";
 
@@ -11,7 +12,7 @@ export const HistoryBar = ({title, sub, back}: { title: string, sub?: string, ba
         <div className={'hBar'}>
             <button className={'ib'} aria-label={'Back'} onClick={() => typeof back === 'string' ? navigate(back) : back()}>‹</button>
             <div className={'hTitle'}><b>{title}</b>{sub !== undefined && <span>{sub}</span>}</div>
-            <span/>
+            <SettingsMenu/>
         </div>
     )
 }

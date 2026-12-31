@@ -10,6 +10,7 @@ import {ReplaceGameSheet} from "../ReplaceGameSheet";
 import {SeatAvatar} from "../screenParts";
 import "../screens.css";
 import "./history.css";
+import {SettingsMenu} from "../SettingsMenu";
 
 type Load = { status: 'loading' } | { status: 'error', problem: LoadProblem } | { status: 'ready', game: GameDetail }
 
@@ -120,7 +121,7 @@ export const PastGameDetail = () => {
     if (load.status !== 'ready') {
         return (
             <main className={'scr'}>
-                <div className={'pgBar'}>{back}<div className={'ttl'}><b>Past game</b></div><span/></div>
+                <div className={'pgBar'}>{back}<div className={'ttl'}><b>Past game</b></div><SettingsMenu/></div>
                 {load.status === 'loading'
                     ? <div className={'empty'} role={'status'} aria-busy>Loading the game…</div>
                     : (
@@ -146,7 +147,7 @@ export const PastGameDetail = () => {
                     <b>{dateText(game.startedAt)}</b>
                     <span>{STATUS_LABEL[game.status]}{result ? ` · ${result.text} · ${result.points}` : ''}</span>
                 </div>
-                <span/>
+                <SettingsMenu/>
             </div>
             {editing && <div className={'editNote'} role={'status'}>Tap a round to correct it, or a name to change who sat there.</div>}
             <Scoresheet game={game} editing={editing} onRound={n => navigate(`/history/${game.id}/rounds/${n}/edit`)} onSeat={setSeat}/>

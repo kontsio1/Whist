@@ -8,6 +8,7 @@ import {PlayersTab} from "./PlayersTab";
 import {SkillShape} from "./SkillShape";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
+import {SettingsMenu} from "../SettingsMenu";
 import "./stats.css";
 
 // Open decision: keep the original radar as a "Skill shape" card at the end of the Players tab (true), or drop it (false).
@@ -95,6 +96,7 @@ export const Stats = () => {
                     <IconButton as={'span'} variant={'main'} aria-label={'back'} icon={<ArrowBackIcon/>} minW={'44px'} h={'44px'}/>
                 </Link>
                 <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}>Stats</Heading>
+                <SettingsMenu className={'smEnd'}/>
             </Flex>
             <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}
         </Box>

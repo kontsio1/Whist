@@ -6,6 +6,7 @@ import {SeatAvatar} from "../screenParts";
 import {HistoryTabs} from "./parts";
 import "../screens.css";
 import "./history.css";
+import {SettingsMenu} from "../SettingsMenu";
 
 const PAGE = 10
 
@@ -66,7 +67,7 @@ export const PastGames = () => {
             <div className={'pgBar'}>
                 <Link to={'/'} className={'ib'} aria-label={'Back to start'}>&#8249;</Link>
                 <div className={'ttl'}><b>History</b><span>{state === 'ready' && total > 0 ? `${total} game${total === 1 ? '' : 's'}, newest first` : ''}</span></div>
-                <span/>
+                <SettingsMenu/>
             </div>
             <div className={'hist'}><HistoryTabs on={'games'}/></div>
             {state === 'loading' && <div className={'empty'} role={'status'} aria-busy>Loading your games…</div>}

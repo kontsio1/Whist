@@ -10,6 +10,7 @@ import {
 } from "./gameSheet";
 import {NumberPicker} from "./NumberPicker";
 import "./GameScreen.css";
+import {SettingsMenu} from "../SettingsMenu";
 
 const AVATAR_COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
 const avatarColor = (player: number) => AVATAR_COLORS[player % AVATAR_COLORS.length]
@@ -152,6 +153,7 @@ export const GameScreen = () => {
                 <div className='gsBar'>
                     <Link to='/' className='gsIb' aria-label='go home'><Icon d='M15 5l-7 7 7 7'/></Link>
                     <div className='gsTitle'><b>Whist</b></div>
+                    <SettingsMenu/>
                 </div>
                 <div className='gsWarn' role='alert' style={{margin: '12px 8px'}}>
                     {problem === 'missing' ? 'That game was not found.' : 'Could not reach the server.'}
@@ -172,6 +174,7 @@ export const GameScreen = () => {
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
                 <Link to={`/endGame/${gameId}`} className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
+                <SettingsMenu/>
             </div>
             <div className={`gsSave${saveFailed ? ' bad' : ''}`} role='status'>
                 {saveFailed

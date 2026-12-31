@@ -10,6 +10,7 @@ import {loadSavedGame, SavedGame} from "../Utils/savedGame";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
 import "./screens.css";
+import {SettingsMenu} from "./SettingsMenu";
 
 /** Router state Home sets when the player has already said "Start a new game", so setup does not ask again. */
 export const REPLACE_CONFIRMED = {replaceConfirmed: true}
@@ -126,6 +127,7 @@ export const GameSetup = () => {
 
     return (
         <main className={'scr'}>
+            <SettingsMenu className={'smCorner'}/>
             <div className={'head'}>
                 <h2>New game</h2>
                 <p className={'sub'}>{names.length} of {MAX_PLAYERS} · seating order, clockwise</p>
