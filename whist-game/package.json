@@ -35,6 +35,11 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build"
   },
+  "jest": {
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(axios|d3|d3-[a-z-]+|internmap|delaunator|robust-predicates)/)"
+    ]
+  },
   "eslintConfig": {
     "extends": [
       "react-app",
