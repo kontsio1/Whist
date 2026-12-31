@@ -54,9 +54,11 @@ test('a finished game cannot be resumed, an unknown or bad id is refused, and no
     assert.strictEqual(before[live.id], 'in_progress')
 })
 
-test('the existing endpoints follow the resumed game', {skip: !hasDb}, async () => {
+test('the resumed game is the one GET /games?status=in_progress returns', {skip: !hasDb}, async () => {
     const a = await newGame(['Ann', 'Ben'])
     await newGame(['Cat', 'Dan', 'Eve'])
     await env.post(`/games/${a.id}/resume`)
-    assert.deepStrictEqual((await env.get('/users')).body.map(u => u.username), ['Ann', 'Ben'])
+    const live = (await env.get('/games?status=in_progress')).body
+    assert.strictEqual(live.total, 1)
+    assert.deepStrictEqual(live.games.map(g => g.id), [a.id])
 })
