@@ -82,7 +82,7 @@
   /* one colour per seat (white initials) and per chart player (the label on top is --on-cN) */
   --s1: #046865; --s2: #694873; --s3: #277d69; --s4: #7a62c9; --s5: #9c5b17; --s6: #3d2f33;
   --c1: #046865; --c2: #694873; --c3: #2e9c7f; --c4: #8a6fd0; --c5: #b7791f; --c6: #2b6cb0;
-  --on-c1: #ffffff; --on-c2: #ffffff; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #ffffff; --on-c6: #ffffff;
+  --on-c1: #ffffff; --on-c2: #ffffff; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #100b00; --on-c6: #ffffff;
   --anon: #94a3b8;
   /* page not found ("Neon night": D "Daylight glow" in light, C "Spotlight" in dark) */
   --nf-bg: linear-gradient(#fffdf8, #efe7ff); --nf-text: #2b1233; --nf-accent: #046865; --nf-digit: #046865; --nf-suit: #694873;
