@@ -23,6 +23,9 @@ The frontend is built with `REACT_APP_API_BASE_URL=/api` (a build arg), so the R
 deployment, which uses `.env.production`, is unaffected. `DB_SSL=false` turns off the TLS
 requirement in `server/db/connection.js` for the local Postgres container.
 
+A fourth service, `backup`, dumps the database once a day into `./backups` (14 days kept); see
+[docs/backups.md](docs/backups.md) for scheduling, checking a dump and restoring it.
+
 ```
 
 ```
