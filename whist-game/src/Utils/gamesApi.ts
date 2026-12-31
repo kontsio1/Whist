@@ -125,3 +125,64 @@ export const toRows = (game: GameDetail): GameRows => {
 }
 
 export const loadGameRows = async (id: number): Promise<GameRows> => toRows(await getGame(id))
+
+// ---- player pages, deleting, anonymising and editing a round (server/historyRoutes.js) ----
+
+/** A player's numbers: games played counts every game, the rest only finished games (a tie for first is a win for each). */
+export interface PlayerSummary {
+    id: number
+    name: string
+    anonymised: boolean
+    gamesPlayed: number
+    finishedGames: number
+    wins: number
+    averageScore: number | null
+    best: { gameId: number, score: number } | null
+    worst: { gameId: number, score: number } | null
+}
+
+/** Every player with their numbers, most games first (the Players list). */
+export const getPlayerSummaries = async (): Promise<PlayerSummary[]> => (await api.get<PlayerSummary[]>('/player-stats', REQUEST)).data
+
+export const getPlayerSummary = async (id: number): Promise<PlayerSummary> => {
+    const {playerId, ...rest} = (await api.get<Omit<PlayerSummary, 'id'> & { playerId: number }>(`/players/${id}/stats`, REQUEST)).data
+    return {id: playerId, ...rest}
+}
+
+/** One page of a player's games, newest first. */
+export const getPlayerGames = async (id: number, limit = 10, offset = 0) =>
+    (await api.get<{ total: number, games: GameSummary[] }>(`/players/${id}/games`, {...REQUEST, params: {limit, offset}})).data
+
+/** Deletes a game and its rounds. The server refuses the game being played (409). */
+export const deleteGame = async (id: number) => { await api.delete(`/games/${id}`, REQUEST) }
+
+/** The new label, e.g. "Former player 17". Every game and score stays. */
+export const anonymisePlayer = async (id: number): Promise<{ id: number, name: string, gamesKept: number }> =>
+    (await api.post(`/players/${id}/anonymise`, undefined, REQUEST)).data
+
+/** How many games deleting this player would delete, and whether one is being played. */
+export const getDeleteImpact = async (id: number): Promise<{ games: number, inProgress: boolean }> =>
+    (await api.get(`/players/${id}/delete-impact`, REQUEST)).data
+
+/** Deletes a player and the `games` games they sat in (the number the person confirmed; the server checks it). */
+export const deletePlayer = async (id: number, games: number) => {
+    await api.delete(`/players/${id}`, {...REQUEST, params: games > 0 ? {confirmGames: games} : undefined})
+}
+
+export interface RoundEntryInput { seat: number, calls: number | null, tricks: number | null }
+
+/** Replaces one whole round (any game, finished ones too); the server checks the rules and saves all or nothing. */
+export const saveRound = async (gameId: number, roundNo: number, entries: RoundEntryInput[]): Promise<GameDetail> =>
+    (await api.put<GameDetail>(`/games/${gameId}/rounds/${roundNo}`, {entries}, REQUEST)).data
+
+/** Clears every call and tricks number of one round. A finished game stops being finished. */
+export const clearRound = async (gameId: number, roundNo: number): Promise<GameDetail> =>
+    (await api.delete<GameDetail>(`/games/${gameId}/rounds/${roundNo}`, REQUEST)).data
+
+/** Points a seat of a game at another existing player. */
+export const setSeatPlayer = async (gameId: number, seat: number, playerId: number): Promise<GameDetail> =>
+    (await api.put<GameDetail>(`/games/${gameId}/seats/${seat}`, {playerId}, REQUEST)).data
+
+/** The server's own words for a refused request, or a fallback. */
+export const messageOf = (e: unknown, fallback: string): string =>
+    (e as { response?: { data?: { msg?: string } } })?.response?.data?.msg ?? fallback
