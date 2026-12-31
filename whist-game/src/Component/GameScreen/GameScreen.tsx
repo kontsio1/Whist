@@ -3,6 +3,7 @@ import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from "re
 import {Link} from "react-router-dom";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
 import {useGameData} from "../../Utils/useGameData";
+import {useGameId} from "../../Utils/useGameId";
 import {RuleResult} from "../../Utils/gameRules";
 import {
     buildRounds, currentRound, Kind, nextSlot, phaseOf, ranks, SheetRound, totals
@@ -31,11 +32,15 @@ const Icon = ({d, extra}: { d: string, extra?: string }) => (
 
 export const GameScreen = () => {
     const toast = useToast()
+    const gameId = useGameId()
     const {
-        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, addCall, addTrick
-    } = useGameData()
+        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload, addCall, addTrick
+    } = useGameData(gameId)
     const [editing, setEditing] = useState<CellRef | null>(null)
     const [saving, setSaving] = useState(false)
+    // what the save indicator says; after a failed save, `retry` repeats that write
+    const [saveFailed, setSaveFailed] = useState(false)
+    const retryRef = useRef<(() => Promise<boolean>) | null>(null)
     const [corrections, setCorrections] = useState<Correction[]>([])
     const screenRef = useRef<HTMLDivElement>(null)
     const gridRef = useRef<HTMLDivElement>(null)
@@ -79,13 +84,12 @@ export const GameScreen = () => {
                 title: 'That does not follow the rules', description: verdict.message, status: 'error',
                 duration: 3000, isClosable: true
             })
+            setSaveFailed(false)
+            retryRef.current = null
             return verdict.ok
         } catch (error) {
             console.error(error)
-            toast({
-                title: 'Could not save that', description: 'Check the connection and try again.', status: 'error',
-                duration: 4000, isClosable: true
-            })
+            setSaveFailed(true)
             return false
         } finally {
             setSaving(false)
@@ -99,24 +103,38 @@ export const GameScreen = () => {
         if (previous === value) return closePicker()
         closePicker()
         if (navigator.vibrate) navigator.vibrate(8)
-        const saved = await save(kind === 'call' ? addCall : addTrick, cell, value)
-        if (saved && typeof previous === 'number') setCorrections((list) => [...list, {...cell, kind, previous}])
+        const attempt = async () => {
+            const saved = await save(kind === 'call' ? addCall : addTrick, cell, value)
+            if (saved && typeof previous === 'number') setCorrections((list) => [...list, {...cell, kind, previous}])
+            return saved
+        }
+        retryRef.current = attempt
+        await attempt()
     }
 
     const undo = async () => {
         const last = corrections[corrections.length - 1]
         if (!last || saving) return
         closePicker()
-        const saved = await save(last.kind === 'call' ? addCall : addTrick, last, last.previous)
-        if (saved) setCorrections((list) => list.slice(0, -1))
+        const attempt = async () => {
+            const saved = await save(last.kind === 'call' ? addCall : addTrick, last, last.previous)
+            if (saved) setCorrections((list) => list.slice(0, -1))
+            return saved
+        }
+        retryRef.current = attempt
+        await attempt()
     }
+
+    const retry = () => { if (!saving) retryRef.current?.() }
 
     const openCell = (round: SheetRound, player: number) => {
         if (saving || round.roundNo > lastCalledRound + 1) return
         setEditing({roundNo: round.roundNo, player})
     }
 
-    const title = !current
+    const title = rounds.length === 0
+        ? {main: loading ? 'Loading…' : 'Whist', sub: ''}
+        : !current
         ? {main: 'Game over', sub: `${rounds.length} rounds played`}
         : {
             main: `Round ${current.roundNo} · ${current.cards} card${current.cards === 1 ? '' : 's'}`,
@@ -126,6 +144,21 @@ export const GameScreen = () => {
         }
     const editingRound = editing ? rounds[editing.roundNo - 1] : undefined
     const firstBroken = broken[0]
+
+    if (problem) {
+        return (
+            <div className='gsScreen'>
+                <div className='gsBar'>
+                    <Link to='/' className='gsIb' aria-label='go home'><Icon d='M15 5l-7 7 7 7'/></Link>
+                    <div className='gsTitle'><b>Whist</b></div>
+                </div>
+                <div className='gsWarn' role='alert' style={{margin: '12px 8px'}}>
+                    {problem === 'missing' ? 'That game was not found.' : 'Could not reach the server.'}
+                    {problem === 'unreachable' && <> <button className='gsRetry' onClick={reload}>Try again</button></>}
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className='gsScreen' ref={screenRef} style={{'--n': n} as React.CSSProperties}>
@@ -138,6 +171,11 @@ export const GameScreen = () => {
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
                 <Link to='/endGame' className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
+            </div>
+            <div className={`gsSave${saveFailed ? ' bad' : ''}`} role='status'>
+                {saveFailed
+                    ? <>Could not save that. <button className='gsRetry' onClick={retry} disabled={saving}>Retry</button></>
+                    : saving ? 'Saving…' : 'Saved'}
             </div>
             <SkeletonLoader isLoaded={!loading}>
                 <div className='gsHead'>

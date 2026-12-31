@@ -7,18 +7,19 @@ jest.mock("../api", () => ({__esModule: true, default: {get: jest.fn(), post: je
 const mockApi = api as unknown as {get: jest.Mock, post: jest.Mock}
 
 // 3 players and one round of 5 cards; each test says which calls and tricks are already in
-const serve = (calls: object, tricks: object) => mockApi.get.mockImplementation(async (url: string) => ({
-    data: ({
-        '/users': [{username: 'Ann'}, {username: 'Bo'}, {username: 'Cy'}],
-        '/dealer': [{roundno: 1, cards: 5, dealerplayer: '1'}],
-        '/calls': [calls],
-        '/tricks': [tricks],
-        '/scores': [],
-    } as Record<string, unknown>)[url]
+const entries = (calls: Record<string, number>, tricks: Record<string, number>) => [1, 2, 3].map(seat => ({
+    seat, calls: calls[`player${seat}`] ?? null, tricks: tricks[`player${seat}`] ?? null, score: null,
+}))
+const serve = (calls: Record<string, number>, tricks: Record<string, number>) => mockApi.get.mockImplementation(async (url: string) => ({
+    data: url === '/games/7' ? {
+        id: 7, status: 'in_progress', startedAt: '', finishedAt: null, playerCount: 3,
+        players: ['Ann', 'Bo', 'Cy'].map((name, i) => ({seat: i + 1, playerId: i + 10, name, nameInGame: name, totalScore: 0})),
+        rounds: [{roundNo: 1, cards: 5, dealerSeat: 1, entries: entries(calls, tricks)}],
+    } : undefined
 }))
 
 const load = async () => {
-    const hook = renderHook(() => useGameData())
+    const hook = renderHook(() => useGameData(7))
     await waitFor(() => expect(hook.result.current.loading).toBe(false))
     return hook
 }
@@ -30,7 +31,7 @@ beforeEach(() => {
 })
 
 test('a call that breaks the rule is refused and never posted', async () => {
-    serve({roundno: 1, player1: 2, player2: 2}, {roundno: 1})
+    serve({player1: 2, player2: 2}, {})
     const {result} = await load()
     let verdict: any
     await act(async () => { verdict = await result.current.addCall(1, 'player3', 1) })
@@ -38,15 +39,15 @@ test('a call that breaks the rule is refused and never posted', async () => {
     expect(mockApi.post).not.toHaveBeenCalled()
 })
 
-test('a call that follows the rule is posted as a number', async () => {
-    serve({roundno: 1, player1: 2, player2: 2}, {roundno: 1})
+test('a call that follows the rule is saved on the address of its game', async () => {
+    serve({player1: 2, player2: 2}, {})
     const {result} = await load()
     await act(async () => { await result.current.addCall(1, 'player3', 0) })
-    expect(mockApi.post).toHaveBeenCalledWith('/call', {roundNo: 1, player3: 0})
+    expect(mockApi.post).toHaveBeenCalledWith('/games/7/call', {roundNo: 1, player3: 0}, expect.anything())
 })
 
 test('tricks that overshoot the cards are refused', async () => {
-    serve({roundno: 1}, {roundno: 1, player1: 3, player2: 1})
+    serve({}, {player1: 3, player2: 1})
     const {result} = await load()
     let verdict: any
     await act(async () => { verdict = await result.current.addTrick(1, 'player3', 2) })
@@ -55,19 +56,33 @@ test('tricks that overshoot the cards are refused', async () => {
 })
 
 test('the last empty trick cell is forced, but a filled one can be corrected', async () => {
-    serve({roundno: 1}, {roundno: 1, player1: 2, player2: 1, player3: 2})
+    serve({}, {player1: 2, player2: 1, player3: 2})
     const {result} = await load()
     let swap: any
     // player 3 already holds 2, the others make 3: changing to 1 would break the sum but must be allowed
     await act(async () => { swap = await result.current.addTrick(1, 'player3', 1) })
     expect(swap.ok).toBe(true)
-    expect(mockApi.post).toHaveBeenCalledWith('/trick', {roundNo: 1, player3: 1})
+    expect(mockApi.post).toHaveBeenCalledWith('/games/7/trick', {roundNo: 1, player3: 1}, expect.anything())
 
     mockApi.post.mockClear()
-    serve({roundno: 1}, {roundno: 1, player1: 2, player2: 1})
+    serve({}, {player1: 2, player2: 1})
     const second = await load()
     let wrong: any
     await act(async () => { wrong = await second.result.current.addTrick(1, 'player3', 1) })
     expect(wrong.ok).toBe(false)
     expect(mockApi.post).not.toHaveBeenCalled()
+})
+
+test('a game that does not exist is reported, not left loading', async () => {
+    mockApi.get.mockRejectedValue({response: {status: 404}})
+    const hook = renderHook(() => useGameData(7))
+    await waitFor(() => expect(hook.result.current.loading).toBe(false))
+    expect(hook.result.current.problem).toBe('missing')
+})
+
+test('a server that cannot be reached is reported as such', async () => {
+    mockApi.get.mockRejectedValue(new Error('Network Error'))
+    const hook = renderHook(() => useGameData(7))
+    await waitFor(() => expect(hook.result.current.loading).toBe(false))
+    expect(hook.result.current.problem).toBe('unreachable')
 })

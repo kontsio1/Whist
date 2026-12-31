@@ -10,7 +10,7 @@ const mockHook = {
     playerCalls: [{roundno: 1, player1: 0, player2: 1, player3: 1}, {roundno: 2, player1: 0, player3: 1}],
     playerTricks: [{roundno: 1, player1: 0, player2: 1, player3: 0}],
     playerScores: [{roundno: 1, player1: 10, player2: 12, player3: 0}],
-    loading: false,
+    loading: false, problem: null as string | null, reload: jest.fn(),
     addCall: jest.fn(), addTrick: jest.fn(),
 }
 jest.mock("../../Utils/useGameData", () => ({useGameData: () => mockHook}))
@@ -92,4 +92,31 @@ test('Escape closes the picker and puts the focus back on the cell', () => {
     fireEvent.keyDown(document, {key: 'Escape'})
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(ann)
+})
+
+test('a save that fails shows the retry state, and Retry sends the same number again', async () => {
+    mockHook.addCall.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({ok: true})
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    screenUnderTest()
+    expect(screen.getByRole('status').textContent).toBe('Saved')
+    fireEvent.click(cell(/^Ben, round 2,/))
+    fireEvent.click(num('Call 0'))
+    expect(await screen.findByText(/Could not save that/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
+    await waitFor(() => expect(mockHook.addCall).toHaveBeenCalledTimes(2))
+    expect(mockHook.addCall).toHaveBeenLastCalledWith(2, 'player2', 0)
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'))
+})
+
+test('the title says Game over only when every round is played', () => {
+    screenUnderTest()
+    expect(screen.queryByText('Game over')).toBeNull()
+    expect(screen.getByText(/^Round 2 /)).toBeTruthy()
+})
+
+test('a game that is not found says so', () => {
+    mockHook.problem = 'missing'
+    screenUnderTest()
+    expect(screen.getByRole('alert').textContent).toMatch(/not found/)
+    mockHook.problem = null
 })

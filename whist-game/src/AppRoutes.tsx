@@ -7,6 +7,7 @@ import {GameScreen} from "./Component/GameScreen/GameScreen";
 import {Stats} from "./Component/EndGameScreen/Stats";
 import {AutoplayScreen} from "./Component/Autoplay/AutoplayScreen";
 import {EndGame} from "./Component/EndGameScreen/EndGame";
+import {GoToLatestGame} from "./Component/GoToLatestGame";
 
 export const AppRoutes =(props: any)=>{
     return (
@@ -15,7 +16,8 @@ export const AppRoutes =(props: any)=>{
             <Route path="*" element={<PageNotFound/>}/>
             <Route path="/rules" element={<Rules/>} />
             <Route path="/setup" element={<GameSetup/>} />
-            <Route path="/game" element={<GameScreen/>} />
+            <Route path="/game" element={<GoToLatestGame screen="game"/>} />
+            <Route path="/game/:gameId" element={<GameScreen/>} />
             <Route path="/autoplay" element={<AutoplayScreen/>} />
             <Route path="/endGame" element={<EndGame/>} />
             <Route path="/stats/:player?" element={<Stats/>} />
