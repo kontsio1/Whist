@@ -7,6 +7,8 @@ export const TAP_SLOP = 10
 const INTERACTIVE = 'button, a, input, select, textarea, [data-no-advance]'
 // a press that starts on one of these is no gesture at all (not even a swipe back): the settings menu
 const NO_GESTURE = '[data-no-gesture]'
+// while this is on screen (the open settings panel) a press only closes it, so it is no gesture either
+const BLOCKS_GESTURES = '[data-blocks-gestures]'
 
 export type Gesture = 'swipe-back' | 'tap' | 'none'
 
@@ -21,17 +23,19 @@ export const classifyGesture = (dx: number, dy: number, onInteractive: boolean,
 
 // One finger (or mouse) on the stage. Buttons keep their own taps.
 export const useStageGestures = (onTap: () => void, onSwipeBack: () => void) => {
-    const start = useRef<{x: number, y: number} | null>(null)
+    const start = useRef<{x: number, y: number, ignore: boolean} | null>(null)
 
     return {
         onPointerDown: (e: PointerEvent) => {
-            start.current = {x: e.clientX, y: e.clientY}
+            // decided where the press starts: the document listener that closes the menu runs after this one
+            const target = e.target as HTMLElement
+            start.current = {x: e.clientX, y: e.clientY, ignore: !!target.closest(NO_GESTURE) || !!document.querySelector(BLOCKS_GESTURES)}
         },
         onPointerUp: (e: PointerEvent) => {
             const from = start.current
             start.current = null
             if (!from) return
-            if ((e.target as HTMLElement).closest(NO_GESTURE)) return
+            if (from.ignore) return
             const gesture = classifyGesture(e.clientX - from.x, e.clientY - from.y, !!(e.target as HTMLElement).closest(INTERACTIVE))
             if (gesture === 'swipe-back') onSwipeBack()
             else if (gesture === 'tap') onTap()

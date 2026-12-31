@@ -45,7 +45,7 @@ export const SettingsMenu = ({className = ''}: { className?: string }) => {
                 </svg>
             </button>
             {open && (
-                <div className={'smPanel'} id={panelId} role={'group'} aria-label={'Settings'}>
+                <div className={'smPanel'} id={panelId} role={'group'} aria-label={'Settings'} data-blocks-gestures>
                     <fieldset className={'smRow'}>
                         <legend>Theme</legend>
                         {THEMES.map(t => (

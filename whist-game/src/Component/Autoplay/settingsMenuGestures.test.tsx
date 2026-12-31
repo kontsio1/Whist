@@ -27,8 +27,14 @@ describe('the settings menu inside the Autoplay stage', () => {
         return {onTap, onSwipeBack}
     }
 
-    it('a tap on empty space still moves the game on (control)', () => {
+    it('with the menu open, a tap outside only closes it; with it closed, a tap moves the game on', () => {
         const {onTap} = setup()
+        // the menu closes on a document pointerdown, as in the browser
+        const away = () => { press(screen.getByText('empty space'), 'pointerDown', 5); fireEvent.pointerDown(document.body) }
+        away()
+        press(screen.getByText('empty space'), 'pointerUp', 5)
+        expect(screen.queryByRole('group', {name: 'Settings'})).not.toBeInTheDocument()
+        expect(onTap).not.toHaveBeenCalled()
         tap(screen.getByText('empty space'))
         expect(onTap).toHaveBeenCalledTimes(1)
     })
@@ -46,6 +52,16 @@ describe('the settings menu inside the Autoplay stage', () => {
         swipe(screen.getByText('Use my device setting'))
         swipe(screen.getByRole('button', {name: 'Settings'}))
         expect(onSwipeBack).not.toHaveBeenCalled()
+        // a drag that starts on the panel and ends on the stage is no swipe either
+        press(screen.getByText('Dark'), 'pointerDown', 200); press(screen.getByText('empty space'), 'pointerUp', 20)
+        expect(onSwipeBack).not.toHaveBeenCalled()
+    })
+})
+
+describe('the menu closed again', () => {
+    it('a swipe on empty space goes back a step', () => {
+        const onSwipeBack = jest.fn()
+        render(<Stage onTap={jest.fn()} onSwipeBack={onSwipeBack}/>)
         swipe(screen.getByText('empty space'))
         expect(onSwipeBack).toHaveBeenCalledTimes(1)
     })
