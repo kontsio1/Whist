@@ -62,7 +62,7 @@ test('the place for Edit and Delete game is reserved and empty', async () => {
 
 test('resuming an abandoned game with no other game in progress goes straight to the game screen', async () => {
     mockGame.mockResolvedValue(detail('abandoned'))
-    mockGames.mockResolvedValue({total: 1, games: [{id: 4, status: 'abandoned'}]})
+    mockGames.mockResolvedValue({total: 0, games: []})
     mockResume.mockResolvedValue(detail('in_progress'))
     renderAt()
     fireEvent.click(await screen.findByRole('button', {name: 'Resume'}))
@@ -85,6 +85,15 @@ test('resuming while another game is in progress asks first and says it is kept 
     expect(mockResume).toHaveBeenCalledWith(4)
 })
 
+test('the game in progress is looked up by status, not taken to be the newest game (resuming an old game makes it the live one)', async () => {
+    mockGame.mockResolvedValue(detail('abandoned'))
+    mockGames.mockResolvedValue({total: 1, games: [{id: 2, status: 'in_progress'}]}) // older than game 4
+    renderAt()
+    fireEvent.click(await screen.findByRole('button', {name: 'Resume'}))
+    expect(await screen.findByRole('alertdialog')).toBeTruthy()
+    expect(mockGames).toHaveBeenCalledWith(1, 0, 'in_progress')
+})
+
 test('cancelling the sheet changes nothing', async () => {
     mockGame.mockResolvedValue(detail('abandoned'))
     mockGames.mockResolvedValue({total: 2, games: [{id: 9, status: 'in_progress'}]})
@@ -97,7 +106,7 @@ test('cancelling the sheet changes nothing', async () => {
 
 test('Rematch starts a new game with the same players, the first deal one seat on, and opens it', async () => {
     mockGame.mockResolvedValue(detail('finished'))
-    mockGames.mockResolvedValue({total: 1, games: [{id: 4, status: 'finished'}]})
+    mockGames.mockResolvedValue({total: 0, games: []})
     mockCreate.mockResolvedValue({id: 20})
     renderAt()
     fireEvent.click(await screen.findByRole('button', {name: 'Rematch'}))

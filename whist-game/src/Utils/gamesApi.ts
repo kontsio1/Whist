@@ -49,12 +49,14 @@ export const getPlayers = async (): Promise<Player[]> => (await api.get<Player[]
 /** The player with this name (any case, extra spaces), created when new. */
 export const createPlayer = async (name: string): Promise<Player> => (await api.post<Player>('/players', {name}, REQUEST)).data
 
-export const getGames = async (limit = 20, offset = 0) =>
-    (await api.get<{ total: number, games: GameSummary[] }>('/games', {...REQUEST, params: {limit, offset}})).data
+/** One page of games, newest first; `status` keeps only games in that state. */
+export const getGames = async (limit = 20, offset = 0, status?: GameStatus) =>
+    (await api.get<{ total: number, games: GameSummary[] }>('/games', {...REQUEST, params: {limit, offset, status}})).data
 
-/** The newest game, or null when the server has none. A new game is always the newest, so this is the game in
- *  progress, or (when none is) the one that finished last. */
-export const getLatestGame = async (): Promise<GameSummary | null> => (await getGames(1)).games[0] ?? null
+/** The game in progress, or the newest game when none is: the one that finished last, or was abandoned last. Resuming an
+ *  old game makes it the game in progress, so the game in progress is not always the newest one. */
+export const getLatestGame = async (): Promise<GameSummary | null> =>
+    (await getGames(1, 0, 'in_progress')).games[0] ?? (await getGames(1)).games[0] ?? null
 
 export const getGame = async (id: number): Promise<GameDetail> => (await api.get<GameDetail>(`/games/${id}`, REQUEST)).data
 

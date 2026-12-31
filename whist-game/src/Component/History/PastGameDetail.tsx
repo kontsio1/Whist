@@ -103,12 +103,12 @@ export const PastGameDetail = () => {
         }
     }, [navigate])
 
-    // another game in progress is kept as abandoned: say so first (the newest game is the one in progress, when there is one)
+    // another game in progress is kept as abandoned: say so first
     const start = async (kind: 'resume' | 'rematch', game: GameDetail) => {
         setFailed(null)
         try {
-            const newest = (await getGames(1)).games[0]
-            if (newest && newest.status === 'in_progress' && newest.id !== game.id) setAsking(kind)
+            const live = (await getGames(1, 0, 'in_progress')).games[0]
+            if (live && live.id !== game.id) setAsking(kind)
             else await act(kind, game)
         } catch (e) {
             console.error(e)

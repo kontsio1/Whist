@@ -29,10 +29,10 @@ const detail = {
 const serve = (games: object[]) => (api.get as jest.Mock).mockImplementation((url: string) =>
     Promise.resolve({data: url === '/games' ? {total: games.length, games} : detail}))
 
-test('the newest game on the server is the saved game', async () => {
+test('the game in progress is the saved game', async () => {
     serve([{id: 5}])
     expect(await loadSavedGame()).toMatchObject({names: ['Ann', 'Ben'], totals: [12, 10], id: 5, round: 2, cards: 2, finished: false})
-    expect(api.get).toHaveBeenCalledWith('/games', expect.objectContaining({params: {limit: 1, offset: 0}}))
+    expect(api.get).toHaveBeenCalledWith('/games', expect.objectContaining({params: {limit: 1, offset: 0, status: 'in_progress'}}))
 })
 
 test('a server with no game has no saved game', async () => {

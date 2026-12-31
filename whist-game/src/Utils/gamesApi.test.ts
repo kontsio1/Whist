@@ -41,3 +41,18 @@ test('resumeGame posts to the resume endpoint of that game and answers with the 
     expect(await resumeGame(5)).toEqual({id: 5, status: 'in_progress'})
     expect(api.post.mock.calls[0][0]).toBe('/games/5/resume')
 })
+
+test('the latest game is the one in progress even when it is an older one, else the newest game', async () => {
+    const api = require('../api').default
+    const {getLatestGame} = require('./gamesApi')
+    api.get = jest.fn()
+        .mockResolvedValueOnce({data: {total: 1, games: [{id: 2, status: 'in_progress'}]}})
+    expect((await getLatestGame()).id).toBe(2)
+    expect(api.get.mock.calls[0][1].params).toEqual({limit: 1, offset: 0, status: 'in_progress'})
+    api.get = jest.fn()
+        .mockResolvedValueOnce({data: {total: 0, games: []}})
+        .mockResolvedValueOnce({data: {total: 3, games: [{id: 9, status: 'abandoned'}]}})
+    expect((await getLatestGame()).id).toBe(9)
+    api.get = jest.fn().mockResolvedValue({data: {total: 0, games: []}})
+    expect(await getLatestGame()).toBeNull()
+})
