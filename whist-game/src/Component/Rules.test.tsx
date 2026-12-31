@@ -30,6 +30,14 @@ test('Next and Back walk the five cards, and the last button is Start a game, wh
     expect(screen.getByText('game setup')).toBeTruthy()
 })
 
+test('a step change moves focus to the new heading', () => {
+    renderRules()
+    fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+    expect(document.activeElement).toBe(screen.getByRole('heading', {name: TEXT.steps[1].title}))
+    fireEvent.click(screen.getByRole('button', {name: 'Back'}))
+    expect(document.activeElement).toBe(screen.getByRole('heading', {name: TEXT.steps[0].title}))
+})
+
 test('shows the confirmed card-play rules, the blocked call and the points, and none of the old partnership text', () => {
     renderRules()
     fireEvent.click(screen.getByRole('button', {name: 'Next'}))

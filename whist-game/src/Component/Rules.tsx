@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {cardsInRound} from "./GameScreen/gameSheet";
 import {CHART_PLAYERS, EXAMPLES, TEXT, TRUMP_SUIT, calls, chartPeak, chartRounds} from "./Rules/rulesText";
@@ -69,6 +69,11 @@ const ART = [Fan, Chart, Calls, Trick, Points]
 
 export const Rules = () => {
     const [at, setAt] = useState(0)
+    const heading = useRef<HTMLHeadingElement>(null)
+    const moved = useRef(false)
+    // a step change moves focus to the new heading, so keyboard and screen-reader users keep their place
+    // (the focused button may be replaced or disabled by the step change)
+    useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true }, [at])
     const last = TEXT.steps.length - 1
     const {title, body} = TEXT.steps[at]
     const Art = ART[at]
@@ -79,9 +84,9 @@ export const Rules = () => {
                  aria-valuetext={TEXT.progress(at + 1, TEXT.steps.length)}>
                 {TEXT.steps.map((_, i) => <b key={i} className={i <= at ? 'on' : ''}/>)}
             </div>
-            <section className={'slide'} key={at} aria-live={'polite'}>
+            <section className={'slide'} key={at}>
                 <Art/>
-                <h2>{title}</h2>
+                <h2 ref={heading} tabIndex={-1}>{title}</h2>
                 <p>{body}</p>
             </section>
             <div className={'nav'}>

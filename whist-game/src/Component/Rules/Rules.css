@@ -8,6 +8,7 @@
 .rules p { font-size: 14px; line-height: 1.5; margin: 0; }
 .rules .muted { color: var(--muted); font-size: 12px; }
 .rules h2 { font: 700 21px/1.25 var(--head); color: var(--accent); margin: 0; }
+.rules h2:focus { outline: none; }
 .rules button, .rules a.go { font: inherit; cursor: pointer; touch-action: manipulation; }
 .rules button { color: inherit; }
 .rules button:focus-visible, .rules a.go:focus-visible { outline: 3px solid var(--a2); outline-offset: 2px; }

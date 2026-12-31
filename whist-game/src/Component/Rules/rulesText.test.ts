@@ -39,6 +39,7 @@ test('only a round that deals all 52 cards has no trumps: with 2 or 4 players, n
 
 test('the card-play text states the confirmed rules', () => {
     const play = TEXT.steps[3].body
+    expect(play).toMatch(/One 52-card deck/)
     expect(play).toMatch(/random card is turned up to set trumps/)
     expect(play).toMatch(/Follow suit if you can; if not, play any card/)
     expect(play).toMatch(/every card is dealt, that round has no trumps/)

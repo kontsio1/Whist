@@ -16,7 +16,7 @@ export const CALL_CARDS = 5
 export const CALLS_BEFORE_DEALER = [2, 1, 1]
 export const calls = () => ({cards: CALL_CARDS, before: CALLS_BEFORE_DEALER, blocked: forbiddenCall(CALL_CARDS, CALLS_BEFORE_DEALER)})
 
-// Card 4: the turned-up card sets the trump suit, unless every card is dealt (then there is no card to turn up).
+// Card 4 (noTrumps is the fact the card's last sentence states; the page itself only shows the text, so a test checks it): the turned-up card sets the trump suit, unless every card is dealt (then there is no card to turn up).
 export const noTrumps = (players: number): boolean => chartPeak(players) * players === 52
 export const TRUMP_SUIT = '♥'
 
@@ -38,7 +38,7 @@ export const TEXT = {
         },
         {
             title: 'Up the hill and down',
-            body: 'Round 1 has one card each. Cards go up one a round, then back down. Shown: 4 players.',
+            body: `Round 1 has one card each. Cards go up one a round, then back down. Shown: ${CHART_PLAYERS} players.`,
         },
         {
             title: 'Make your call',
@@ -46,7 +46,7 @@ export const TEXT = {
         },
         {
             title: 'Play the trick',
-            body: `Each round a random card is turned up to set trumps (here ${TRUMP_SUIT}). Follow suit if you can; if not, play any card. A trump beats the suit led. If every card is dealt, that round has no trumps.`,
+            body: `One 52-card deck. Each round a random card is turned up to set trumps (here ${TRUMP_SUIT}). Follow suit if you can; if not, play any card. A trump beats the suit led. If every card is dealt, that round has no trumps.`,
         },
         {
             title: 'Count the points',
