@@ -85,9 +85,9 @@ export const Rules = () => {
                 <p>{body}</p>
             </section>
             <div className={'nav'}>
-                <button className={'ghost'} onClick={() => setAt(at - 1)} disabled={at === 0}>{TEXT.back}</button>
+                <button className={'ghost'} onClick={() => setAt(a => a - 1)} disabled={at === 0}>{TEXT.back}</button>
                 {at < last
-                    ? <button className={'go'} onClick={() => setAt(at + 1)}>{TEXT.next}</button>
+                    ? <button className={'go'} onClick={() => setAt(a => a + 1)}>{TEXT.next}</button>
                     : <Link className={'go'} to={'/setup'}>{TEXT.start}</Link>}
             </div>
         </main>
