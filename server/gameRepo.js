@@ -291,7 +291,7 @@ async function getPlayerGameStats(gameId, playerId) {
 }
 
 module.exports = {
-    withTransaction, listPlayers, getPlayer, createPlayer, renamePlayer, findOrCreatePlayer,
+    NEW_GAME_LOCK, withTransaction, listPlayers, getPlayer, createPlayer, renamePlayer, findOrCreatePlayer,
     createGame, gameExists, seatsOf, writeEntry,
     getGame, listGames, getGameStats, getPlayerGameStats,
 }

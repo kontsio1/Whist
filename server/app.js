@@ -36,6 +36,7 @@ app.post('/games', games.postGame)
 app.get('/games/:id', games.getGame)
 app.post('/games/:id/call', games.postGameCall)
 app.post('/games/:id/trick', games.postGameTrick)
+app.use(require('./resumeRoutes')) // POST /games/:id/resume
 app.get('/games/:id/stats', games.getGameStats)
 app.get('/games/:id/players/:playerId/stats', games.getPlayerGameStats)
 
