@@ -41,7 +41,7 @@
 .scr .brand { flex: 0 0 auto; padding: 22px 14px 4px; text-align: center; }
 .scr .brand h2 { font-size: 30px; color: var(--accent); }
 .scr .resume { background: linear-gradient(160deg, var(--hero-1), var(--hero-2)); color: var(--on-fill); border-radius: 22px; padding: 14px; }
-.scr .resume small { color: var(--mint); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.scr .resume small { color: var(--hero-soft); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .scr .resume h3 { font-family: var(--head); margin: 4px 0 8px; font-size: 19px; }
 .scr .resume .li { min-height: 38px; }
 .scr .resume .num { color: var(--on-fill); }

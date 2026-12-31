@@ -15,7 +15,7 @@ import "./stats.css";
 const SHOW_SKILL_SHAPE = true
 
 const tabStyle = {
-    minH: '44px', borderRadius: '11px', fontWeight: 'bold', fontSize: '14px', color: 'var(--muted)',
+    minH: '44px', borderRadius: '11px', fontWeight: 'bold', fontSize: '14px', color: 'var(--muted-2)',
     _selected: {bg: 'var(--surface)', color: 'var(--accent)', boxShadow: '0 2px 8px -3px rgba(16,11,0,.35)'},
     _focusVisible: {boxShadow: '0 0 0 3px var(--accent-2)'},
 }

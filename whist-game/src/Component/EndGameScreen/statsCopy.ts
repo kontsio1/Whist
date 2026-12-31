@@ -34,7 +34,7 @@ export const AWARD_COPY: Record<AwardId, AwardCopy> = {
         detail: a => `Missed the call by just one, ${times(a.value)}`,
     },
     bestRound: {
-        icon: '\u26A1', title: 'Best round', gradient: 'linear-gradient(135deg,#5b45a8,#7a62c9)',
+        icon: '\u26A1', title: 'Best round', gradient: 'linear-gradient(135deg,#5b45a8,#7560c2)',
         detail: a => `${a.value} points in round ${a.round}`,
     },
 }

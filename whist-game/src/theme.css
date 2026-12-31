@@ -68,9 +68,10 @@
   --scrim: rgba(16, 11, 0, .55);
 
   /* the teal bands (Resume card, winner hero) and the lavender avatar */
-  --hero-1: #07807c;
+  --hero-1: #067a76;
   --hero-2: #046865;
   --hero-3: #033f3d;
+  --hero-soft: #e3faf2;        /* small text on a teal band: pale mint, 4.5:1 or more on every stop */
   --av-lav: #dcccff;
   --on-av-lav: #100b00;
 
@@ -79,7 +80,7 @@
   --bar-end: #e5d9f7;
 
   /* one colour per seat (white initials) and per chart player (the label on top is --on-cN) */
-  --s1: #046865; --s2: #694873; --s3: #2e8f77; --s4: #7a62c9; --s5: #9c5b17; --s6: #3d2f33;
+  --s1: #046865; --s2: #694873; --s3: #277d69; --s4: #7a62c9; --s5: #9c5b17; --s6: #3d2f33;
   --c1: #046865; --c2: #694873; --c3: #2e9c7f; --c4: #8a6fd0; --c5: #b7791f; --c6: #2b6cb0;
   --on-c1: #ffffff; --on-c2: #ffffff; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #ffffff; --on-c6: #ffffff;
   --anon: #94a3b8;
@@ -147,6 +148,7 @@
   --hero-1: #0c6a66;
   --hero-2: #0a5a56;
   --hero-3: #07423f;
+  --hero-soft: #e3faf2;
   --av-lav: #a693f5;
   --on-av-lav: #100b00;
 

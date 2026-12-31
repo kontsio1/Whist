@@ -31,9 +31,9 @@
 .scr .grid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; overscroll-behavior: contain; }
 .scr .grid .gr { flex: 0 0 34px; }
 .scr .rn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--head); font-weight: 700; color: var(--accent-2); font-size: 13px; line-height: 1.05; }
-.scr .rn small { font-size: 8.5px; color: var(--muted); font-weight: 400; }
+.scr .rn small { font-size: 8.5px; color: var(--muted-2); font-weight: 400; }
 .scr .c { position: relative; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--head); font-weight: 700; font-size: 13px; background: var(--cell); min-width: 0; white-space: nowrap; }
-.scr .c small { font-size: 9px; font-weight: 400; color: var(--muted); }
+.scr .c small { font-size: 9px; font-weight: 400; color: var(--muted-2); }
 .scr .c.hit { background: var(--hit-bg); color: var(--accent); }
 .scr .c.miss { background: var(--surface-2); color: var(--muted-2); }
 .scr .c.d::before { content: ""; position: absolute; top: 3px; left: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
@@ -41,7 +41,7 @@
 .scr .tot div { text-align: center; font-family: var(--head); font-weight: 700; color: var(--accent); font-size: 16px; border-radius: 9px; padding: 3px 0; }
 .scr .tot div small { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
 .scr .tot div.w { background: var(--accent-fill); color: var(--on-fill); }
-.scr .tot div.w small { color: var(--mint); }
+.scr .tot div.w small { color: var(--on-fill); }
 .scr .pgFoot { border-top: 1px solid var(--line); background: var(--surface); gap: 6px; }
 /* Reserved for Edit and Delete game (task c): empty on purpose, so adding them moves nothing else. */
 .scr .pgManage:empty { display: none; }
@@ -59,7 +59,7 @@
 .hist .hTitle b { display: block; font-family: var(--head); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hist .hTitle span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hist .hSeg { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 14px 0; background: var(--surface-2); border-radius: 12px; padding: 3px; }
-.hist .hSeg a, .hist .hSeg button { height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted); text-decoration: none; }
+.hist .hSeg a, .hist .hSeg button { height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted-2); text-decoration: none; }
 .hist .hSeg .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 11, 0, .15); }
 .hist .hCard { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
 .hist .hRow { display: flex; align-items: center; gap: 10px; min-height: 52px; }
@@ -105,9 +105,9 @@
 /* a game's rounds (the temporary list until the past-game detail takes over) */
 .hist .gRow { display: grid; grid-template-columns: 44px repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; align-items: stretch; }
 .hist .gRow .rn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--head); font-weight: 700; color: var(--accent-2); font-size: 13px; }
-.hist .gRow .rn small { font-size: 8.5px; color: var(--muted); font-weight: 400; }
+.hist .gRow .rn small { font-size: 8.5px; color: var(--muted-2); font-weight: 400; }
 .hist .gRow .c { min-height: 36px; border-radius: 8px; background: var(--cell); font-family: var(--head); font-weight: 700; font-size: 13px; }
-.hist .gRow .c small { font-weight: 400; color: var(--muted); font-size: 9px; margin-left: 3px; }
+.hist .gRow .c small { font-weight: 400; color: var(--muted-2); font-size: 9px; margin-left: 3px; }
 
 /* the sheets (a bottom sheet on a dark scrim; the sheet box itself comes from screens.css) */
 .sheetBox .sec { background: var(--surface); border: 1.5px solid var(--line); color: var(--text); }
