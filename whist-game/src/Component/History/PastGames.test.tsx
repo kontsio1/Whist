@@ -54,6 +54,16 @@ test('Show more asks for the next page from where the list ends and says how man
     expect(screen.queryByRole('button', {name: /Show/})).toBeNull()
 })
 
+test('a game made while paging does not appear twice', async () => {
+    const page1 = Array.from({length: 10}, (_, i) => summary(25 - i))
+    mockGet.mockResolvedValueOnce({total: 16, games: page1})
+        .mockResolvedValueOnce({total: 16, games: [summary(16), ...Array.from({length: 5}, (_, i) => summary(15 - i))]})
+    renderList()
+    fireEvent.click(await screen.findByRole('button', {name: 'Show 6 more'}))
+    await screen.findByText('15 of 16 shown')
+    expect(screen.getAllByRole('link', {name: /Ann, Ben/})).toHaveLength(15)
+})
+
 test('a failed "show more" keeps the games and offers another try', async () => {
     mockGet.mockResolvedValueOnce({total: 15, games: Array.from({length: 10}, (_, i) => summary(25 - i))}).mockRejectedValueOnce(new Error('down'))
     renderList()

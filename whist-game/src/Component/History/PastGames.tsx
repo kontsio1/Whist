@@ -24,11 +24,11 @@ const usePastGames = () => {
             const page = await getGames(PAGE, first ? 0 : loaded.current)
             if (!alive.current) return
             loaded.current = (first ? 0 : loaded.current) + page.games.length
-            setGames(prev => first ? page.games : [...prev, ...page.games])
+            setGames(prev => first ? page.games : [...prev, ...page.games.filter(g => !prev.some(p => p.id === g.id))]) // a game made meanwhile can shift the pages
             setTotal(page.total)
             setState('ready'); setMore('idle')
         } catch (e) {
-            console.log('Could not load the past games', e)
+            console.error('Could not load the past games', e)
             if (!alive.current) return
             if (first) setState('error'); else setMore('error')
         }

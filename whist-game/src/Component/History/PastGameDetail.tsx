@@ -1,10 +1,10 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
-import {Modal, ModalContent, ModalOverlay} from "@chakra-ui/react";
 import {createGame, GameDetail, getGame, getGames, resumeGame} from "../../Utils/gamesApi";
 import {LoadProblem, problemOf, useGameId} from "../../Utils/useGameId";
 import {dateText, rematchDealerSeat, resultText, roundsPlayedIn, STATUS_LABEL} from "../../Utils/pastGames";
 import {ranks} from "../GameScreen/gameSheet";
+import {ReplaceGameSheet} from "../ReplaceGameSheet";
 import {SeatAvatar} from "../screenParts";
 import "../screens.css";
 import "./history.css";
@@ -56,20 +56,6 @@ const Scoresheet = ({game}: { game: GameDetail }) => {
     )
 }
 
-/** "Keep it as abandoned" sheet: another game is in progress and this action replaces it. */
-const KeepSheet = ({title, text, action, onGo, onCancel}: { title: string, text: string, action: string, onGo: () => void, onCancel: () => void }) => (
-    <Modal isOpen onClose={onCancel} isCentered={false}>
-        <ModalOverlay bg={'rgba(16,11,0,.55)'}/>
-        <ModalContent className={'sheetBox'} role={'alertdialog'} aria-labelledby={'keepTitle'} aria-describedby={'keepText'}
-                      sx={{position: 'fixed', top: 'auto', bottom: 0, left: 0, right: 0, m: '0 auto', w: '100%', maxW: '30rem', borderRadius: '22px 22px 0 0', boxShadow: 'none', p: '16px'}}>
-            <h2 id={'keepTitle'}>{title}</h2>
-            <p id={'keepText'} className={'sub'}>{text}</p>
-            <button className={'btn pri'} onClick={onGo}>{action}</button>
-            <button className={'btn sec'} onClick={onCancel}>Cancel</button>
-        </ModalContent>
-    </Modal>
-)
-
 /** One past game: its scoresheet (a finished game opens on it with the winner highlighted), Resume for an unfinished
  *  game, Rematch for a finished one. */
 export const PastGameDetail = () => {
@@ -105,14 +91,16 @@ export const PastGameDetail = () => {
 
     // another game in progress is kept as abandoned: say so first
     const start = async (kind: 'resume' | 'rematch', game: GameDetail) => {
-        setFailed(null)
+        if (busy) return // a second tap while the first is still working must not start a second game
+        setFailed(null); setBusy(true)
         try {
             const live = (await getGames(1, 0, 'in_progress')).games[0]
-            if (live && live.id !== game.id) setAsking(kind)
+            if (live && live.id !== game.id) { setAsking(kind); setBusy(false) }
             else await act(kind, game)
         } catch (e) {
             console.error(e)
             setFailed('Could not reach the server. Try again.')
+            setBusy(false)
         }
     }
 
@@ -157,13 +145,12 @@ export const PastGameDetail = () => {
                 {/* Reserved for task c (Edit, Delete game): the place is here, below Resume or Rematch, with no behaviour yet. */}
                 <div className={'pgManage'} data-slot={'game-management'}/>
             </div>
-            {asking && (
-                <KeepSheet
-                    title={asking === 'resume' ? 'Resume this game?' : 'Start the rematch?'}
-                    text={`${asking === 'resume' ? `It continues at round ${roundsPlayedIn(game) + 1} of ${game.rounds.length}. ` : ''}The game in progress is kept as abandoned. Nothing is erased.`}
-                    action={asking === 'resume' ? 'Resume this game' : 'Start the rematch'}
-                    onGo={() => act(asking, game)} onCancel={() => setAsking(null)}/>
-            )}
+            <ReplaceGameSheet
+                open={asking !== null} game={null}
+                title={asking === 'rematch' ? 'Start the rematch?' : 'Resume this game?'}
+                text={`${asking === 'resume' ? `It continues at round ${roundsPlayedIn(game) + 1} of ${game.rounds.length}. ` : ''}The game in progress is kept as abandoned. Nothing is erased.`}
+                backLabel={'Cancel'} startLabel={asking === 'rematch' ? 'Start the rematch' : 'Resume this game'}
+                onBack={() => setAsking(null)} onStart={() => asking && act(asking, game)}/>
         </main>
     )
 }

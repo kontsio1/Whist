@@ -104,6 +104,17 @@ test('cancelling the sheet changes nothing', async () => {
     expect(mockResume).not.toHaveBeenCalled()
 })
 
+test('tapping Rematch twice starts one game, not two', async () => {
+    mockGame.mockResolvedValue(detail('finished'))
+    mockGames.mockResolvedValue({total: 0, games: []})
+    mockCreate.mockResolvedValue({id: 20})
+    renderAt()
+    const button = await screen.findByRole('button', {name: 'Rematch'})
+    fireEvent.click(button); fireEvent.click(button)
+    await waitFor(() => expect(screen.getByTestId('at').textContent).toBe('/game/20'))
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+})
+
 test('Rematch starts a new game with the same players, the first deal one seat on, and opens it', async () => {
     mockGame.mockResolvedValue(detail('finished'))
     mockGames.mockResolvedValue({total: 0, games: []})
