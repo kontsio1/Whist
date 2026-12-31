@@ -1,0 +1,48 @@
+/* Past games and the past-game detail, from the approved design "Whist - Past games". Builds on the shared start-screen
+   styles (screens.css): the same colours, buttons, avatars and sheets. */
+.scr .pgBar { flex: 0 0 auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 6px 6px 4px; }
+.scr .ib { width: 44px; height: 44px; font-size: 26px; border-radius: 12px; display: grid; place-items: center; color: var(--text); text-decoration: none; }
+.scr .ttl { text-align: center; min-width: 0; }
+.scr .ttl b { display: block; font-family: var(--head); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr .ttl span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 15px; }
+
+.scr .pgCard { display: block; width: 100%; text-align: left; margin-bottom: 8px; color: inherit; text-decoration: none; }
+.scr .l1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.scr .pill { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.scr .pill.in_progress { background: var(--teal); color: #fff; }
+.scr .pill.abandoned { background: #fdf0dc; color: #8a5a12; }
+.scr .pill.finished { background: #e7edf4; color: #475569; }
+.scr .res { font-family: var(--head); font-weight: 700; font-size: 15px; margin: 5px 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+.scr .res span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.scr .stack { display: flex; flex: 0 0 auto; }
+.scr .stack .av { margin-right: -6px; width: 28px; height: 28px; }
+.scr .names { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-left: 8px; }
+.scr .more { text-align: center; font-size: 12px; color: var(--muted); padding: 6px 2px; }
+.scr .scroll > .btn.sec { margin-top: 2px; }
+.scr .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 30px; color: var(--muted); font-size: 13.5px; }
+.scr .empty b { font-family: var(--head); color: var(--text); font-size: 16px; }
+
+/* the scoresheet: names and totals stay put, only the rounds scroll */
+.scr .gr { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 1fr)); gap: 3px; padding: 0 6px; }
+.scr .ph { flex: 0 0 auto; padding-bottom: 4px; }
+.scr .pl { min-height: 46px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; }
+.scr .pl span:last-child { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr .grid { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; overscroll-behavior: contain; }
+.scr .grid .gr { flex: 0 0 34px; }
+.scr .rn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--head); font-weight: 700; color: var(--purple); font-size: 13px; line-height: 1.05; }
+.scr .rn small { font-size: 8.5px; color: var(--muted); font-weight: 400; }
+.scr .c { position: relative; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--head); font-weight: 700; font-size: 13px; background: #fbfcfd; min-width: 0; white-space: nowrap; }
+.scr .c small { font-size: 9px; font-weight: 400; color: var(--muted); }
+.scr .c.hit { background: #cdeee3; color: var(--teal); }
+.scr .c.miss { background: #edf0f4; color: #475569; }
+.scr .c.d::before { content: ""; position: absolute; top: 3px; left: 3px; width: 5px; height: 5px; border-radius: 50%; background: #b7791f; }
+.scr .tot { flex: 0 0 auto; border-top: 2px solid var(--line); padding-top: 5px; padding-bottom: 5px; background: #fff; }
+.scr .tot div { text-align: center; font-family: var(--head); font-weight: 700; color: var(--teal); font-size: 16px; border-radius: 9px; padding: 3px 0; }
+.scr .tot div small { display: block; font-size: 9px; color: var(--muted); font-weight: 400; }
+.scr .tot div.w { background: var(--teal); color: #fff; }
+.scr .tot div.w small { color: var(--mint); }
+.scr .pgFoot { border-top: 1px solid var(--line); background: #fff; gap: 6px; }
+/* Reserved for Edit and Delete game (task c): empty on purpose, so adding them moves nothing else. */
+.scr .pgManage:empty { display: none; }
+.scr .pgManage { display: flex; flex-direction: column; gap: 6px; }

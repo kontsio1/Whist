@@ -9,6 +9,8 @@ import {Stats} from "./Component/EndGameScreen/Stats";
 import {AutoplayScreen} from "./Component/Autoplay/AutoplayScreen";
 import {EndGame} from "./Component/EndGameScreen/EndGame";
 import {GoToLatestGame} from "./Component/GoToLatestGame";
+import {PastGames} from "./Component/History/PastGames";
+import {PastGameDetail} from "./Component/History/PastGameDetail";
 
 /** Opens a screen afresh when the game in the address changes (a rematch goes from one game to the next). */
 const PerGame = ({children}: { children: React.ReactNode }) => <React.Fragment key={useParams().gameId}>{children}</React.Fragment>
@@ -28,6 +30,8 @@ export const AppRoutes =(props: any)=>{
             <Route path="/endGame/:gameId" element={<PerGame><EndGame/></PerGame>} />
             <Route path="/stats" element={<GoToLatestGame screen="stats"/>} />
             <Route path="/stats/:gameId/:player?" element={<Stats/>} />
+            <Route path="/history" element={<PastGames/>} />
+            <Route path="/history/:gameId" element={<PastGameDetail/>} />
         </Routes>
     )
 }

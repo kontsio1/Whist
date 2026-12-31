@@ -1,0 +1,97 @@
+import React, {useCallback, useEffect, useRef, useState} from "react";
+import {Link} from "react-router-dom";
+import {GameSummary, getGames} from "../../Utils/gamesApi";
+import {dateText, progressText, resultText, STATUS_LABEL} from "../../Utils/pastGames";
+import {SeatAvatar} from "../screenParts";
+import "../screens.css";
+import "./history.css";
+
+const PAGE = 10
+
+/** One page of games at a time, newest first: loading, failed (with Try again), or the games so far and how many there are. */
+const usePastGames = () => {
+    const [games, setGames] = useState<GameSummary[]>([])
+    const [total, setTotal] = useState(0)
+    const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+    const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle')
+    const loaded = useRef(0)
+    const alive = useRef(true)
+    useEffect(() => () => { alive.current = false }, [])
+
+    const load = useCallback(async (first: boolean) => {
+        if (first) setState('loading'); else setMore('loading')
+        try {
+            const page = await getGames(PAGE, first ? 0 : loaded.current)
+            if (!alive.current) return
+            loaded.current = (first ? 0 : loaded.current) + page.games.length
+            setGames(prev => first ? page.games : [...prev, ...page.games])
+            setTotal(page.total)
+            setState('ready'); setMore('idle')
+        } catch (e) {
+            console.log('Could not load the past games', e)
+            if (!alive.current) return
+            if (first) setState('error'); else setMore('error')
+        }
+    }, [])
+    useEffect(() => { load(true) }, [load])
+    return {games, total, state, more, retry: () => load(true), showMore: () => load(false)}
+}
+
+const GameCard = ({game}: { game: GameSummary }) => {
+    const result = resultText(game.status, game.players)
+    return (
+        <Link className={'card pgCard'} to={`/history/${game.id}`}>
+            <div className={'l1'}>
+                <span>{dateText(game.startedAt)} · {progressText(game)}</span>
+                <span className={`pill ${game.status}`}>{STATUS_LABEL[game.status]}</span>
+            </div>
+            <div className={'res'}>
+                <span>{result ? result.text : 'No rounds played'}</span>
+                {result && <span>{result.points}</span>}
+            </div>
+            <div className={'who'}>
+                <span className={'stack'}>{game.players.map(p => <SeatAvatar key={p.seat} name={p.name} seat={p.seat - 1} border={'2px solid #fff'}/>)}</span>
+                <span className={'names'}>{game.players.map(p => p.name).join(', ')}</span>
+            </div>
+        </Link>
+    )
+}
+
+/** The Past games list: every saved game, newest first, ten at a time. */
+export const PastGames = () => {
+    const {games, total, state, more, retry, showMore} = usePastGames()
+    return (
+        <main className={'scr'}>
+            <div className={'pgBar'}>
+                <Link to={'/'} className={'ib'} aria-label={'Back to start'}>&#8249;</Link>
+                <div className={'ttl'}><b>History</b><span>{state === 'ready' && total > 0 ? `${total} game${total === 1 ? '' : 's'}, newest first` : ''}</span></div>
+                <span/>
+            </div>
+            {state === 'loading' && <div className={'empty'} role={'status'} aria-busy>Loading your games…</div>}
+            {state === 'error' && (
+                <div className={'empty'} role={'alert'}>
+                    <b>Can’t load your games</b>Check your connection. Nothing is lost.
+                    <button className={'btn pri'} onClick={retry}>Try again</button>
+                </div>
+            )}
+            {state === 'ready' && games.length === 0 && (
+                <div className={'empty'}>
+                    <b>No games yet</b>Finished and unfinished games will show here.
+                    <Link className={'btn pri'} to={'/setup'}>Start a game</Link>
+                </div>
+            )}
+            {state === 'ready' && games.length > 0 && (
+                <div className={'scroll'}>
+                    {games.map(g => <GameCard key={g.id} game={g}/>)}
+                    {games.length < total && (
+                        <button className={'btn sec'} onClick={showMore} disabled={more === 'loading'}>
+                            {more === 'loading' ? 'Loading…' : `Show ${Math.min(PAGE, total - games.length)} more`}
+                        </button>
+                    )}
+                    {more === 'error' && <p className={'err'} role={'alert'}>Could not load more. Try again.</p>}
+                    <div className={'more'}>{games.length} of {total} shown</div>
+                </div>
+            )}
+        </main>
+    )
+}

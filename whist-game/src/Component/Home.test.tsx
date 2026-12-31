@@ -32,6 +32,7 @@ test('with a game in progress the card shows the round, the cards and the standi
     const resume = screen.getByRole('link', {name: 'Resume game'})
     expect(resume.getAttribute('href')).toBe('/game/12')
     expect(screen.getByRole('button', {name: 'New game'}).className).toContain('sec') // not the main button
+    expect(screen.getByRole('link', {name: 'Past games'}).getAttribute('href')).toBe('/history')
     expect(screen.getByRole('link', {name: 'Statistics'}).getAttribute('href')).toBe('/stats')
     expect(screen.getByRole('link', {name: 'Rules'}).getAttribute('href')).toBe('/rules')
 })
