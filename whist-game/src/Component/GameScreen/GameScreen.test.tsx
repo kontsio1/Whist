@@ -98,14 +98,15 @@ test('a save that fails shows the retry state, and Retry sends the same number a
     mockHook.addCall.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({ok: true})
     jest.spyOn(console, 'error').mockImplementation(() => {})
     screenUnderTest()
-    expect(screen.getByRole('status').textContent).toBe('Saved')
+    expect(screen.queryByText(/Saving|Saved/)).toBeNull()
     fireEvent.click(cell(/^Ben, round 2,/))
     fireEvent.click(num('Call 0'))
     expect(await screen.findByText(/Could not save that/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
     await waitFor(() => expect(mockHook.addCall).toHaveBeenCalledTimes(2))
     expect(mockHook.addCall).toHaveBeenLastCalledWith(2, 'player2', 0)
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'))
+    await waitFor(() => expect(screen.queryByText(/Could not save that/)).toBeNull())
+    expect(screen.queryByText(/Saving|Saved/)).toBeNull()
 })
 
 test('a failed save is not forgotten: no other cell opens until Retry has gone through', async () => {
@@ -119,7 +120,7 @@ test('a failed save is not forgotten: no other cell opens until Retry has gone t
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText(/Could not save that/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'))
+    await waitFor(() => expect(screen.queryByText(/Could not save that/)).toBeNull())
     fireEvent.click(cell(/^Ann, round 3,/))
     expect(screen.getByRole('dialog')).toBeTruthy()
 })
@@ -127,7 +128,35 @@ test('a failed save is not forgotten: no other cell opens until Retry has gone t
 test('the title says Game over only when every round is played', () => {
     screenUnderTest()
     expect(screen.queryByText('Game over')).toBeNull()
-    expect(screen.getByText(/^Round 2 /)).toBeTruthy()
+    expect(screen.getByText('Round 2')).toBeTruthy()
+})
+
+test('the title is only "Round N": no cards count, no dealer line, no next player, no settings button', () => {
+    screenUnderTest()
+    expect(document.querySelector('.gsTitle')?.textContent).toBe('Round 2')
+    expect(screen.queryByText(/deals|next:/)).toBeNull()
+    expect(screen.queryByRole('button', {name: 'Settings'})).toBeNull()
+})
+
+test('the first column shows the cards and the first two characters of the dealer, and no R1 labels', () => {
+    screenUnderTest()
+    const first = Array.from(document.querySelectorAll('.gsGrid .gsRn')).map(e => e.textContent)
+    expect(first).toEqual(['1An', '2Be', '3Cy', '2An'])
+    expect(screen.queryByText(/^R\d/)).toBeNull()
+})
+
+test('the dealer tag is two whole characters (Greek, accents) and nothing under the cards without a dealer', () => {
+    const saved = [mockHook.playerNames, mockHook.dealerAndCards] as const
+    mockHook.playerNames = [{id: 1, username: 'Μαρίλη'}, {id: 2, username: 'Éa'}, {id: 3, username: '😀😀x'}]
+    mockHook.dealerAndCards = [1, 2, 3].map((roundno) => ({roundno, cards: roundno, dealerplayer: String(roundno)}))
+    const view = screenUnderTest()
+    expect(Array.from(document.querySelectorAll('.gsGrid .gsRn')).map(e => e.textContent)).toEqual(['1Μα', '2Éa', '3😀😀'])
+    view.unmount()
+    mockHook.dealerAndCards = [1, 2].map((roundno) => ({roundno, cards: roundno, dealerplayer: null as unknown as string}))
+    screenUnderTest()
+    expect(Array.from(document.querySelectorAll('.gsGrid .gsRn')).map(e => e.textContent)).toEqual(['1', '2'])
+    expect(screen.getByText(/No dealer set/)).toBeTruthy()
+    ;[mockHook.playerNames, mockHook.dealerAndCards] = saved as unknown as [typeof mockHook.playerNames, typeof mockHook.dealerAndCards]
 })
 
 test('a game that is not found says so', () => {

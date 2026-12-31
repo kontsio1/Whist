@@ -14,16 +14,9 @@
 .gsIb svg { width: 21px; height: 21px; }
 .gsIb:disabled { opacity: .25; }
 .gsTitle { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
-/* with the settings button the bar has five buttons: a long title takes a second line instead of being cut */
 .gsTitle b { font-family: var(--head); font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.gsTitle span { font-size: 11.5px; color: var(--muted); display: block; } /* wraps: longer wording (Greek) must still show whose turn it is */
-.gsTitle em { font-style: normal; font-weight: 700; }
-/* four buttons in the bar: a little smaller on the narrowest phones so the title keeps its room */
-@media (max-width: 360px) {
-  .gsIb { width: 40px; flex-basis: 40px; }
-  .gsBar { padding: 4px 2px; gap: 0; }
-  .gsTitle b { font-size: 13px; }
-}
+.gsTitle span { font-size: 11.5px; color: var(--muted); display: block; }
+.gsTitle span:empty { display: none; }
 
 
 .gsAv { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--on-fill);
@@ -34,8 +27,7 @@
 .gsPl > span:last-child { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gsKey { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
 .gsKey i { font-style: normal; font-size: 9.5px; color: var(--muted); font-weight: 500; }
-.gsSave { flex: 0 0 auto; height: 18px; line-height: 18px; text-align: center; font-size: 11px; color: var(--muted); }
-.gsSave.bad { height: auto; min-height: 26px; line-height: 26px; margin: 0 8px 2px; border-radius: 9px; background: var(--loss-bg);
+.gsSave { flex: 0 0 auto; height: auto; min-height: 26px; line-height: 26px; margin: 0 8px 2px; border-radius: 9px; background: var(--loss-bg);
   border: 1px solid var(--loss-line); color: var(--loss); font-size: 12px; font-weight: 700; }
 .gsRetry { min-height: 26px; padding: 0 10px; margin-left: 4px; border-radius: 8px; background: var(--loss-fill) !important; color: var(--on-fill) !important; font-weight: 700; }
 .gsRetry:disabled { opacity: .5; }

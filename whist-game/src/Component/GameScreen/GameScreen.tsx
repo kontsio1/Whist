@@ -8,11 +8,10 @@ import {useGameData} from "../../Utils/useGameData";
 import {useGameId} from "../../Utils/useGameId";
 import {RuleResult} from "../../Utils/gameRules";
 import {
-    buildRounds, currentRound, Kind, nextSlot, phaseOf, ranks, SheetRound, totals
+    buildRounds, currentRound, Kind, nextSlot, ranks, SheetRound, totals
 } from "./gameSheet";
 import {NumberPicker} from "./NumberPicker";
 import "./GameScreen.css";
-import {SettingsMenu} from "../SettingsMenu";
 
 const AVATAR_COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
 const avatarColor = (player: number) => AVATAR_COLORS[player % AVATAR_COLORS.length]
@@ -42,7 +41,7 @@ export const GameScreen = () => {
     } = useGameData(gameId)
     const [editing, setEditing] = useState<CellRef | null>(null)
     const [saving, setSaving] = useState(false)
-    // what the save indicator says; after a failed save, `retry` repeats that write
+    // after a failed save the warning shows and `retry` repeats that write
     const [saveFailed, setSaveFailed] = useState(false)
     const retryRef = useRef<(() => Promise<boolean>) | null>(null)
     const [corrections, setCorrections] = useState<Correction[]>([])
@@ -139,11 +138,11 @@ export const GameScreen = () => {
         : !current
         ? {main: t('game.over'), sub: t('game.roundsPlayed', {count: rounds.length})}
         : {
-            main: t('game.roundTitle', {round: current.roundNo, cards: t('unit.cards', {count: current.cards})}),
-            sub: current.dealer === null
-                ? t('game.noDealer') // the first dealer is chosen on the setup screen
-                : <>{t('game.deals', {name: name(current.dealer)})} <em>{t(phaseOf(current) === 'call' ? 'game.nextCall' : 'game.nextTricks', {name: slot ? name(slot.player) : ''})}</em></>
+            main: t('game.round', {round: current.roundNo}),
+            sub: current.dealer === null ? t('game.noDealer') : '' // the first dealer is chosen on the setup screen
         }
+    // the first two characters (whole characters, so Greek and accents survive) of the round's dealer, under the cards
+    const dealerTag = (round: SheetRound) => round.dealer === null ? '' : Array.from(playerNames[round.dealer]?.username ?? '').slice(0, 2).join('')
     const editingRound = editing ? rounds[editing.roundNo - 1] : undefined
     const firstBroken = broken[0]
 
@@ -153,7 +152,6 @@ export const GameScreen = () => {
                 <div className='gsBar'>
                     <Link to='/' className='gsIb' aria-label={t('game.goHome')}><Icon d='M15 5l-7 7 7 7'/></Link>
                     <div className='gsTitle'><b>{t('app.title')}</b></div>
-                    <SettingsMenu/>
                 </div>
                 <div className='gsWarn' role='alert' style={{margin: '12px 8px'}}>
                     {problem === 'missing' ? t('err.gameNotFound') : t('game.unreachable')}
@@ -174,13 +172,12 @@ export const GameScreen = () => {
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
                 <Link to={`/endGame/${gameId}`} className='gsIb' aria-label={t('game.endGame')}><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
-                <SettingsMenu/>
             </div>
-            <div className={`gsSave${saveFailed ? ' bad' : ''}`} role='status'>
-                {saveFailed
-                    ? <>{t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={saving}>{t('game.retry')}</button></>
-                    : saving ? t('game.saving') : t('game.saved')}
-            </div>
+            {saveFailed && (
+                <div className='gsSave' role='alert'>
+                    {t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={saving}>{t('game.retry')}</button>
+                </div>
+            )}
             {loading ? <Loading/> : <>
                 <div className='gsHead'>
                     <span className='gsKey'><i>{t('game.keyCall')}</i><i>{t('game.keyWon')}</i></span>
@@ -201,7 +198,7 @@ export const GameScreen = () => {
                     {rounds.map((round) => (
                         <div key={round.roundNo}
                              className={`gsRow ${round.roundNo === current?.roundNo ? 'cur' : ''} ${round.issues.calls || round.issues.tricks ? 'bad' : ''}`}>
-                            <div className='gsRn'>{round.cards}<small>{t('game.roundShort', {round: round.roundNo})}</small></div>
+                            <div className='gsRn'>{round.cards}{dealerTag(round) && <small>{dealerTag(round)}</small>}</div>
                             {round.cells.map((cell, p) => {
                                 const isCurrent = round.roundNo === current?.roundNo
                                 const isNext = slot?.roundNo === round.roundNo && slot.player === p
