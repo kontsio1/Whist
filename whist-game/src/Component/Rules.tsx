@@ -102,7 +102,9 @@ export const Rules = () => {
                 <p>{t(step.body, step.params)}</p>
             </section>
             <div className={'nav'}>
-                <button className={'ghost'} onClick={() => setAt(a => a - 1)} disabled={at === 0}>{t('common.back')}</button>
+                {at === 0 // Back from the first card leaves for the main menu
+                    ? <Link className={'ghost'} to={'/'}>{t('common.back')}</Link>
+                    : <button className={'ghost'} onClick={() => setAt(a => a - 1)}>{t('common.back')}</button>}
                 {at < last
                     ? <button className={'go'} onClick={() => setAt(a => a + 1)}>{t('rulesCards.next')}</button>
                     : <Link className={'go'} to={'/setup'}>{t('rulesCards.start')}</Link>}

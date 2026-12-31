@@ -12,10 +12,11 @@ const renderRules = () => render(
         <Routes><Route path="/rules" element={<Rules/>}/><Route path="/setup" element={<p>game setup</p>}/></Routes>
     </MemoryRouter>)
 
-test('starts on the first card with Back off and the progress at 1 of 5', () => {
+test('starts on the first card with Back leading to the main menu and the progress at 1 of 5', () => {
     renderRules()
     expect(screen.getByRole('heading', {name: title(0)})).toBeTruthy()
-    expect((screen.getByRole('button', {name: 'Back'}) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('link', {name: 'Back'}).getAttribute('href')).toBe('/')
+    expect(screen.queryByRole('button', {name: 'Back'})).toBeNull()
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1')
 })
 

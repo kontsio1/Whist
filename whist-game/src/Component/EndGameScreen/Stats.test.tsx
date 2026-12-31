@@ -43,3 +43,18 @@ test('/stats/:gameId/:player opens the Players tab on that player', () => {
     renderAt('/stats/4/Ben')
     expect(screen.getByRole('heading', {name: 'Ben'})).toBeTruthy()
 })
+
+test('Back returns to the screen that opened Statistics (the menu or the end of the game), not always the same one', () => {
+    render(
+        <ChakraProvider><MemoryRouter initialEntries={['/menu', '/stats/4']} initialIndex={1}>
+            <Where/>
+            <Routes><Route path="/stats/:gameId/:player?" element={<Stats/>}/><Route path="*" element={<p>elsewhere</p>}/></Routes>
+        </MemoryRouter></ChakraProvider>)
+    fireEvent.click(screen.getByRole('link', {name: 'Back'}))
+    expect(screen.getByTestId('where').textContent).toBe('/menu')
+})
+
+test('Back goes to the end of the game when Statistics was opened by an address', () => {
+    renderAt('/stats/4')
+    expect(screen.getByRole('link', {name: 'Back'}).getAttribute('href')).toBe('/endGame/4')
+})

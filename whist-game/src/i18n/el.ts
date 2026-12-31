@@ -224,7 +224,6 @@ export const el: Record<Key, Entry> = {
     'stats.tabGame': 'Το παιχνίδι',
     'stats.skill': 'Προφίλ δεξιοτήτων',
     'stats.skillHint': 'ακρίβεια, συνέπεια και ευαισθησία',
-    'stats.backEnd': 'Πίσω στο τέλος του παιχνιδιού',
     'stats.back': 'πίσω',
     'stats.final': 'Τελική κατάταξη',
     'stats.after': {one: 'μετά από {count} γύρο', other: 'μετά από {count} γύρους'},

@@ -9,9 +9,9 @@
 .rules .muted { color: var(--muted); font-size: 12px; }
 .rules h2 { font: 700 21px/1.25 var(--head); color: var(--accent); margin: 0; }
 .rules h2:focus { outline: none; }
-.rules button, .rules a.go { font: inherit; cursor: pointer; touch-action: manipulation; }
+.rules button, .rules a.go, .rules a.ghost { font: inherit; cursor: pointer; touch-action: manipulation; }
 .rules button { color: inherit; }
-.rules button:focus-visible, .rules a.go:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.rules button:focus-visible, .rules a.go:focus-visible, .rules a.ghost:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 
 .rules .top { display: flex; align-items: center; gap: 6px; padding: 8px 4px 0 14px; }
 .rules .bars { flex: 1; display: flex; gap: 4px; }
@@ -23,7 +23,7 @@
 .rules .nav > * { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .rules .go { min-height: 50px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-fill); font-weight: 700; padding: 0 10px; text-align: center; }
 .rules .nav .go { flex: 1.6; } /* the longer Greek label stays on one line at 320px */
-.rules .ghost { min-height: 44px; align-self: center; border: 2px solid var(--line); border-radius: 14px; background: none; padding: 0 16px; }
+.rules .ghost { color: inherit; min-height: 44px; align-self: center; border: 2px solid var(--line); border-radius: 14px; background: none; padding: 0 16px; }
 .rules .ghost:disabled { opacity: .4; cursor: not-allowed; }
 
 .rules .pcard { width: 52px; height: 74px; border-radius: 8px; background: #fffdf8; color: #046865; display: grid; place-items: center; font: 700 22px var(--head); box-shadow: 0 4px 10px #0006; flex: 0 0 auto; }

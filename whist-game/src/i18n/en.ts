@@ -219,7 +219,6 @@ export const en = messages({
     'stats.tabGame': 'The game',
     'stats.skill': 'Skill shape',
     'stats.skillHint': 'accuracy, precision and sensitivity',
-    'stats.backEnd': 'Back to the end of the game',
     'stats.back': 'back',
     'stats.final': 'Final standings',
     'stats.after': {one: 'after {count} round', other: 'after {count} rounds'},
