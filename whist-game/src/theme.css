@@ -1,6 +1,7 @@
-/* The colours of the app, as variables: one set for light, one for dark. Every stylesheet and every inline style uses these
-   (nothing else holds a colour). The dark values come from the Designer's palette (designs/whist-dark-mode/palette.md);
-   the light values are the colours the app already had. The theme is chosen by data-theme on <html> (see Utils/theme.ts and
+/* The colours of the app, as variables: one set for light, one for dark. The stylesheets and inline styles use these; the
+   few that stay fixed on purpose are the shadows and the scrim (black alpha), the confetti, the award gradients in
+   statsCopy, the radar series colours and Chakra's own brand palette and secondary button (Utils/styles.ts). The dark
+   values follow the Designer's palette (the dark-mode design in the vault); the light values are the colours the app had. The theme is chosen by data-theme on <html> (see Utils/theme.ts and
    the small script in public/index.html, which sets it before the first paint). */
 :root {
   color-scheme: light;
