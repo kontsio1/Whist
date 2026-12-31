@@ -73,6 +73,7 @@ export const Home = () => {
                 <div className={'links'} style={{marginTop: 0}}>
                     <Link className={'btn sec'} to={'/history'}>Past games</Link>
                     <Link className={'btn sec'} to={'/stats'}>Statistics</Link>
+                    <Link className={'btn sec'} to={'/players'}>Players</Link>
                     <Link className={'btn sec'} to={'/rules'}>Rules</Link>
                 </div>
             </div>

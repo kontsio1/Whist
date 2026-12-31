@@ -46,3 +46,76 @@
 /* Reserved for Edit and Delete game (task c): empty on purpose, so adding them moves nothing else. */
 .scr .pgManage:empty { display: none; }
 .scr .pgManage { display: flex; flex-direction: column; gap: 6px; }
+
+/* Players list, a player's page, Edit a round and their confirmation sheets: built from the approved designs
+   "Whist - Players", "Whist - Edit a round" and "Whist - Delete and anonymise". Builds on screens.css (.scr, .btn, .card ...). */
+.hist .hBar { flex: 0 0 auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 8px 8px 4px; }
+.hist .hBar .ib { width: 44px; height: 44px; border-radius: 50%; font-size: 28px; line-height: 1; color: var(--teal); }
+.hist .hTitle { text-align: center; min-width: 0; }
+.hist .hTitle b { display: block; font-family: var(--head); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .hTitle span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .hSeg { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 14px 0; background: #eaeff4; border-radius: 12px; padding: 3px; }
+.hist .hSeg a, .hist .hSeg button { height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted); text-decoration: none; }
+.hist .hSeg .on { background: #fff; color: var(--teal); box-shadow: 0 1px 3px rgba(16, 11, 0, .15); }
+.hist .hCard { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+.hist .hRow { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.hist .hRow .nm { display: block; }
+.hist .hRow .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.hist .hRow .go { color: var(--muted); font-size: 20px; }
+.hist .anon { background: #94a3b8 !important; }
+.hist .hTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.hist .hTile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 4px; text-align: center; font-size: 11px; color: var(--muted); }
+.hist .hTile b { display: block; font-family: var(--head); font-size: 21px; color: var(--teal); }
+.hist .hBw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.hist .hBw .card { margin: 0; font-size: 11.5px; color: var(--muted); }
+.hist .hBw .card b { display: block; font-family: var(--head); font-size: 19px; color: var(--text); }
+.hist .hBw .card span { display: block; font-size: 12px; }
+.hist .hL1 { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.hist .hRes { display: flex; justify-content: space-between; align-items: baseline; margin-top: 3px; font-weight: 800; }
+.hist .hRes span:last-child { font-family: var(--head); color: var(--teal); font-size: 18px; }
+.hist .hPill { font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 8px; background: #eaeff4; color: #475569; white-space: nowrap; }
+.hist .hPill.finished { background: #cdeee3; color: var(--teal); }
+.hist .hPill.in_progress { background: #fdf6e3; color: #7a5210; }
+.hist .hMore { text-align: center; font-size: 12px; color: var(--muted); padding: 4px; }
+.hist .hEmpty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 30px; color: var(--muted); font-size: 13.5px; }
+.hist .hEmpty b { font-family: var(--head); color: var(--text); font-size: 16px; }
+.hist .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hist .quiet { height: 44px; font-weight: 700; font-size: 13.5px; color: var(--red); }
+.hist .redText { color: var(--red); }
+.hist input[type=search] { margin-bottom: 8px; }
+
+/* Edit a round */
+.hist .eRow { display: grid; grid-template-columns: minmax(0, 1fr) 68px 68px 46px; gap: 6px; align-items: center; margin-bottom: 6px; }
+.hist .eRow.h { font-size: 10.5px; text-transform: uppercase; font-weight: 800; color: var(--muted); text-align: center; margin-bottom: 4px; }
+.hist .eWho { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+.hist .eWho b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.hist .eVal { height: 46px; border-radius: 12px; font-family: var(--head); font-weight: 700; font-size: 19px; background: #fff; border: 1.5px solid var(--line); }
+.hist .eVal.ch { border-color: var(--purple); background: #f4f0ff; }
+.hist .eVal.bad { border-color: var(--red); background: #fff5f5; }
+.hist .ePts { text-align: center; font-family: var(--head); font-weight: 700; color: var(--teal); }
+.hist .ePts s { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+.hist .eMsg { border-radius: 12px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; background: #edf7f3; color: #05534f; margin-bottom: 6px; }
+.hist .eMsg.bad { background: #fff5f5; color: var(--red); }
+.hist .eMsg.warn { background: #fdf6e3; color: #7a5210; }
+
+/* a game's rounds (the temporary list until the past-game detail takes over) */
+.hist .gRow { display: grid; grid-template-columns: 44px repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; align-items: stretch; }
+.hist .gRow .rn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--head); font-weight: 700; color: var(--purple); font-size: 13px; }
+.hist .gRow .rn small { font-size: 8.5px; color: var(--muted); font-weight: 400; }
+.hist .gRow .c { min-height: 36px; border-radius: 8px; background: #fbfcfd; font-family: var(--head); font-weight: 700; font-size: 13px; }
+.hist .gRow .c small { font-weight: 400; color: var(--muted); font-size: 9px; margin-left: 3px; }
+
+/* the sheets (a bottom sheet on a dark scrim; the sheet box itself comes from screens.css) */
+.sheetBox .sec { background: #fff; border: 1.5px solid var(--line); color: var(--text); }
+.sheetBox p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #475569; text-align: center; }
+.sheetBox .hMsg { border-radius: 12px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; background: #fff5f5; color: var(--red); text-align: left; }
+.sheetBox .hCheck { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; min-height: 44px; padding-top: 4px; }
+.sheetBox .hCheck input { width: 22px; height: 22px; flex: 0 0 auto; margin: 0; }
+.sheetBox .hList { list-style: none; margin: 0; padding: 0; font-size: 13px; color: #475569; text-align: left; }
+.sheetBox .hPick { display: flex; align-items: center; gap: 10px; min-height: 48px; width: 100%; text-align: left; font-weight: 700; border-bottom: 1px solid var(--line); }
+.sheetBox.dark { background: var(--ink); color: #fff; }
+.sheetBox .hNums { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; }
+.sheetBox .hNum { height: 44px; border-radius: 10px; font-family: var(--head); font-weight: 700; font-size: 16px; color: #fff; background: #5a3d66; }
+.sheetBox .hNum.won { background: #05534f; }
+.sheetBox .hNum.on { outline: 3px solid #fff; }
+.sheetBox .hNumTitle { font-weight: 800; color: #fff; }
