@@ -28,9 +28,7 @@ function wideRows(game, field) {
 
 async function getUsersRepo() {
     const game = await currentGame()
-    if (game === null || game.players.length === 0) {
-        return Promise.reject({status: 404, msg: "Users table not Found"})
-    }
+    if (game === null || game.players.length === 0) return [] // no game yet is an empty list, not an error
     // id is the seat (1..n), as the old per-game table numbered them; username is the name as typed for this game
     const users = game.players.map(p => ({id: p.seat, username: p.nameInGame}))
     console.log("Users", users)

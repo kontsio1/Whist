@@ -42,7 +42,7 @@ right after the last round of a finished game), on the latest game, so a finishe
 | endpoint | notes |
 |---|---|
 | `POST /users` `[{username}]` | Starts a game: players re-used by name (any case or spacing), previous game abandoned, rounds created with player 1 dealing. Returns the names as sent. Answers 400 for a body that is not a list, a blank name, more than 6 players, or two players with the same name. An empty list does nothing. |
-| `GET /users` | `[{id, username}]`: `id` is the seat 1..n, `username` the name as typed for this game. 404 when there is no game. |
+| `GET /users` | `[{id, username}]`: `id` is the seat 1..n, `username` the name as typed for this game. An empty list when there is no game. |
 | `GET /dealer`, `POST /dealer` `{firstToDeal}` | `[{roundno, cards, dealerplayer}]` (`dealerplayer` is text, as before). POST changes who deals first for the current game, answers `"Dealer Updated"`. |
 | `POST /call`, `POST /trick` `{roundNo, playerN: value}` | Writes one value and the player's score. A value is a whole number from 0 to 1000 (400 otherwise). A round can be written when the previous round has a value of that kind, any earlier round can be corrected (400 `Not a valid round` otherwise). 400 for a bad player key, round or value. |
 | `GET /calls`, `/tricks`, `/scores` | `[{roundno, player1..playerN}]`, one row per round that has a value of that kind (scores: has both kinds); `null` where a value is missing. Empty list when there is no game. |

@@ -14,7 +14,7 @@ const names = n => ['Ann', 'Ben', 'Cat', 'Dan', 'Eve', 'Fay'].slice(0, n)
 const startGame = n => post('/users', names(n).map(username => ({username})))
 
 test('before any game: the existing endpoints answer without crashing', {skip: !hasDb}, async () => {
-    assert.strictEqual((await get('/users')).status, 404)
+    assert.deepStrictEqual((await get('/users')).body, [])
     assert.strictEqual((await get('/dealer')).status, 404)
     assert.deepStrictEqual((await get('/calls')).body, [])
     assert.deepStrictEqual((await get('/tricks')).body, [])
