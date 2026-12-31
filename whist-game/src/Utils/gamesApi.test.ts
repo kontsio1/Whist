@@ -33,3 +33,11 @@ test('a game with nothing entered has no rows but still has its dealer table', (
     expect([rows.calls, rows.tricks, rows.scores]).toEqual([[], [], []])
     expect(rows.dealers).toHaveLength(3)
 })
+
+test('resumeGame posts to the resume endpoint of that game and answers with the game', async () => {
+    const api = require('../api').default
+    api.post = jest.fn().mockResolvedValue({data: {id: 5, status: 'in_progress'}})
+    const {resumeGame} = require('./gamesApi')
+    expect(await resumeGame(5)).toEqual({id: 5, status: 'in_progress'})
+    expect(api.post.mock.calls[0][0]).toBe('/games/5/resume')
+})

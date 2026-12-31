@@ -63,6 +63,10 @@ export const getGame = async (id: number): Promise<GameDetail> => (await api.get
 export const createGame = async (players: (number | string)[], firstToDeal: number): Promise<GameDetail> =>
     (await api.post<GameDetail>('/games', {players, firstToDeal}, REQUEST)).data
 
+/** Puts a saved (abandoned or in-progress) game back in progress. The game that was in progress is kept as abandoned.
+ *  A finished game cannot be resumed (the server answers 409): use Rematch. */
+export const resumeGame = async (id: number): Promise<GameDetail> => (await api.post<GameDetail>(`/games/${id}/resume`, undefined, REQUEST)).data
+
 /** Saves one call or one tricks-won number of a game (`seat` is 1-based); the server works the score out. */
 export const saveEntry = async (gameId: number, kind: EntryKind, roundNo: number, seat: number, value: number) => {
     await api.post(`/games/${gameId}/${kind}`, {roundNo, [`player${seat}`]: value}, REQUEST)
