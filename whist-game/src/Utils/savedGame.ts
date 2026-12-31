@@ -15,6 +15,7 @@ export interface SavedGame {
     totalRounds: number
     cards: number         // cards dealt in that round
     finished: boolean
+    abandoned?: boolean   // the server's status for it (set when loaded; a game on the scoresheet is not finished just because it is not in progress)
     leaders: string[]     // everyone on the top total
     topTotal: number
 }
@@ -47,7 +48,7 @@ export const loadSavedGame = async (): Promise<SavedGame | null> => {
     if (!latest) return null
     const data = await loadStatsData(latest.id)
     if (data.status !== 'ready' || data.names.length === 0) return null
-    return describeGame(data.gameId, data.names, data.playerRounds, data.dealerRows)
+    return {...describeGame(data.gameId, data.names, data.playerRounds, data.dealerRows), abandoned: latest.status === 'abandoned'}
 }
 
 // ---- every sentence about a saved game lives here, so the wording changes in one place ----
