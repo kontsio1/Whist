@@ -75,8 +75,14 @@ it('shortens a long list of sharing players on the card but not in the text', ()
     expect(m.winners).toHaveLength(4)
     expect(m.draw).toBe(true)
     expect(headline(m)).toBe('It\u2019s a draw')
-    expect(awardLines(m)[0].names).toBe('Ann +3')
+    expect(awardLines(m)[0].names).toBe('Everyone')
     expect(shareText(m)).toContain('Winner: Ann, Ben, Cat and Dan, 26 pts')
+})
+
+it('shows three of five sharing players as the first name and a count', () => {
+    const names = ['Ann', 'Ben', 'Cat', 'Dan', 'Eve']
+    const m = shareModel(game(names, [[hit(1), hit(1), hit(1), miss(1), miss(1)]]))
+    expect(awardLines(m)[0].names).toBe('Ann +2')
 })
 
 it('writes the plain text: headline, standings with shared places, awards', () => {
