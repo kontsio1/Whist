@@ -6,7 +6,7 @@ import {rankPlayers, summarize} from "../../Utils/gameStats";
 import {Card, GameTab, Section} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
 import {SkillShape} from "./SkillShape";
-import {t, useT} from "../../i18n";
+import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
 import {SettingsMenu} from "../SettingsMenu";
