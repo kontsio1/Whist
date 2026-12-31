@@ -10,10 +10,12 @@ set -eu
 DIR="${BACKUP_DIR:-/backups}"
 KEEP="${BACKUP_KEEP_DAYS:-14}"
 HOUR="${BACKUP_HOUR:-3}"
+HOUR="${HOUR#0}"; HOUR="${HOUR:-0}"   # "03" would be read as octal by sh arithmetic
 
 backup_once() {
   mkdir -p "$DIR"
-  out="$DIR/whist-$(date +%Y-%m-%d).dump"
+  # one file per run (date and time), so a restart or a safety dump never replaces an earlier good dump
+  out="$DIR/whist-$(date +%Y-%m-%d-%H%M%S).dump"
   # write to a temp name first so a failed dump never leaves a half file that looks real
   if pg_dump -Fc -f "$out.tmp"; then
     mv "$out.tmp" "$out"
@@ -23,9 +25,9 @@ backup_once() {
     echo "backup: pg_dump FAILED" >&2
     return 1
   fi
-  # retention: remove dumps older than KEEP days (only whist-*.dump files)
-  find "$DIR" -maxdepth 1 -name 'whist-*.dump' -mmin "+$((KEEP * 1440))" -print -delete |
-    sed 's/^/backup: removed old dump /'
+  # retention: remove dumps (and .tmp leftovers of killed runs) older than KEEP days; only whist-* files
+  find "$DIR" -maxdepth 1 \( -name 'whist-*.dump' -o -name 'whist-*.dump.tmp' \) -mmin "+$((KEEP * 1440))" -print -delete |
+    sed 's/^/backup: removed old file /'
 }
 
 [ "${1:-}" = "once" ] && { backup_once; exit; }
