@@ -1,10 +1,9 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {useT} from "../../i18n";
 import {useReducedMotion} from "../Autoplay/useReducedMotion";
 import {CARDS, CardFrame, deckFrames, LOOP_MS} from "./deckFrames";
 import "./Loading.css";
 
-/** The one place the loader's accessible name lives (it is translated from here). */
-export const LOADING_LABEL = 'Loading'
 /** A load shorter than this never shows the animation. */
 export const SHOW_AFTER_MS = 200
 
@@ -24,6 +23,7 @@ const place = (el: HTMLElement, c: CardFrame) => {
  *  The cards move by writing styles straight to the elements, never through React state. */
 export const Loading = () => {
     const [shown, setShown] = useState(false)
+    const {t} = useT()
     const reduced = useReducedMotion()
     const cards = useRef<(HTMLDivElement | null)[]>([])
 
@@ -46,8 +46,8 @@ export const Loading = () => {
     }, [shown, reduced])
 
     return (
-        <div className={'wlLoading'} role={'status'} aria-label={LOADING_LABEL}>
-            <span className={'wlSr'}>{LOADING_LABEL}</span>
+        <div className={'wlLoading'} role={'status'} aria-label={t('common.loading')}>
+            <span className={'wlSr'}>{t('common.loading')}</span>
             {shown && (
                 <div className={'wlStage'} aria-hidden>
                     {Array.from({length: CARDS}, (_, i) => <div key={i} className={'wlCard'} data-testid={'wl-card'} ref={el => { cards.current[i] = el }}/>)}

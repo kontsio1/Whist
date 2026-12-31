@@ -1,6 +1,7 @@
 import React from "react";
-import {act, render, screen} from "@testing-library/react";
-import {Loading, LOADING_LABEL, SHOW_AFTER_MS} from "./Loading";
+import {act, fireEvent, render, screen} from "@testing-library/react";
+import {Loading, SHOW_AFTER_MS} from "./Loading";
+import {LanguageProvider, useT} from "../../i18n";
 import {CARDS, deckFrames, SUITS} from "./deckFrames";
 
 const cardsOf = () => screen.queryAllByTestId('wl-card')
@@ -12,7 +13,7 @@ describe('Loading', () => {
 
     it('is a labelled status that draws nothing until the delay has passed', () => {
         render(<Loading/>)
-        expect(screen.getByRole('status', {name: LOADING_LABEL})).toHaveTextContent(LOADING_LABEL)
+        expect(screen.getByRole('status', {name: 'Loading…'})).toHaveTextContent('Loading…')
         expect(cardsOf()).toHaveLength(0)
         act(() => { jest.advanceTimersByTime(SHOW_AFTER_MS - 1) })
         expect(cardsOf()).toHaveLength(0)
@@ -68,5 +69,16 @@ describe('deckFrames', () => {
 
     it('shows the back again before the loop restarts', () => {
         expect(deckFrames(.999, 0)[CARDS - 1].suit).toBeNull()
+    })
+})
+
+describe('Loading in Greek', () => {
+    afterEach(() => { window.localStorage.clear() })
+    it('announces Φόρτωση… once Greek is chosen', () => {
+        const Page = () => { const {setLanguage} = useT(); return <><button onClick={() => setLanguage('el')}>greek</button><Loading/></> }
+        render(<LanguageProvider><Page/></LanguageProvider>)
+        expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+        fireEvent.click(screen.getByText('greek'))
+        expect(screen.getByRole('status', {name: 'Φόρτωση…'})).toHaveTextContent('Φόρτωση…')
     })
 })
