@@ -5,6 +5,23 @@
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Sets the theme before the first paint, so a dark-mode visitor never sees a white flash. The same rule as
+         src/Utils/theme.ts: the saved pick (light or dark), else the device's setting. -->
+    <script>
+      (function () {
+        try {
+          var pick;
+          try { pick = JSON.parse(localStorage.getItem('whist.settings') || '{}').theme; } catch (e) {}
+          var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = pick === 'light' || pick === 'dark' ? pick : dark ? 'dark' : 'light';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+          if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0b12');
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Web site created using create-react-app"

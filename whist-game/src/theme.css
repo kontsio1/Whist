@@ -1,0 +1,154 @@
+/* The colours of the app, as variables: one set for light, one for dark. Every stylesheet and every inline style uses these
+   (nothing else holds a colour). The dark values come from the Designer's palette (designs/whist-dark-mode/palette.md);
+   the light values are the colours the app already had. The theme is chosen by data-theme on <html> (see Utils/theme.ts and
+   the small script in public/index.html, which sets it before the first paint). */
+:root {
+  color-scheme: light;
+
+  /* pages, cards and lines */
+  --bg: #f7fafc;
+  --surface: #ffffff;          /* cards, sheets, table cells, inputs */
+  --surface-2: #edf2f7;        /* tracks, tab list, a miss, a finished pill */
+  --cell: #fbfcfd;             /* a scoresheet cell on a card */
+  --line: #e2e8f0;
+  --disabled: #cbd5e0;
+
+  /* text */
+  --text: #1a202c;
+  --muted: #64748b;
+  --muted-2: #4a5568;          /* secondary text that has to stay a little stronger */
+
+  /* teal and purple: one value as text, one as a background under white text */
+  --accent: #046865;
+  --accent-fill: #046865;
+  --accent-2: #694873;
+  --accent-2-fill: #694873;
+  --on-fill: #ffffff;
+  --accent-fill-weak: #0b7f7a;     /* the lighter teal of a heat map square */
+  --accent-2-fill-weak: #8b62a0;
+
+  /* lavender and mint */
+  --tint: #dcccff;             /* number buttons, tags */
+  --on-tint: #694873;
+  --tint-2: #f0eaff;           /* chips and a called cell */
+  --tint-3: #f3eeff;           /* the current row, a changed value */
+  --tint-line: #c3b5f0;
+  --mint: #97d8c4;
+  --on-mint: #100b00;
+  --gold: #f6c453;
+
+  /* won, lost, careful */
+  --win: #276749;
+  --win-bg: #f0fff4;
+  --win-line: #9ae6b4;
+  --win-chip: #c6f6d5;
+  --hit-bg: #cdeee3;           /* a call hit */
+  --loss: #c53030;
+  --loss-bg: #fff5f5;
+  --loss-line: #feb2b2;
+  --loss-chip: #fed7d7;
+  --warn: #8a5a10;
+  --warn-bg: #fffaf0;
+  --warn-line: #f6e05e;
+  --warn-chip: #fefcbf;
+  --amber: #b7791f;            /* a dot or a ring, not text */
+  --ring-warn: #f6ad55;
+
+  /* the dark number sheet and picker (dark in both themes; in dark it gets an edge so it shows on the page) */
+  --pop: #100b00;
+  --on-pop: #ffffff;
+  --pop-muted: #cbd5e1;
+  --pop-lav: #dcccff;
+  --pop-edge: transparent;
+  --call-btn: #5a3d66;
+  --won-btn: #05534f;
+  --scrim: rgba(16, 11, 0, .55);
+
+  /* the teal bands (Resume card, winner hero) and the lavender avatar */
+  --hero-1: #07807c;
+  --hero-2: #046865;
+  --hero-3: #033f3d;
+  --av-lav: #dcccff;
+  --on-av-lav: #100b00;
+
+  /* a bar's track, a heat map's empty square, the seat of the winner screen's podium */
+  --bar-start: #bfe3d6;
+  --bar-end: #e5d9f7;
+
+  /* one colour per seat (white initials) and per chart player (the label on top is --on-cN) */
+  --s1: #046865; --s2: #694873; --s3: #2e8f77; --s4: #7a62c9; --s5: #9c5b17; --s6: #3d2f33;
+  --c1: #046865; --c2: #694873; --c3: #2e9c7f; --c4: #8a6fd0; --c5: #b7791f; --c6: #2b6cb0;
+  --on-c1: #ffffff; --on-c2: #ffffff; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #ffffff; --on-c6: #ffffff;
+  --anon: #94a3b8;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d0b12;
+  --surface: #17131f;
+  --surface-2: #231d30;
+  --cell: #1c1726;
+  --line: #362e47;
+  --disabled: #3a3348;
+
+  --text: #ece8f4;
+  --muted: #aca3bd;
+  --muted-2: #aca3bd;
+
+  --accent: #6fd6c6;
+  --accent-fill: #10807a;
+  --accent-2: #cbaae0;
+  --accent-2-fill: #7f5c8e;
+  --on-fill: #ffffff;
+  --accent-fill-weak: #0c5754;
+  --accent-2-fill-weak: #5b4366;
+
+  --tint: #362851;
+  --on-tint: #e2d5ff;
+  --tint-2: #2a2140;
+  --tint-3: #251d38;
+  --tint-line: #4a3a6e;
+  --mint: #97d8c4;
+  --on-mint: #100b00;
+  --gold: #f6c453;
+
+  --win: #74dc9f;
+  --win-bg: #11301f;
+  --win-line: #2f7a50;
+  --win-chip: #1c4a31;
+  --hit-bg: #143a33;
+  --loss: #ff9191;
+  --loss-bg: #391820;
+  --loss-line: #8c3a45;
+  --loss-chip: #4b2029;
+  --warn: #f2bd63;
+  --warn-bg: #322510;
+  --warn-line: #8a6a22;
+  --warn-chip: #4a3a14;
+  --amber: #f2bd63;
+  --ring-warn: #f6ad55;
+
+  --pop: #231d30;
+  --on-pop: #ece8f4;
+  --pop-muted: #aca3bd;
+  --pop-lav: #dcccff;
+  --pop-edge: #362e47;
+  --call-btn: #5a3d66;
+  --won-btn: #05534f;
+  --scrim: rgba(0, 0, 0, .65);
+
+  --hero-1: #14908a;
+  --hero-2: #10807a;
+  --hero-3: #0b5d59;
+  --av-lav: #a693f5;
+  --on-av-lav: #100b00;
+
+  --bar-start: #1a4a42;
+  --bar-end: #3b2d57;
+
+  --s1: #10807a; --s2: #8b64a0; --s3: #277d69; --s4: #7560c2; --s5: #a0621f; --s6: #7c646a;
+  --c1: #6fd6c6; --c2: #cbaae0; --c3: #45c79a; --c4: #a693f5; --c5: #f2bd63; --c6: #74b4f0;
+  --on-c1: #100b00; --on-c2: #100b00; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #100b00; --on-c6: #100b00;
+  --anon: #6b6480;
+}

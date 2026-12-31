@@ -7,8 +7,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
   min-width: 320px;
   overflow-x: hidden;
-  background: #f7fafc;
-  color: #1a202c;
+  background: var(--bg);
+  color: var(--text);
 }
 
 html,
