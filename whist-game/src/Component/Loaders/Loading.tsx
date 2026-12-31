@@ -12,22 +12,29 @@ export const SHOW_AFTER_MS = 200
  *  until the current 3.4s loop is complete. A load that ended before the 200 ms delay holds nothing. */
 export const useMinLoop = (loading: boolean): boolean => {
     const [held, setHeld] = useState(false)
-    const since = useRef<number | null>(null)
+    // when the animation first drew (null: not drawn, because the load is younger than the delay)
+    const drawnAt = useRef<number | null>(null)
+    const delay = useRef<number | undefined>(undefined)
     useLayoutEffect(() => {
         if (loading) {
             setHeld(false)
-            if (since.current === null) since.current = performance.now()
+            if (delay.current === undefined && drawnAt.current === null) {
+                delay.current = window.setTimeout(() => { drawnAt.current = performance.now(); delay.current = undefined }, SHOW_AFTER_MS)
+            }
             return
         }
-        if (since.current === null) return
-        const elapsed = performance.now() - since.current
-        since.current = null
-        if (elapsed <= SHOW_AFTER_MS) return
-        const end = SHOW_AFTER_MS + Math.ceil((elapsed - SHOW_AFTER_MS) / LOOP_MS) * LOOP_MS
+        window.clearTimeout(delay.current)
+        delay.current = undefined
+        if (drawnAt.current === null) return
+        const elapsed = performance.now() - drawnAt.current
+        drawnAt.current = null
+        const wait = Math.ceil(elapsed / LOOP_MS) * LOOP_MS - elapsed
+        if (wait <= 0) return
         setHeld(true)
-        const timer = window.setTimeout(() => setHeld(false), end - elapsed)
+        const timer = window.setTimeout(() => setHeld(false), wait)
         return () => window.clearTimeout(timer)
     }, [loading])
+    useEffect(() => () => window.clearTimeout(delay.current), [])
     return loading || held
 }
 

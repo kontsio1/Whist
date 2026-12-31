@@ -4,6 +4,8 @@ import {MemoryRouter, Route, Routes, useLocation} from "react-router-dom";
 import {PastGameDetail} from "./PastGameDetail";
 import {abandonGame, createGame, deleteGame, GameDetail, getGame, getGames, getPlayers, resumeGame, setSeatPlayer} from "../../Utils/gamesApi";
 
+// the minimum-loop hold is tested in Loaders/Loading.test.tsx; here a slow first render must not keep a loaded sheet behind the animation
+jest.mock("../Loaders/Loading", () => ({...jest.requireActual("../Loaders/Loading"), useMinLoop: (loading: boolean) => loading}))
 jest.mock("../../Utils/gamesApi")
 const mockGame = getGame as jest.Mock, mockGames = getGames as jest.Mock
 const mockResume = resumeGame as jest.Mock, mockCreate = createGame as jest.Mock

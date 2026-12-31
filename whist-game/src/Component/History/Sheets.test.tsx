@@ -6,6 +6,8 @@ import * as api from "../../Utils/gamesApi";
 import {AnonymiseSheet, DeleteGameSheet, DeletePlayerSheets} from "./ConfirmSheets";
 import {PlayersScreen} from "./PlayersScreen";
 
+// the minimum-loop hold is tested in Loaders/Loading.test.tsx; here a slow first render must not keep a loaded sheet behind the animation
+jest.mock("../Loaders/Loading", () => ({...jest.requireActual("../Loaders/Loading"), useMinLoop: (loading: boolean) => loading}))
 jest.mock("../../Utils/gamesApi", () => ({
     getPlayerSummaries: jest.fn(), getPlayerGames: jest.fn(), getDeleteImpact: jest.fn(), deletePlayer: jest.fn(), deleteGame: jest.fn(),
     anonymisePlayer: jest.fn(), abandonGame: jest.fn(), getGame: jest.fn(), saveRound: jest.fn(), clearRound: jest.fn(),

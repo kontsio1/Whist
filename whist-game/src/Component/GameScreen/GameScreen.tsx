@@ -1,7 +1,7 @@
 import {useToast} from "@chakra-ui/react";
-import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from "react";
+import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {Link} from "react-router-dom";
-import {Loading} from "../Loaders/Loading";
+import {Loading, useMinLoop} from "../Loaders/Loading";
 import {useT} from "../../i18n";
 import {showError} from "../../Utils/errorToast";
 import {useGameData} from "../../Utils/useGameData";
@@ -41,6 +41,12 @@ export const GameScreen = () => {
     } = useGameData(gameId)
     const [editing, setEditing] = useState<CellRef | null>(null)
     const [saving, setSaving] = useState(false)
+    // the animation covers the screen from the first save until its loop has ended (see useMinLoop); nothing behind it can be used meanwhile
+    const overlayOn = useMinLoop(saving)
+    const busy = saving || overlayOn
+    // a refusal from the server (the dealer's blocked call) and a failed save are shown once the overlay has gone
+    const [refusal, setRefusal] = useState<string | null>(null)
+    const returnFocus = useRef<() => HTMLElement | null>(() => null)
     // after a failed save the warning shows and `retry` repeats that write
     const [saveFailed, setSaveFailed] = useState(false)
     const retryRef = useRef<(() => Promise<boolean>) | null>(null)
@@ -76,6 +82,22 @@ export const GameScreen = () => {
 
     const closePicker = useCallback(() => setEditing(null), [])
 
+    useEffect(() => {
+        if (overlayOn || refusal === null) return
+        showError(toast, t('game.toastTitle'), refusal)
+        setRefusal(null)
+    }, [overlayOn, refusal, toast, t])
+
+    // when the overlay goes, focus returns to where it was (the cell that was edited, or the undo button) unless the user has moved it
+    const wasOn = useRef(false)
+    useEffect(() => {
+        if (wasOn.current && !overlayOn) {
+            const active = document.activeElement
+            if (!active || active === document.body) returnFocus.current()?.focus()
+        }
+        wasOn.current = overlayOn
+    }, [overlayOn])
+
     const save = async (
         send: (roundNo: number, player: string, value: number) => Promise<RuleResult>,
         cell: CellRef, value: number
@@ -83,7 +105,7 @@ export const GameScreen = () => {
         setSaving(true)
         try {
             const verdict = await send(cell.roundNo, `player${cell.player + 1}`, value)
-            if (!verdict.ok) showError(toast, t('game.toastTitle'), verdict.message)
+            if (!verdict.ok) setRefusal(verdict.message ?? '')
             setSaveFailed(false)
             retryRef.current = null
             return verdict.ok
@@ -102,6 +124,7 @@ export const GameScreen = () => {
         const previous = rounds[cell.roundNo - 1]?.cells[cell.player][kind]
         if (previous === value) return closePicker()
         closePicker()
+        returnFocus.current = () => cellEls.current[`${cell.roundNo}-${cell.player}`]
         if (navigator.vibrate) navigator.vibrate(8)
         const attempt = async () => {
             const saved = await save(kind === 'call' ? addCall : addTrick, cell, value)
@@ -114,8 +137,10 @@ export const GameScreen = () => {
 
     const undo = async () => {
         const last = corrections[corrections.length - 1]
-        if (!last || saving || saveFailed) return
+        if (!last || busy || saveFailed) return
         closePicker()
+        const from = document.activeElement as HTMLElement | null
+        returnFocus.current = () => from && from.isConnected && !(from as HTMLButtonElement).disabled ? from : cellEls.current[`${last.roundNo}-${last.player}`]
         const attempt = async () => {
             const saved = await save(last.kind === 'call' ? addCall : addTrick, last, last.previous)
             if (saved) setCorrections((list) => list.slice(0, -1))
@@ -125,11 +150,11 @@ export const GameScreen = () => {
         await attempt()
     }
 
-    const retry = () => { if (!saving) retryRef.current?.() }
+    const retry = () => { if (!busy) retryRef.current?.() }
 
     const openCell = (round: SheetRound, player: number) => {
         // a failed save stays on screen with its Retry until it goes through, so no other cell is opened meanwhile
-        if (saving || saveFailed || round.roundNo > lastCalledRound + 1) return
+        if (busy || saveFailed || round.roundNo > lastCalledRound + 1) return
         setEditing({roundNo: round.roundNo, player})
     }
 
@@ -162,20 +187,20 @@ export const GameScreen = () => {
     }
 
     return (
-        <div className='gsScreen' ref={screenRef} style={{'--n': n} as React.CSSProperties}>
+        <div className='gsScreen' ref={screenRef} aria-busy={busy} style={{'--n': n} as React.CSSProperties}>
             <div className='gsBar'>
                 <Link to='/' className='gsIb' aria-label={t('game.menu')}><Icon d='M4 7h16M4 12h16M4 17h16'/></Link>
                 <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
                 <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label={t('game.autoplay')}><Icon d='M7 4l13 8-13 8z'/></Link>
                 <button className='gsIb' aria-label={t('game.undo')} title={t('game.undoTitle')}
-                        disabled={corrections.length === 0 || saving || saveFailed} onClick={undo}>
+                        disabled={corrections.length === 0 || busy || saveFailed} onClick={undo}>
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
                 <Link to={`/endGame/${gameId}`} className='gsIb' aria-label={t('game.endGame')}><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
             </div>
-            {saveFailed && (
+            {saveFailed && !overlayOn && (
                 <div className='gsSave' role='alert'>
-                    {t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={saving}>{t('game.retry')}</button>
+                    {t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={busy}>{t('game.retry')}</button>
                 </div>
             )}
             {loading ? <Loading/> : <>
@@ -238,6 +263,7 @@ export const GameScreen = () => {
                                   container={screenRef.current} onPick={pick} onClose={closePicker}/>
                 )}
             </>}
+            {overlayOn && <Loading overlay/>}
         </div>
     )
 }
