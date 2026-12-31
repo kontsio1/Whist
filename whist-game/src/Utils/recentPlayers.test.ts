@@ -20,6 +20,14 @@ test('the players come from the server, most games first, then by name', async (
     expect(mockGet).toHaveBeenCalledWith('/players', expect.anything())
 })
 
+test('anonymised players ("Former player 17") are not offered as chips', async () => {
+    mockGet.mockResolvedValue({data: [
+        {id: 1, name: 'Former player 1', gamesPlayed: 9}, {id: 2, name: 'Ann', gamesPlayed: 3}, {id: 3, name: 'former Player 12', gamesPlayed: 5},
+        {id: 4, name: 'Former player Bob', gamesPlayed: 1},
+    ]})
+    expect((await getKnownPlayers()).map(p => p.name)).toEqual(['Ann', 'Former player Bob']) // only the server's own label is hidden
+})
+
 test('names an earlier version kept in the browser go to the server once, oldest first, and are then forgotten', async () => {
     window.localStorage.setItem(OLD_KEY, JSON.stringify(['Cat', 'Ben', 'Ann']))
     await getKnownPlayers()

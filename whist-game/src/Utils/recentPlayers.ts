@@ -1,4 +1,4 @@
-import {createPlayer, getPlayers, Player} from "./gamesApi";
+import {createPlayer, getPlayers, isFormerPlayer, Player} from "./gamesApi";
 
 // The people the server knows, most-played first, for the chips on the setup screen. Every game saved on the server
 // adds its players, so there is no copy to keep in the browser. The one thing left here is a hand-over: an earlier
@@ -41,9 +41,10 @@ export const moveStoredNames = async (): Promise<void> => {
     }
 }
 
-/** Everyone the server knows, those who played the most games first (then by name). */
+/** Everyone the server knows, those who played the most games first (then by name). Anonymised players ("Former player 17")
+ *  are left out: they are not somebody to sit down at the table. */
 export const getKnownPlayers = async (): Promise<Player[]> => {
     await moveStoredNames()
     const players = await getPlayers()
-    return [...players].sort((a, b) => b.gamesPlayed - a.gamesPlayed || a.name.localeCompare(b.name))
+    return players.filter(p => !isFormerPlayer(p.name)).sort((a, b) => b.gamesPlayed - a.gamesPlayed || a.name.localeCompare(b.name))
 }
