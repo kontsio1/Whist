@@ -38,6 +38,27 @@ services:
       timeout: 3s
       retries: 20
 
+  # Daily pg_dump of the `db` service into ./backups (or BACKUP_DIR) on the host.
+  # See docs/backups.md. Internal network only; it reaches `db` and nothing else.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: whist
+      PGDATABASE: whist
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+    volumes:
+      - ./backup/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+
 networks:
   edge:
     external: true
