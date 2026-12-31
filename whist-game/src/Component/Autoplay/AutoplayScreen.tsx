@@ -48,7 +48,8 @@ export const AutoplayScreen = () => {
         const n = data.playerNames.length
         const usable = saved && saved.round >= 1 && rankOf(saved, n) <= rankOf(start, n)
         setPos(usable ? saved : start)
-        setDealerPicked(!!usable || data.calls.length > 0)
+        // the first dealer is chosen on the setup screen, so a game that has one is not asked again
+        setDealerPicked(!!usable || data.calls.length > 0 || dealerIn(data, 1) !== undefined)
     }, [data, pos])
 
     useEffect(() => {

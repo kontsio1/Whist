@@ -32,8 +32,8 @@ interface DealViewProps {
 export const DealView = ({data, pos, dealerPicked, onPickDealer}: DealViewProps) => {
     const cards = cardsIn(data, pos.round)
     const dealer = dealerIn(data, pos.round)
-    // the very first deal is picked, not shown: afterwards the deal just moves round the table
-    if (pos.round === 1 && data.calls.length === 0) {
+    // a first deal nobody has chosen yet is picked here; the setup screen normally chose it already, and afterwards the deal moves round the table
+    if (pos.round === 1 && data.calls.length === 0 && !dealerPicked) {
         return (
             <>
                 <div className="apWho"><h2>Who deals first?</h2><p>Tap a player. The deal then moves round the table.</p></div>

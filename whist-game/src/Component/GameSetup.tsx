@@ -170,7 +170,9 @@ export const GameSetup = () => {
             <div className={'foot'}>
                 {failed && <div className={'err'} role={'alert'} style={{textAlign: 'center'}}>{failed}</div>}
                 <button className={'btn pri'} disabled={!canStart(seating) || starting} onClick={onStart}>
-                    <span>{starting ? 'Starting…' : startLabel(seating)}</span>
+                    {starting || !canStart(seating)
+                        ? <span>{starting ? 'Starting…' : startLabel(seating)}</span>
+                        : <span className={'dealsFirst'}>Start · <span className={'dn'}>{names[dealer]}</span>&nbsp;deals first</span>}
                 </button>
             </div>
             <ReplaceGameSheet game={toReplace} onKeep={() => setToReplace(null)}

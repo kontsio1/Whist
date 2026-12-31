@@ -17,6 +17,8 @@
 .scr .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; }
 .scr .foot { flex: 0 0 auto; padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
 :is(.scr, .sheetBox) .btn { height: 48px; border-radius: 14px; font-weight: 800; font-size: 15px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 12px; }
+.scr .btn .dealsFirst { display: flex; max-width: 100%; }
+.scr .btn .dealsFirst .dn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: .3em; }
 :is(.scr, .sheetBox) .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :is(.scr, .sheetBox) .pri { background: var(--teal); color: #fff; }
 .scr .sec { background: #fff; border: 1.5px solid var(--line); color: var(--text); }
