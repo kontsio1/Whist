@@ -207,6 +207,15 @@ test('opened directly with a game in progress, Start asks first; back leaves it 
     expect(mockStart).toHaveBeenCalledWith(['Ann', 'Ben'], 1)
 })
 
+test('opened directly after an abandoned game, Start does not ask either: it is already kept', async () => {
+    mockSaved.mockResolvedValue({...savedGame, abandoned: true})
+    renderSetup()
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    await screen.findByText('the game')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+})
+
 test('opened directly after a finished game, Start does not ask: nothing is lost', async () => {
     mockSaved.mockResolvedValue({...savedGame, finished: true})
     renderSetup()

@@ -47,19 +47,20 @@
 .menuScr .sub { color: var(--hero-soft); }
 .menuScr .scroll { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
 .menuScr .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 6px 4px; }
-.menuScr .pc { position: relative; height: clamp(112px, 22dvh, 164px); min-width: 0; padding: 8px; border-radius: 12px; background: var(--on-pop); color: var(--on-mint);
+.menuScr .pc { position: relative; height: clamp(112px, 22dvh, 164px); min-width: 0; padding: 8px; border-radius: 12px; background: var(--card-face); color: var(--card-ink);
   box-shadow: 0 8px 18px rgba(0, 0, 0, .45); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center;
   text-decoration: none; transform: rotate(var(--r)); transition: transform .25s; }
-.menuScr .pc:hover, .menuScr .pc:focus-visible { transform: rotate(var(--r)) translateY(-10px); z-index: 2; }
+.menuScr .pc:focus-visible { transform: rotate(var(--r)) translateY(-10px); z-index: 2; }
+@media (hover: hover) { .menuScr .pc:not(:disabled):hover { transform: rotate(var(--r)) translateY(-10px); z-index: 2; } }
 .menuScr .pc:disabled { opacity: .5; box-shadow: none; transform: rotate(var(--r)); }
 .menuScr .pc b { font-family: var(--head); font-size: 14px; max-width: 100%; overflow-wrap: anywhere; }
 .menuScr .pc i { font-style: normal; font-size: 34px; line-height: 1; }
 .menuScr .pc em { position: absolute; left: 9px; top: 6px; font: 700 15px/1.05 Georgia, serif; font-style: normal; }
-.menuScr .red { color: var(--loss-fill); }
-.menuScr .status { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .22); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+.menuScr .red { color: var(--card-red); }
+.menuScr .status { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--felt-well); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
 .menuScr .again { text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 6px; }
 .menuScr .menuFoot { flex-direction: row; }
-.menuScr .menuFoot .btn { flex: 1 1 0; min-width: 0; background: rgba(255, 255, 255, .14); border: 1.5px solid rgba(255, 255, 255, .35); color: var(--on-fill); }
+.menuScr .menuFoot .btn { flex: 1 1 0; min-width: 0; background: var(--felt-glass); border: 1.5px solid var(--felt-edge); color: var(--on-fill); }
 
 /* ---- Game setup: the seating list ---- */
 .scr .head { flex: 0 0 auto; padding: 14px 14px 0; }

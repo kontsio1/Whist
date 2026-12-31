@@ -9,6 +9,7 @@ import {getKnownPlayers, KEEP} from "../Utils/recentPlayers";
 import {createGame, Player} from "../Utils/gamesApi";
 import {refusalText} from "../Utils/serverErrors";
 import {loadSavedGame, SavedGame} from "../Utils/savedGame";
+import {inProgress} from "../Utils/menu";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
 import "./screens.css";
@@ -121,7 +122,7 @@ export const GameSetup = () => {
                 return
             }
             setStarting(false)
-            if (saved && !saved.finished) return setToReplace(saved) // a finished game loses nothing
+            if (inProgress(saved)) return setToReplace(saved) // a finished or abandoned game loses nothing
         }
         begin()
     }

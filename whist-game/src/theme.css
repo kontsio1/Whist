@@ -75,6 +75,14 @@
   --av-lav: #dcccff;
   --on-av-lav: #100b00;
 
+  /* the main menu: a playing card (light in both themes, on the teal felt) and glass panels over the felt */
+  --card-face: #fffdf8;
+  --card-ink: #100b00;
+  --card-red: #c2255c;         /* 5.6:1 on the face */
+  --felt-well: rgba(0, 0, 0, .22);
+  --felt-glass: rgba(255, 255, 255, .14);
+  --felt-edge: rgba(255, 255, 255, .35);
+
   /* a bar's track, a heat map's empty square, the seat of the winner screen's podium */
   --bar-start: #bfe3d6;
   --bar-end: #e5d9f7;

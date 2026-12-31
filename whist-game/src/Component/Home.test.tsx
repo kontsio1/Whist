@@ -98,6 +98,7 @@ test('with no game at all the Ace is a dimmed Rematch and the line says "No game
     expect((screen.getByRole('button', {name: /Rematch/}) as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByText('No game yet')).toBeTruthy()
     expect(screen.getByRole('link', {name: /History/})).toBeTruthy() // the rest still works
+    expect((screen.getByRole('button', {name: /Statistics/}) as HTMLButtonElement).disabled).toBe(true) // nothing to show statistics of
     expect(mockRematch).not.toHaveBeenCalled()
 })
 

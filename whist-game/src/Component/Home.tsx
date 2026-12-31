@@ -15,7 +15,7 @@ interface DealtProps {
     suit: string
     label: string
     tilt: number
-    to?: string                 // a card that opens a screen is a link; one that does something is a button
+    to?: string                 // a card that opens a screen is a link (dimmed and not a link when disabled); one that does something is a button
     onClick?: () => void
     disabled?: boolean
 }
@@ -29,7 +29,7 @@ const DealtCard = ({rank, suit, label, tilt, to, onClick, disabled}: DealtProps)
         <b>{label}</b>
     </>
     const style = {'--r': `${tilt}deg`} as React.CSSProperties
-    return to
+    return to && !disabled
         ? <Link className={'pc'} to={to} style={style}>{face}</Link>
         : <button type={'button'} className={'pc'} style={style} onClick={onClick} disabled={disabled}>{face}</button>
 }
@@ -45,6 +45,7 @@ export const Home = () => {
     const [failed, setFailed] = useState(false)
     const game = state.status === 'ready' ? state.game : null
     const ace: Ace = aceFor(game)
+    const noGame = state.status === 'ready' && !game // nothing to show statistics of yet
 
     const onNew = () => {
         if (inProgress(game)) setAsking(game)
@@ -76,9 +77,9 @@ export const Home = () => {
                     {ace === 'resume'
                         ? <DealtCard rank={'A'} suit={'♠'} label={t('menu.resume')} tilt={-4} to={`/game/${game!.id}`}/>
                         : <DealtCard rank={'A'} suit={'♠'} label={t('menu.rematch')} tilt={-4} onClick={onRematch} disabled={ace === 'none' || busy}/>}
-                    <DealtCard rank={'K'} suit={'♥'} label={t('home.newGame')} tilt={4} onClick={onNew} />
+                    <DealtCard rank={'K'} suit={'♥'} label={t('home.newGame')} tilt={4} onClick={onNew}/>
                     <DealtCard rank={'Q'} suit={'♣'} label={t('menu.history')} tilt={3} to={'/history'}/>
-                    <DealtCard rank={'J'} suit={'♦'} label={t('nav.stats')} tilt={-3} to={'/stats'}/>
+                    <DealtCard rank={'J'} suit={'♦'} label={t('nav.stats')} tilt={-3} to={'/stats'} disabled={noGame}/>
                 </div>}
                 {state.status === 'error' && (
                     <p className={'status'} role={'alert'}>{t('home.noServer')} <button className={'again'} onClick={reload}>{t('common.tryAgain')}</button></p>

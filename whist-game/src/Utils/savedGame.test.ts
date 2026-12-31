@@ -35,6 +35,13 @@ test('the game in progress is the saved game', async () => {
     expect(api.get).toHaveBeenCalledWith('/games', expect.objectContaining({params: {limit: 1, offset: 0, status: 'in_progress'}}))
 })
 
+test('the saved game says whether the server marked it abandoned', async () => {
+    serve([{id: 5, status: 'abandoned'}])
+    expect((await loadSavedGame())?.abandoned).toBe(true)
+    serve([{id: 5, status: 'in_progress'}])
+    expect((await loadSavedGame())?.abandoned).toBe(false)
+})
+
 test('a server with no game has no saved game', async () => {
     serve([])
     expect(await loadSavedGame()).toBeNull()
