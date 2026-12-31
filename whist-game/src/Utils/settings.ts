@@ -25,7 +25,7 @@ export const saveSettings = (changes: { [K in keyof Settings]?: Settings[K] | un
     try {
         window.localStorage.setItem(KEY, JSON.stringify(next))
     } catch {
-        /* the choice then lasts until the page is closed */
+        /* nothing is saved; the caller keeps the choice in memory (see Utils/theme.ts) */
     }
 }
 

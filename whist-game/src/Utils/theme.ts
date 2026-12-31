@@ -27,8 +27,11 @@ export const applyTheme = (theme: Theme) => {
 }
 
 interface State { choice: ThemeChoice, theme: Theme }
+/** The pick made in this page. It is kept here as well as saved, so the switch still works when the browser will not
+ *  store anything (private mode, full storage); a change from another tab replaces it. */
+let picked: ThemeChoice | undefined
 const read = (): State => {
-    const choice = savedChoice()
+    const choice = picked ?? savedChoice()
     return {choice, theme: resolveTheme(choice, deviceIsDark())}
 }
 
@@ -36,7 +39,7 @@ let state = read()
 const listeners = new Set<() => void>()
 let stop: (() => void) | undefined
 
-/** Reads the saved pick and the device again; true when something changed. */
+/** Reads the pick and the device again; true when something changed. */
 const sync = () => {
     const next = read()
     if (next.choice === state.choice && next.theme === state.theme) return false
@@ -54,7 +57,7 @@ const refresh = () => {
 /** While anything listens: follow the device's setting (when no pick is saved) and a pick made in another tab. */
 const watch = () => {
     const media = typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : undefined
-    const onStorage = (e: StorageEvent) => { if (e.key === null || e.key === SETTINGS_KEY) refresh() }
+    const onStorage = (e: StorageEvent) => { if (e.key === null || e.key === SETTINGS_KEY) { picked = undefined; refresh() } }
     media?.addEventListener?.('change', refresh)
     window.addEventListener('storage', onStorage)
     return () => {
@@ -73,12 +76,16 @@ const subscribe = (listener: () => void) => {
 }
 
 export const setThemeChoice = (choice: ThemeChoice) => {
+    picked = choice
     saveSettings({theme: choice === 'system' ? undefined : choice})
     refresh()
 }
 
+/** For tests: forget the pick made in this page, as a freshly loaded page would. */
+export const forgetPickForTests = () => { picked = undefined; sync() }
+
 export const useTheme = () => {
-    const current = useSyncExternalStore(subscribe, () => { sync(); return state })
+    const current = useSyncExternalStore(subscribe, () => state)
     useEffect(() => { applyTheme(current.theme) }, [current.theme])
     return {choice: current.choice, theme: current.theme, setChoice: setThemeChoice}
 }

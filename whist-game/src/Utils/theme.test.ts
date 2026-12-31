@@ -1,6 +1,6 @@
 import {act, renderHook} from "@testing-library/react";
 import {loadSettings, saveSettings, SETTINGS_KEY} from "./settings";
-import {applyTheme, resolveTheme, savedChoice, setThemeChoice, useTheme} from "./theme";
+import {applyTheme, forgetPickForTests, resolveTheme, savedChoice, setThemeChoice, useTheme} from "./theme";
 
 /** A device whose light or dark setting can be flipped while the page is open. */
 const device = (() => {
@@ -21,6 +21,7 @@ const device = (() => {
 
 beforeEach(() => {
     window.localStorage.clear()
+    forgetPickForTests()
     device.set(false)
     device.install()
     document.documentElement.removeAttribute('data-theme')
@@ -128,5 +129,24 @@ describe('the theme in the page', () => {
         expect(document.querySelector('meta[name="theme-color"]')!.getAttribute('content')).toBe('#0d0b12')
         applyTheme('light')
         expect(document.querySelector('meta[name="theme-color"]')!.getAttribute('content')).toBe('#000000')
+    })
+})
+
+describe('when the browser will not store anything', () => {
+    it('still switches the theme, and keeps it while the page is open', () => {
+        const spy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota') })
+        try {
+            const {result} = renderHook(() => useTheme())
+            expect(result.current.theme).toBe('light')
+            act(() => result.current.setChoice('dark'))
+            expect(result.current.choice).toBe('dark')
+            expect(result.current.theme).toBe('dark')
+            expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+            act(() => result.current.setChoice('system'))
+            expect(result.current.choice).toBe('system')
+            expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+        } finally {
+            spy.mockRestore()
+        }
     })
 })
