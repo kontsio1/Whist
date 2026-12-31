@@ -166,7 +166,7 @@ export const GameScreen = () => {
     return (
         <div className='gsScreen' ref={screenRef} style={{'--n': n} as React.CSSProperties}>
             <div className='gsBar'>
-                <Link to='/setup' className='gsIb' aria-label={t('game.goBack')}><Icon d='M15 5l-7 7 7 7'/></Link>
+                <Link to='/' className='gsIb' aria-label={t('game.menu')}><Icon d='M4 7h16M4 12h16M4 17h16'/></Link>
                 <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
                 <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label={t('game.autoplay')}><Icon d='M7 4l13 8-13 8z'/></Link>
                 <button className='gsIb' aria-label={t('game.undo')} title={t('game.undoTitle')}

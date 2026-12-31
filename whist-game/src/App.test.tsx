@@ -7,8 +7,8 @@ import App from './App';
 // screen in its loading state. (axios and d3 ship as ES modules: package.json lets Jest transform them.)
 jest.mock('./api', () => ({__esModule: true, default: {get: () => new Promise(() => {}), post: () => new Promise(() => {})}}));
 
-test('opens on the start screen', () => {
+test('opens on the main menu', () => {
     render(<MemoryRouter><App/></MemoryRouter>);
-    expect(screen.getByText('Whiiist')).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: 'New game'})).toBeInTheDocument();
+    expect(screen.getByText('♠ WHIST')).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: /New game/})).toBeInTheDocument();
 });

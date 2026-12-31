@@ -136,3 +136,10 @@ test('a game that is not found says so', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/not found/)
     mockHook.problem = null
 })
+
+test('the top bar has a Menu button to the main menu in place of Back, and the other buttons stay', () => {
+    screenUnderTest()
+    expect(screen.getByRole('link', {name: 'Menu'}).getAttribute('href')).toBe('/')
+    expect(screen.queryByRole('link', {name: /back/i})).toBeNull()
+    expect(document.querySelectorAll('.gsBar .gsIb').length).toBe(4) // menu, autoplay, undo, end game (plus the settings button)
+})

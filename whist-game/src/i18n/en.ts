@@ -117,7 +117,6 @@ export const en = messages({
     'game.playerN': 'Player {n}',
     'game.toastTitle': 'That does not follow the rules',
     'game.goHome': 'go home',
-    'game.goBack': 'go back',
     'game.autoplay': 'autoplay',
     'game.undo': 'undo last correction',
     'game.undoTitle': 'Undo the last correction',

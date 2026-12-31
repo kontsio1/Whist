@@ -122,7 +122,6 @@ export const el: Record<Key, Entry> = {
     'game.playerN': 'Παίκτης {n}',
     'game.toastTitle': 'Αυτό δεν ακολουθεί τους κανόνες',
     'game.goHome': 'αρχική σελίδα',
-    'game.goBack': 'πίσω',
     'game.autoplay': 'καθοδηγούμενη λειτουργία',
     'game.undo': 'αναίρεση τελευταίας διόρθωσης',
     'game.undoTitle': 'Αναίρεση της τελευταίας διόρθωσης',
