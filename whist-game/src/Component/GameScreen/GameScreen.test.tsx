@@ -11,7 +11,7 @@ const mockHook = {
     playerTricks: [{roundno: 1, player1: 0, player2: 1, player3: 0}],
     playerScores: [{roundno: 1, player1: 10, player2: 12, player3: 0}],
     loading: false,
-    addCall: jest.fn(), addTrick: jest.fn(), addDealer: jest.fn(),
+    addCall: jest.fn(), addTrick: jest.fn(),
 }
 jest.mock("../../Utils/useGameData", () => ({useGameData: () => mockHook}))
 

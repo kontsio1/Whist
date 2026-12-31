@@ -4,7 +4,6 @@ import {
     callsGetRequest,
     callsPostRequest,
     dealerGetRequest,
-    dealerPostRequest,
     scoresGetRequest,
     tricksGetRequest,
     tricksPostRequest,
@@ -80,14 +79,8 @@ export const useGameData = () => {
         return {ok: true}
     }
 
-    // choosing the first dealer rebuilds the server's dealer table, so read it again afterwards
-    const addDealer = async (newDealer: dealerPostRequest) => {
-        await api.post("/dealer", newDealer)
-        await fetchDealers()
-    }
-
     return {
         playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading,
-        roundInfo, addCall, addTrick, addDealer
+        roundInfo, addCall, addTrick
     }
 }

@@ -26,7 +26,6 @@
   .gsTitle b { font-size: 13px; }
 }
 
-.gsDealer { flex: 0 0 auto; padding: 0 8px 6px; }
 
 .gsAv { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff;
   font-family: var(--head); font-weight: 700; font-size: 13px; flex: 0 0 auto; }

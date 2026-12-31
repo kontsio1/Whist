@@ -27,14 +27,12 @@
 .scr .li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .scr .num { font-family: var(--head); font-weight: 700; color: var(--teal); font-size: 18px; }
 .scr .err { color: var(--red); font-size: 12px; margin: 4px 2px 0; min-height: 15px; }
-.scr .toast { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 30; background: var(--ink); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13px; text-align: center; }
 .scr .lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px; }
 .scr .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .scr .chip { min-height: 40px; padding: 0 13px; border-radius: 99px; background: #f0eaff; font-weight: 700; font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scr input { font: inherit; font-size: 16px; height: 46px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; min-width: 0; width: 100%; background: #fff; color: var(--text); }
 
 /* the confirmation sheet, shared by Home and Game setup: a bottom sheet on a dark scrim */
-.sheetScrim { position: fixed; inset: 0; z-index: 1400; background: rgba(16, 11, 0, .55); display: flex; align-items: flex-end; justify-content: center; }
 .sheetBox { background: #fff; width: 100%; max-width: 30rem; border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: sheetUp .2s ease-out; color: #1a202c; }
 @keyframes sheetUp { from { transform: translateY(30px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .scr *, .sheetBox { animation: none !important; transition: none !important; } }

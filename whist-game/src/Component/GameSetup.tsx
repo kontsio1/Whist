@@ -6,7 +6,7 @@ import {
 } from "../Utils/seating";
 import {getRecentPlayers, rememberPlayers} from "../Utils/recentPlayers";
 import {loadSavedGame, SavedGame} from "../Utils/savedGame";
-import {startGame} from "../Utils/startGame";
+import {DEALER_NOT_SET, startGame} from "../Utils/startGame";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
 import "./screens.css";
@@ -15,11 +15,18 @@ import "./screens.css";
 export const REPLACE_CONFIRMED = {replaceConfirmed: true}
 
 const START_FAILED = "Could not start the game. Check the connection and try again."
+const DEALER_FAILED = "The players were saved, but the first dealer could not be set. Tap Start to try again."
 const ROW_GAP = 6 // the space between two seat rows (matches the stylesheet)
 
 export const GameSetup = () => {
     const navigate = useNavigate()
-    const confirmed = (useLocation().state as typeof REPLACE_CONFIRMED | null)?.replaceConfirmed === true
+    const location = useLocation()
+    // Home's "Erase it and start new" arrives as router state. It is read once and then removed from this history
+    // entry, so Back or a reload to this page asks again instead of erasing a game that was started in between.
+    const confirmed = useRef((location.state as typeof REPLACE_CONFIRMED | null)?.replaceConfirmed === true).current
+    useEffect(() => {
+        if (location.state !== null) navigate(location.pathname, {replace: true, state: null})
+    }, [location.state, location.pathname, navigate])
     const [seating, setSeating] = useState<Seating>({names: [], dealer: 0})
     const [text, setText] = useState('')
     const [message, setMessage] = useState('')
@@ -64,18 +71,23 @@ export const GameSetup = () => {
         const startY = e.clientY
         const rowHeight = row.offsetHeight + ROW_GAP
         const handle = e.currentTarget
-        handle.setPointerCapture(e.pointerId)
+        handle.setPointerCapture?.(e.pointerId) // not in every test DOM
         setDrag({index, offset: 0})
-        handle.onpointermove = (m: PointerEvent) => setDrag({index, offset: m.clientY - startY})
-        handle.onpointerup = (u: PointerEvent) => {
-            handle.onpointermove = handle.onpointerup = handle.onpointercancel = null
+        const onMove = (m: PointerEvent) => setDrag({index, offset: m.clientY - startY})
+        const stop = () => {
+            handle.removeEventListener('pointermove', onMove)
+            handle.removeEventListener('pointerup', onUp)
+            handle.removeEventListener('pointercancel', onCancel)
+        }
+        const onUp = (u: PointerEvent) => {
+            stop()
             setSeating(s => movePlayer(s, index, dropSeat(index, u.clientY - startY, rowHeight, s.names.length)))
             setDrag(null)
         }
-        handle.onpointercancel = () => {
-            handle.onpointermove = handle.onpointerup = handle.onpointercancel = null
-            setDrag(null)
-        }
+        const onCancel = () => { stop(); setDrag(null) }
+        handle.addEventListener('pointermove', onMove)
+        handle.addEventListener('pointerup', onUp)
+        handle.addEventListener('pointercancel', onCancel)
     }
 
     const begin = async () => {
@@ -87,7 +99,7 @@ export const GameSetup = () => {
             navigate('/game')
         } catch (e) {
             console.error(e)
-            setFailed(START_FAILED)
+            setFailed((e as { stage?: string })?.stage === DEALER_NOT_SET ? DEALER_FAILED : START_FAILED)
             setStarting(false)
         }
     }
@@ -99,7 +111,8 @@ export const GameSetup = () => {
             let saved: SavedGame | null
             try {
                 saved = await loadSavedGame()
-            } catch (e) { // cannot tell whether a game would be lost, so do not start
+            } catch (e) { // cannot tell whether a game would be lost, so do not start (a 404 or 500 on /users still reads
+                // as "no game", right for a database that never held one, so only a network error or timeout stops here)
                 console.error(e)
                 setFailed(START_FAILED)
                 setStarting(false)

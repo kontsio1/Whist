@@ -1,17 +1,27 @@
 import {ChakraProvider} from "@chakra-ui/react";
-import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
-import {MemoryRouter, Route, Routes} from "react-router-dom";
+import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {MemoryRouter, Route, Routes, useLocation, useNavigate} from "react-router-dom";
 import {GameSetup, REPLACE_CONFIRMED} from "./GameSetup";
 import {startGame} from "../Utils/startGame";
 import {loadSavedGame} from "../Utils/savedGame";
 import {getRecentPlayers, rememberPlayers} from "../Utils/recentPlayers";
 
-jest.mock("../Utils/startGame", () => ({startGame: jest.fn()}))
+jest.mock("../Utils/startGame", () => ({startGame: jest.fn(), DEALER_NOT_SET: 'dealer'}))
 jest.mock("../Utils/recentPlayers", () => ({getRecentPlayers: jest.fn(), rememberPlayers: jest.fn()}))
 jest.mock("../Utils/savedGame", () => ({
     ...jest.requireActual("../Utils/savedGame"), loadSavedGame: jest.fn(),
 }))
 jest.mock("../api", () => ({__esModule: true, default: {get: jest.fn(), post: jest.fn()}}))
+
+// jsdom has no PointerEvent, and the drag reads clientY from it
+beforeAll(() => {
+    if (!(window as any).PointerEvent) {
+        (window as any).PointerEvent = class extends MouseEvent {
+            pointerId: number
+            constructor(type: string, init: any = {}) { super(type, init); this.pointerId = init.pointerId ?? 0 }
+        }
+    }
+})
 
 const mockStart = startGame as jest.Mock
 const mockSaved = loadSavedGame as jest.Mock
@@ -28,8 +38,14 @@ const savedGame = {
     leaders: ['Ben'], topTotal: 52,
 }
 
+let mockNav: ReturnType<typeof useNavigate>
+const Probe = () => {
+    mockNav = useNavigate()
+    return <div data-testid={'state'}>{JSON.stringify(useLocation().state)}</div>
+}
 const renderSetup = (state?: object) => render(
     <ChakraProvider><MemoryRouter initialEntries={[{pathname: '/setup', state}]}>
+        <Probe/>
         <Routes><Route path="/setup" element={<GameSetup/>}/><Route path="/game" element={<div>the game</div>}/></Routes>
     </MemoryRouter></ChakraProvider>)
 
@@ -104,6 +120,43 @@ test('Start sends the players in seating order with the chosen dealer, remembers
     expect(mockStart).toHaveBeenCalledWith(['Ann', 'Ben', 'Cat'], 1)
     expect(rememberPlayers).toHaveBeenCalledWith(['Ann', 'Ben', 'Cat'])
     expect(mockSaved).not.toHaveBeenCalled() // Home already asked
+})
+
+test('the confirmation from Home is used once: it is removed from the history entry, so Back or a reload asks again', async () => {
+    renderSetup(REPLACE_CONFIRMED)
+    await waitFor(() => expect(screen.getByTestId('state').textContent).toBe('null'))
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    await screen.findByText('the game') // the game started without asking: Home had asked
+    // Back to the setup entry: it no longer carries the confirmation, so Start now asks about the game just started
+    mockSaved.mockResolvedValue(savedGame)
+    act(() => mockNav(-1))
+    await screen.findByLabelText('player name')
+    ;['Cy', 'Di'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    expect(await screen.findByRole('alertdialog')).toBeTruthy()
+    expect(mockStart).toHaveBeenCalledTimes(1)
+})
+
+test('a first dealer that could not be set is said plainly, and the list stays', async () => {
+    mockStart.mockRejectedValueOnce(Object.assign(new Error('down'), {stage: 'dealer'}))
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderSetup(REPLACE_CONFIRMED)
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    expect(await screen.findByText(/first dealer could not be set/)).toBeTruthy()
+    expect(seats()).toEqual(['Ann', 'Ben'])
+})
+
+test('dragging a row by its handle moves it to the seat it is dropped on', () => {
+    renderSetup()
+    ;['Ann', 'Ben', 'Cat'].forEach(addName)
+    const grips = document.querySelectorAll('.grip')
+    // jsdom has no layout (rows are 0 px tall), so one row is the 6 px gap: 12 px down is two seats
+    fireEvent.pointerDown(grips[0], {pointerId: 1, clientY: 100})
+    fireEvent.pointerMove(grips[0], {pointerId: 1, clientY: 106})
+    fireEvent.pointerUp(grips[0], {pointerId: 1, clientY: 112})
+    expect(seats()).toEqual(['Ben', 'Cat', 'Ann'])
 })
 
 test('a failed start keeps the list and says so', async () => {

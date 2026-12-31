@@ -1,7 +1,6 @@
-import {Select, useToast} from "@chakra-ui/react";
+import {useToast} from "@chakra-ui/react";
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {Link} from "react-router-dom";
-import {dealerPostRequest} from "../../Constants";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
 import {useGameData} from "../../Utils/useGameData";
 import {RuleResult} from "../../Utils/gameRules";
@@ -33,7 +32,7 @@ const Icon = ({d, extra}: { d: string, extra?: string }) => (
 export const GameScreen = () => {
     const toast = useToast()
     const {
-        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, addCall, addTrick, addDealer
+        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, addCall, addTrick
     } = useGameData()
     const [editing, setEditing] = useState<CellRef | null>(null)
     const [saving, setSaving] = useState(false)
@@ -56,7 +55,6 @@ export const GameScreen = () => {
     // the server takes a round's first call only once the round before it has one
     const lastCalledRound = playerCalls?.length ?? 0
     const lastTrickedRound = playerTricks?.length ?? 0
-    const firstRoundUntouched = lastCalledRound === 0
 
     // open on the current round, and centre on it again when the round changes
     useLayoutEffect(() => {
@@ -113,10 +111,6 @@ export const GameScreen = () => {
         if (saved) setCorrections((list) => list.slice(0, -1))
     }
 
-    const chooseDealer = (value: string) => {
-        if (value) addDealer({firstToDeal: Number(value)} as dealerPostRequest).catch(console.error)
-    }
-
     const openCell = (round: SheetRound, player: number) => {
         if (saving || round.roundNo > lastCalledRound + 1) return
         setEditing({roundNo: round.roundNo, player})
@@ -127,7 +121,7 @@ export const GameScreen = () => {
         : {
             main: `Round ${current.roundNo} · ${current.cards} card${current.cards === 1 ? '' : 's'}`,
             sub: current.dealer === null
-                ? 'Choose who deals first'
+                ? 'No dealer set · start a new game' // the first dealer is chosen on the setup screen
                 : <>{name(current.dealer)} deals · <em>{phaseOf(current) === 'call' ? 'calls' : 'tricks'}: {slot ? name(slot.player) : ''} next</em></>
         }
     const editingRound = editing ? rounds[editing.roundNo - 1] : undefined
@@ -146,15 +140,6 @@ export const GameScreen = () => {
                 <Link to='/endGame' className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
             </div>
             <SkeletonLoader isLoaded={!loading}>
-                {n > 0 && firstRoundUntouched && (
-                    <div className='gsDealer'>
-                        <Select size='sm' variant='filled' aria-label='Who deals first' placeholder='Who deals first'
-                                value={rounds[0]?.dealer == null ? '' : String(playerNames[rounds[0].dealer]?.id ?? rounds[0].dealer + 1)}
-                                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => chooseDealer(e.target.value)}>
-                            {playerNames.map((user, i) => <option key={user.id ?? i} value={user.id}>{user.username}</option>)}
-                        </Select>
-                    </div>
-                )}
                 <div className='gsHead'>
                     <span className='gsKey'><i>call</i><i>won</i></span>
                     {playerNames.map((user, p) => (
