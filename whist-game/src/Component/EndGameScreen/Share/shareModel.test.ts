@@ -1,3 +1,6 @@
+import React from "react";
+import {render} from "@testing-library/react";
+import {LanguageProvider, useT} from "../../../i18n";
 import {GameData} from "../../Autoplay/autoplayFlow";
 import {awardLines, headline, shareModel, shareText, subline} from "./shareModel";
 
@@ -107,4 +110,24 @@ it('handles two players and ignores a round that is not fully played', () => {
     const m = shareModel(data)
     expect(m.rounds).toBe(1)
     expect(m.winners[0].name).toBe('Ann')
+})
+
+describe('in Greek', () => {
+    afterEach(() => {
+        const Probe = () => { const {setLanguage} = useT(); React.useEffect(() => setLanguage('en'), [setLanguage]); return null }
+        render(React.createElement(LanguageProvider, null, React.createElement(Probe)))
+    })
+    it('writes the headline, the card lines and the copied text in Greek', () => {
+        const Probe = () => { const {setLanguage} = useT(); React.useEffect(() => setLanguage('el'), [setLanguage]); return null }
+        render(React.createElement(LanguageProvider, null, React.createElement(Probe)))
+        const m = shareModel(game(['Μαρία', 'Γιάννης', 'Ελένη'], [
+            [hit(1), miss(1), miss(0)], [hit(1), hit(1), miss(0)], [hit(1), hit(1), miss(0)],
+        ]))
+        expect(headline(m)).toBe('Μαρία νικάει!')
+        expect(subline(m)).toBe('με διαφορά 10 πόντων · 3 γύροι')
+        expect(awardLines(m)[0]).toMatchObject({label: 'Νικητής', names: 'Μαρία', value: '36 πόντοι'})
+        expect(awardLines(m)[2]).toMatchObject({names: 'Μαρία', value: '3 στη σειρά'})
+        expect(shareText(m)).toContain('1η Μαρία 36')
+        expect(shareText(m)).toContain('\u2663 Μεγαλύτερο σερί ακριβών δηλώσεων: Μαρία, 3 στη σειρά')
+    })
 })

@@ -1,11 +1,10 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {useT} from "../../../i18n";
 import {GameData} from "../../Autoplay/autoplayFlow";
 import {CardKind, renderCard} from "./drawCard";
 import {SHARE_COPY as C} from "./shareCopy";
 import {shareModel, shareText} from "./shareModel";
 import "./Share.css";
-
-const CARDS: {kind: CardKind, label: string}[] = [{kind: 'podium', label: C.podium}, {kind: 'highlights', label: C.highlights}]
 
 /** True where the browser can share an image file (most phones; most desktops cannot). */
 export const canShareFiles = (): boolean => {
@@ -46,7 +45,9 @@ interface Props {
 }
 
 export const ShareSheet = ({data, onClose}: Props) => {
+    const {language} = useT() // the wording is read when drawn, so a language switch redraws
     const model = useMemo(() => shareModel(data), [data])
+    const CARDS: {kind: CardKind, label: string}[] = [{kind: 'podium', label: C.podium}, {kind: 'highlights', label: C.highlights}]
     const [kind, setKind] = useState<CardKind>('podium')
     const [ready, setReady] = useState(false)
     const [toast, setToast] = useState('')
@@ -74,7 +75,7 @@ export const ShareSheet = ({data, onClose}: Props) => {
             .then(() => current && setReady(true))
             .catch(() => current && say(C.failed))
         return () => { current = false }
-    }, [kind, model, say])
+    }, [kind, model, say, language])
 
     // focus moves into the sheet and goes back to the button on closing; Escape closes; Tab stays inside
     useEffect(() => {

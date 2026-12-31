@@ -1,3 +1,4 @@
+import {locale} from "../../../i18n";
 import {ordinal, Standing} from "../winnerResult";
 import {SHARE_COPY as C} from "./shareCopy";
 import {awardLines, headline, ShareModel, subline} from "./shareModel";
@@ -144,7 +145,7 @@ export const drawCard = (kind: CardKind, m: ShareModel, canvas: HTMLCanvasElemen
     else drawHighlights(c, m, date)
 }
 
-const today = () => new Date().toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'})
+const today = () => new Date().toLocaleDateString(locale(), {day: 'numeric', month: 'short', year: 'numeric'})
 
 /** Waits for the fonts, then draws. */
 export const renderCard = async (kind: CardKind, m: ShareModel, canvas: HTMLCanvasElement) => {
