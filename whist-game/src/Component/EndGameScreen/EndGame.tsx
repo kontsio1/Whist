@@ -4,7 +4,7 @@ import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useAutoplayGame} from "../Autoplay/useAutoplayGame";
 import {WinnerScreen} from "./WinnerScreen";
-import {Loading} from "../Loaders/Loading";
+import {Loading, useMinLoop} from "../Loaders/Loading";
 import {winnerResult} from "./winnerResult";
 import {useScoresTimeout} from "./useScoresTimeout";
 import "./Winner.css";
@@ -24,6 +24,7 @@ export const EndGame = () => {
     // the server works the scores out a moment after the last trick: look again until they are there
     const waiting = !!result?.scoresPending
     const {timedOut, retry} = useScoresTimeout(waiting)
+    const hold = useMinLoop(!data || !result || (waiting && !timedOut))
     useEffect(() => {
         if (!waiting || timedOut) return
         const timer = setInterval(reload, 800)
@@ -39,7 +40,7 @@ export const EndGame = () => {
             </Centered>
         )
     }
-    if (!data || !result) return <Centered><Loading/></Centered>
+    if (!data || !result || hold) return <Centered><Loading/></Centered>
     if (data.playerNames.length === 0) {
         return (
             <Centered>

@@ -4,7 +4,7 @@ import {GameSummary, getGames} from "../../Utils/gamesApi";
 import {dateText, progressText, resultText, STATUS_LABEL} from "../../Utils/pastGames";
 import {displayName, useT} from "../../i18n";
 import {MenuLink, SeatAvatar} from "../screenParts";
-import {Loading} from "../Loaders/Loading";
+import {Loading, useMinLoop} from "../Loaders/Loading";
 import {HistoryTabs} from "./parts";
 import "../screens.css";
 import "./history.css";
@@ -64,7 +64,8 @@ const GameCard = ({game}: { game: GameSummary }) => {
 /** The Past games list: every saved game, newest first, ten at a time. */
 export const PastGames = () => {
     const {t} = useT()
-    const {games, total, state, more, retry, showMore} = usePastGames()
+    const {games, total, state: actual, more, retry, showMore} = usePastGames()
+    const state = useMinLoop(actual === 'loading') ? 'loading' : actual
     return (
         <main className={'scr'}>
             <div className={'pgBar'}>

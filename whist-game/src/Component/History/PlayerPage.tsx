@@ -4,6 +4,7 @@ import {GameDetail, GameSummary, getGame, getPlayerGames, getPlayerSummary, Play
 import {problemOf} from "../../Utils/useGameId";
 import {AnonymiseSheet, DeletePlayerSheets} from "./ConfirmSheets";
 import {HistoryBar, LoadState} from "./parts";
+import {useMinLoop} from "../Loaders/Loading";
 import {displayName, t, useT} from "../../i18n";
 import {gameDate, ordinal, placeOf, plural, STATUS_LABEL} from "./format";
 
@@ -65,6 +66,7 @@ export const PlayerPage = () => {
         } catch { setGames(g => ({...g, more: 'error'})) }
     }
 
+    const hold = useMinLoop(player === 'loading')
     if (player === 'missing') {
         return (
             <main className={'scr hist'}><HistoryBar title={t('player.title')} back={'/players'}/>
@@ -72,8 +74,8 @@ export const PlayerPage = () => {
                     <Link className={'btn pri'} to={'/players'}><span>{t('player.all')}</span></Link></div></main>
         )
     }
-    if (typeof player === 'string') {
-        return <main className={'scr hist'}><HistoryBar title={t('player.title')} back={'/players'}/><LoadState state={player} retry={load} what={'player'}/></main>
+    if (hold || typeof player === 'string') {
+        return <main className={'scr hist'}><HistoryBar title={t('player.title')} back={'/players'}/><LoadState state={player === 'error' && !hold ? 'error' : 'loading'} retry={load} what={'player'}/></main>
     }
 
     const p = player

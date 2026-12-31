@@ -8,7 +8,7 @@ import {SkillShape} from "./SkillShape";
 import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
-import {Loading} from "../Loaders/Loading";
+import {Loading, useMinLoop} from "../Loaders/Loading";
 import {MenuIcon} from "../screenParts";
 import "./stats.css";
 
@@ -34,8 +34,9 @@ export const Stats = () => {
         if (data.status === 'ready') navigate(`/stats/${gameId}/${encodeURIComponent(data.names[player])}`, {replace: true})
     }
 
+    const hold = useMinLoop(data.status === 'loading')
     let body: React.ReactNode
-    if (data.status === 'loading') {
+    if (hold || data.status === 'loading') {
         body = <Loading/>
     } else if (data.status === 'error') {
         body = (

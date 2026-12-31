@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useState} from "react";
 import {Link} from "react-router-dom";
 import {getPlayerSummaries, PlayerSummary} from "../../Utils/gamesApi";
 import {HistoryBar, HistoryTabs, LoadState, PlayerAvatar} from "./parts";
+import {useMinLoop} from "../Loaders/Loading";
 import {displayName, t, useT} from "../../i18n";
 import {plural} from "./format";
 
@@ -16,14 +17,15 @@ export const PlayersScreen = () => {
     }, [])
     useEffect(load, [load])
 
-    const ready = Array.isArray(players)
+    const hold = useMinLoop(players === 'loading')
+    const ready = Array.isArray(players) && !hold
     const q = search.trim().toLowerCase()
     const shown = ready ? players.filter(p => displayName(p.name).toLowerCase().includes(q)) : []
     return (
         <main className={'scr hist'}>
             <HistoryBar title={t('hist.title')} sub={ready ? plural(players.length, 'player') : ''} back={'/'}/>
             <HistoryTabs on={'players'}/>
-            {!ready && <LoadState state={players} retry={load} what={'players'}/>}
+            {!ready && <LoadState state={players === 'error' && !hold ? 'error' : 'loading'} retry={load} what={'players'}/>}
             {ready && players.length === 0 && <div className={'hEmpty'}><b>{t('players.none')}</b>{t('players.noneText')}</div>}
             {ready && players.length > 0 && (
                 <div className={'scroll'}>

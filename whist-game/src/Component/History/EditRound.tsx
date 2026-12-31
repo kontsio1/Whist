@@ -6,6 +6,7 @@ import {Cell} from "../../Utils/gameRules";
 import {SeatAvatar} from "../screenParts";
 import {BottomSheet} from "./BottomSheet";
 import {HistoryBar, LoadState} from "./parts";
+import {useMinLoop} from "../Loaders/Loading";
 import {displayName, joinList, rich, t, useT} from "../../i18n";
 import {gameDate, plural} from "./format";
 import {draftIssues, draftOf, isComplete, leaderChange, pointsOf, RoundDraft, sameDraft, toEntries} from "./roundEdit";
@@ -54,6 +55,7 @@ export const EditRound = () => {
     }, [gameId, roundNo])
     useEffect(load, [load])
 
+    const hold = useMinLoop(game === 'loading')
     const back = `/history/${gameId}`
     if (game === 'missing') {
         return (
@@ -62,8 +64,8 @@ export const EditRound = () => {
                     <Link className={'btn pri'} to={'/players'}><span>{t('nav.players')}</span></Link></div></main>
         )
     }
-    if (typeof game === 'string' || draft === null || roundNo === null) {
-        return <main className={'scr hist'}><HistoryBar title={t('edit.title')} back={back}/><LoadState state={game === 'error' ? 'error' : 'loading'} retry={load} what={'round'}/></main>
+    if (hold || typeof game === 'string' || draft === null || roundNo === null) {
+        return <main className={'scr hist'}><HistoryBar title={t('edit.title')} back={back}/><LoadState state={!hold && game === 'error' ? 'error' : 'loading'} retry={load} what={'round'}/></main>
     }
 
     const round = game.rounds.find(r => r.roundNo === roundNo)!

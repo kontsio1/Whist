@@ -5,7 +5,7 @@ import {calculateAverage} from "../../Utils/calculateAverage";
 import {findMaxValue} from "../../Utils/findMaxValue";
 import {Radar} from "./Visuals/Radar/Radar";
 import {formatNumber, t} from "../../i18n";
-import {Loading} from "../Loaders/Loading";
+import {Loading, useMinLoop} from "../Loaders/Loading";
 
 const fmt = (x: number) => formatNumber(x, 2)
 
@@ -30,8 +30,9 @@ export const SkillShape = ({gameId, playerId}: { gameId: number, playerId: numbe
         }
     }, [gameId, playerId])
 
+    const hold = useMinLoop(!stats && !failed)
     if (failed) return <Text color={'var(--muted-2)'}>{t('skill.failed')}</Text>
-    if (!stats) return <Loading/>
+    if (!stats || hold) return <Loading/>
 
     // the server sends null for call values this player never used
     const orZero = (x: number | null) => x ?? 0

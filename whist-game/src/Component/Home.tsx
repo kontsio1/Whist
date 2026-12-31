@@ -3,7 +3,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {useT} from "../i18n";
 import {Ace, aceFor, inProgress, startRematch, statusText} from "../Utils/menu";
 import {SavedGame} from "../Utils/savedGame";
-import {Loading} from "./Loaders/Loading";
+import {Loading, useMinLoop} from "./Loaders/Loading";
 import {useSavedGame} from "../Utils/useSavedGame";
 import {REPLACE_CONFIRMED} from "./GameSetup";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
@@ -46,6 +46,7 @@ export const Home = () => {
     const game = state.status === 'ready' ? state.game : null
     const ace: Ace = aceFor(game)
     const noGame = state.status === 'ready' && !game // nothing to show statistics of yet
+    const loading = useMinLoop(state.status === 'loading')
 
     const onNew = () => {
         if (inProgress(game)) setAsking(game)
@@ -72,8 +73,8 @@ export const Home = () => {
                 <p className={'sub'}>{t('menu.pick')}</p>
             </div>
             <div className={'scroll'}>
-                {state.status === 'loading' && <Loading/>}
-                {state.status !== 'loading' && <div className={'hand'}>
+                {loading && <Loading/>}
+                {!loading && <div className={'hand'}>
                     {ace === 'resume'
                         ? <DealtCard rank={'A'} suit={'♠'} label={t('menu.resume')} tilt={-4} to={`/game/${game!.id}`}/>
                         : <DealtCard rank={'A'} suit={'♠'} label={t('menu.rematch')} tilt={-4} onClick={onRematch} disabled={ace === 'none' || busy}/>}
@@ -81,10 +82,10 @@ export const Home = () => {
                     <DealtCard rank={'Q'} suit={'♣'} label={t('menu.history')} tilt={3} to={'/history'}/>
                     <DealtCard rank={'J'} suit={'♦'} label={t('nav.stats')} tilt={-3} to={'/stats'} disabled={noGame}/>
                 </div>}
-                {state.status === 'error' && (
+                {!loading && state.status === 'error' && (
                     <p className={'status'} role={'alert'}>{t('home.noServer')} <button className={'again'} onClick={reload}>{t('common.tryAgain')}</button></p>
                 )}
-                {state.status === 'ready' && <p className={'status'} role={'status'}>{statusText(game)}</p>}
+                {!loading && state.status === 'ready' && <p className={'status'} role={'status'}>{statusText(game)}</p>}
                 {failed && <p className={'status'} role={'alert'}>{t('menu.rematchFailed')}</p>}
             </div>
             <div className={'foot menuFoot'}>

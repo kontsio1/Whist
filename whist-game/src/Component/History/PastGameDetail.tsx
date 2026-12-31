@@ -3,7 +3,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {createGame, GameDetail, getGame, getGames, resumeGame} from "../../Utils/gamesApi";
 import {DeleteGameSheet, sheetGameOf} from "./ConfirmSheets";
 import {SeatSheet} from "./SeatSheet";
-import {Loading} from "../Loaders/Loading";
+import {Loading, useMinLoop} from "../Loaders/Loading";
 import {LoadProblem, problemOf, useGameId} from "../../Utils/useGameId";
 import {dateText, rematchDealerSeat, resultText, roundsPlayedIn, STATUS_LABEL} from "../../Utils/pastGames";
 import {ranks} from "../GameScreen/gameSheet";
@@ -119,18 +119,20 @@ export const PastGameDetail = () => {
         }
     }
 
+    const hold = useMinLoop(load.status === 'loading')
     const back = <Link to={'/history'} className={'ib'} aria-label={t('past.backAria')}>&#8249;</Link>
-    if (load.status !== 'ready') {
+    if (hold || load.status !== 'ready') {
+        const failedLoad = !hold && load.status === 'error' ? load : null
         return (
             <main className={'scr'}>
                 <div className={'pgBar'}>{back}<div className={'ttl'}><b>{t('past.title')}</b></div><span/></div>
-                {load.status === 'loading'
+                {!failedLoad
                     ? <div className={'empty'}><Loading/></div>
                     : (
                         <div className={'empty'} role={'alert'}>
-                            <b>{load.problem === 'missing' ? t('past.notFound') : t('past.cantLoadGame')}</b>
-                            {load.problem === 'missing' ? t('past.mayBeDeleted') : t('hist.checkConn')}
-                            {load.problem === 'unreachable' && <button className={'btn pri'} onClick={() => setAttempt(a => a + 1)}>{t('common.tryAgain')}</button>}
+                            <b>{failedLoad.problem === 'missing' ? t('past.notFound') : t('past.cantLoadGame')}</b>
+                            {failedLoad.problem === 'missing' ? t('past.mayBeDeleted') : t('hist.checkConn')}
+                            {failedLoad.problem === 'unreachable' && <button className={'btn pri'} onClick={() => setAttempt(a => a + 1)}>{t('common.tryAgain')}</button>}
                             <Link className={'btn sec'} to={'/history'}>{t('past.allGames')}</Link>
                         </div>
                     )}

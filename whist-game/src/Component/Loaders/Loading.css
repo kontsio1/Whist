@@ -9,3 +9,7 @@
 }
 .wlCard.face { background: #fffdf8; border: 1px solid #c9c4d6; color: #046865; }
 .wlCard.face.red { color: #c2255c; }
+/* On top of the screen it is loading for: its parent is positioned. The backdrop shows with the deck (after the 200 ms delay); before that the layer is
+   clear but already takes taps. */
+.wlOverlay { position: absolute; inset: 0; z-index: 60; flex: none; min-height: 0; border-radius: inherit; }
+.wlOverlay.wlDim { background: rgba(0, 0, 0, .55); }
