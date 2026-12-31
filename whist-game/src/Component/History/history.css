@@ -59,7 +59,7 @@
 .hist .hTitle b { display: block; font-family: var(--head); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hist .hTitle span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hist .hSeg { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 14px 0; background: var(--surface-2); border-radius: 12px; padding: 3px; }
-.hist .hSeg a, .hist .hSeg button { height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted-2); text-decoration: none; }
+.hist .hSeg a, .hist .hSeg button { height: 44px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted-2); text-decoration: none; }
 .hist .hSeg .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 11, 0, .15); }
 .hist .hCard { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
 .hist .hRow { display: flex; align-items: center; gap: 10px; min-height: 52px; }
