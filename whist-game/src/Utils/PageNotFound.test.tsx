@@ -1,7 +1,10 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
-import {PAGE_NOT_FOUND_TEXT, PageNotFound} from "./PageNotFound";
+import {PageNotFound} from "./PageNotFound";
+import {en} from "../i18n/en";
+
+const PAGE_NOT_FOUND_TEXT = {title: en['notFound.title'] as string, message: en['notFound.message'] as string, home: en['notFound.home'] as string}
 
 const renderAt = (path: string) => render(
     <MemoryRouter initialEntries={[path]}>

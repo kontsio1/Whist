@@ -6,6 +6,7 @@ import {Cell} from "../../Utils/gameRules";
 import {SeatAvatar} from "../screenParts";
 import {BottomSheet} from "./BottomSheet";
 import {HistoryBar, LoadState} from "./parts";
+import {displayName, joinList, rich, t, useT} from "../../i18n";
 import {gameDate, plural} from "./format";
 import {draftIssues, draftOf, isComplete, leaderChange, pointsOf, RoundDraft, sameDraft, toEntries} from "./roundEdit";
 
@@ -21,7 +22,7 @@ const NumberSheet = ({title, kind, cards, value, onPick, onClose}:
         <div className={'hNums'}>
             {Array.from({length: cards + 1}, (_, n) => (
                 <button key={n} className={`hNum ${kind === 'tricks' ? 'won' : ''} ${n === value ? 'on' : ''}`} aria-pressed={n === value}
-                        aria-label={`${kind === 'calls' ? 'Call' : 'Won'} ${n}`} onClick={() => onPick(n)}>{n}</button>
+                        aria-label={t('picker.number', {kind: kind === 'calls' ? t('picker.call') : t('picker.won'), value: n})} onClick={() => onPick(n)}>{n}</button>
             ))}
         </div>
     </BottomSheet>
@@ -30,6 +31,7 @@ const NumberSheet = ({title, kind, cards, value, onPick, onClose}:
 /** Edit one round of any game (a finished one too): its calls and tricks, under the rules of live play. Nothing is
  *  saved until Save round; the server checks the same rules and saves the whole round or nothing. */
 export const EditRound = () => {
+    useT()
     const {gameId: gp, roundNo: rp} = useParams()
     const gameId = gp !== undefined && /^[1-9]\d{0,9}$/.test(gp) ? Number(gp) : null
     const roundNo = rp !== undefined && /^[1-9]\d{0,9}$/.test(rp) ? Number(rp) : null
@@ -55,13 +57,13 @@ export const EditRound = () => {
     const back = `/history/${gameId}`
     if (game === 'missing') {
         return (
-            <main className={'scr hist'}><HistoryBar title={'Edit a round'} back={'/players'}/>
-                <div className={'hEmpty'}><b>No such round</b>The game or the round does not exist (it may have been deleted).
-                    <Link className={'btn pri'} to={'/players'}><span>Players</span></Link></div></main>
+            <main className={'scr hist'}><HistoryBar title={t('edit.title')} back={'/players'}/>
+                <div className={'hEmpty'}><b>{t('edit.noRound')}</b>{t('edit.noRoundText')}
+                    <Link className={'btn pri'} to={'/players'}><span>{t('nav.players')}</span></Link></div></main>
         )
     }
     if (typeof game === 'string' || draft === null || roundNo === null) {
-        return <main className={'scr hist'}><HistoryBar title={'Edit a round'} back={back}/><LoadState state={game === 'error' ? 'error' : 'loading'} retry={load} what={'the round'}/></main>
+        return <main className={'scr hist'}><HistoryBar title={t('edit.title')} back={back}/><LoadState state={game === 'error' ? 'error' : 'loading'} retry={load} what={'round'}/></main>
     }
 
     const round = game.rounds.find(r => r.roundNo === roundNo)!
@@ -77,63 +79,63 @@ export const EditRound = () => {
     const save = async () => {
         setBusy(true); setError('')
         try { await saveRound(game.id, roundNo, toEntries(game, draft)); navigate(back) } catch (e) {
-            setError(messageOf(e, "Could not save the round. Check your connection and try again.")); setBusy(false)
+            setError(messageOf(e, t('edit.saveFailed'))); setBusy(false)
         }
     }
     const clear = async () => {
         setBusy(true); setError('')
         try { await clearRound(game.id, roundNo); navigate(back) } catch (e) {
-            setError(messageOf(e, "Could not clear the round. Check your connection and try again.")); setBusy(false); setClearing(false)
+            setError(messageOf(e, t('edit.clearFailed'))); setBusy(false); setClearing(false)
         }
     }
     const bad = (kind: Kind) => Boolean(kind === 'calls' ? issues.calls : issues.tricks)
     const cell = (kind: Kind, i: number) => (
         <button className={`eVal ${draft[kind][i] !== original[kind][i] ? 'ch' : ''} ${bad(kind) ? 'bad' : ''}`}
-                aria-label={`${kind === 'calls' ? 'Call' : 'Won'} for ${game.players[i].name}: ${shown(draft[kind][i])}`}
+                aria-label={t(kind === 'calls' ? 'edit.callFor' : 'edit.wonFor', {name: displayName(game.players[i].name), value: shown(draft[kind][i])})}
                 onClick={() => setPicking({kind, seat: i})}>{shown(draft[kind][i])}</button>
     )
 
     return (
         <main className={'scr hist'}>
-            <HistoryBar title={`Round ${roundNo} · ${plural(round.cards, 'card')}`} sub={`${gameDate(game.startedAt)}${dealer ? ` · ${dealer.name} dealt` : ''}`} back={back}/>
+            <HistoryBar title={t('game.roundTitle', {round: roundNo, cards: plural(round.cards, 'card')})} sub={`${gameDate(game.startedAt)}${dealer ? t('edit.dealt', {name: displayName(dealer.name)}) : ''}`} back={back}/>
             <div className={'scroll'}>
-                <div className={'eRow h'}><span/><span>Call</span><span>Won</span><span>Points</span></div>
+                <div className={'eRow h'}><span/><span>{t('picker.call')}</span><span>{t('picker.won')}</span><span>{t('edit.points')}</span></div>
                 {game.players.map((p, i) => {
                     const was = pointsOf(original.calls[i], original.tricks[i]), now = pointsOf(draft.calls[i], draft.tricks[i])
                     return (
                         <div className={'eRow'} key={p.seat}>
-                            <span className={'eWho'}><SeatAvatar name={p.name} seat={p.playerId}/><b>{p.name}</b></span>
+                            <span className={'eWho'}><SeatAvatar name={displayName(p.name)} seat={p.playerId}/><b>{displayName(p.name)}</b></span>
                             {cell('calls', i)}{cell('tricks', i)}
-                            <span className={'ePts'}>{now ?? '–'}{was !== now && <s>was {was ?? '–'}</s>}</span>
+                            <span className={'ePts'}>{now ?? '–'}{was !== now && <s>{t('edit.was', {n: was ?? '–'})}</s>}</span>
                         </div>
                     )
                 })}
                 <div role={'alert'}>
                     {problems.map(m => <div className={'eMsg bad'} key={m}>{m}</div>)}
-                    {!complete && problems.length === 0 && <div className={'eMsg'}>Every player needs a call and the tricks they won.</div>}
-                    {change && <div className={'eMsg warn'}><b>This changes the {game.status === 'finished' ? 'winner' : 'leader'}:</b> {change.names.join(' and ')} on {change.total}.</div>}
-                    {complete && problems.length === 0 && changed && !change && <div className={'eMsg'}>Follows the rules. Totals will update.</div>}
+                    {!complete && problems.length === 0 && <div className={'eMsg'}>{t('edit.needAll')}</div>}
+                    {change && <div className={'eMsg warn'}>{rich(t(game.status === 'finished' ? 'edit.changesWinner' : 'edit.changesLeader', {names: joinList(change.names.map(displayName)), total: change.total}))}</div>}
+                    {complete && problems.length === 0 && changed && !change && <div className={'eMsg'}>{t('edit.follows')}</div>}
                     {error && <div className={'eMsg bad'}>{error}</div>}
                 </div>
             </div>
             <div className={'foot'}>
                 <div className={'duo'}>
-                    <button className={'btn sec'} onClick={() => navigate(back)}>Cancel</button>
-                    <button className={'btn pri'} onClick={save} disabled={busy || !complete || problems.length > 0 || !changed}>Save round</button>
+                    <button className={'btn sec'} onClick={() => navigate(back)}>{t('common.cancel')}</button>
+                    <button className={'btn pri'} onClick={save} disabled={busy || !complete || problems.length > 0 || !changed}>{t('edit.save')}</button>
                 </div>
-                <button className={'quiet'} onClick={() => setClearing(true)} disabled={busy}>Clear this round</button>
+                <button className={'quiet'} onClick={() => setClearing(true)} disabled={busy}>{t('edit.clear')}</button>
             </div>
             {picking && (
-                <NumberSheet title={`${game.players[picking.seat].name} · ${picking.kind === 'calls' ? 'Call' : 'Tricks won'}`} kind={picking.kind}
+                <NumberSheet title={t(picking.kind === 'calls' ? 'edit.numTitleCall' : 'edit.numTitleWon', {name: displayName(game.players[picking.seat].name)})} kind={picking.kind}
                              cards={round.cards} value={draft[picking.kind][picking.seat]}
                              onPick={n => { set(picking.kind, picking.seat, n); setPicking(null) }} onClose={() => setPicking(null)}/>
             )}
             {clearing && (
-                <BottomSheet title={`Clear round ${roundNo}?`} onClose={() => setClearing(false)} initialFocusRef={keepRef} alert>
-                    <h2>Clear round {roundNo}?</h2>
-                    <p>Its calls, tricks and points are removed.{game.status === 'finished' && <> The game stops being <b>finished</b> and can be resumed to play this round again.</>}</p>
-                    <button ref={keepRef} className={'btn pri'} onClick={() => setClearing(false)}>Keep it</button>
-                    <button className={'btn danger'} onClick={clear} disabled={busy}>Clear round</button>
+                <BottomSheet title={t('edit.clearTitle', {round: roundNo})} onClose={() => setClearing(false)} initialFocusRef={keepRef} alert>
+                    <h2>{t('edit.clearTitle', {round: roundNo})}</h2>
+                    <p>{t('edit.clearBody')}{game.status === 'finished' && rich(t('edit.clearFinished'))}</p>
+                    <button ref={keepRef} className={'btn pri'} onClick={() => setClearing(false)}>{t('edit.keepIt')}</button>
+                    <button className={'btn danger'} onClick={clear} disabled={busy}>{t('edit.clearBtn')}</button>
                 </BottomSheet>
             )}
         </main>

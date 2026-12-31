@@ -3,6 +3,7 @@ import React, {useEffect, useMemo, useRef} from "react";
 import {ordinal, RoundResult, summarize, rankPlayers} from "../../Utils/gameStats";
 import {Card, Section} from "./GameTab";
 import {signed, tendencyLabel} from "./statsCopy";
+import {t} from "../../i18n";
 import {AccuracyRing, Avatar, CalledWonGrid, RateBars, TendencyGauge} from "./Visuals/Insights/Charts";
 import {colorOf} from "./Visuals/Insights/playerColors";
 import "./stats.css";
@@ -41,7 +42,7 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
 
     return (
         <Box className={'stats-fade'}>
-            <Flex ref={chipsRef} className={'stats-scroller'} gap={2} overflowX={'auto'} position={'relative'} py={'2px'} role={'group'} aria-label={'Choose a player'}>
+            <Flex ref={chipsRef} className={'stats-scroller'} gap={2} overflowX={'auto'} position={'relative'} py={'2px'} role={'group'} aria-label={t('stats.choose')}>
                 {names.map((n, p) => (
                     <chakra.button key={p} type={'button'} display={'flex'} alignItems={'center'} gap={2} flexShrink={0}
                                    minH={'44px'} maxW={'12rem'} pl={'6px'} pr={'14px'} borderRadius={'full'} fontWeight={'bold'}
@@ -58,50 +59,50 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
             {s.played === 0 ? (
                 <Card mt={4} textAlign={'center'}>
                     <Text fontWeight={'bold'}>{name}</Text>
-                    <Text color={'var(--muted-2)'}>No finished rounds yet: fill in the calls and tricks of a round to see their numbers.</Text>
+                    <Text color={'var(--muted-2)'}>{t('stats.noneYet')}</Text>
                 </Card>
             ) : (
                 <>
                     <Flex align={'center'} gap={4} mt={4} key={selected}>
-                        <AccuracyRing value={s.accuracy} caption={'exact calls'}/>
+                        <AccuracyRing value={s.accuracy} caption={t('stats.exactCaption')}/>
                         <Box minW={0}>
                             <Heading as={'h2'} fontFamily={'"Lucida Console", "Courier New", monospace'} fontSize={'24px'}
                                      wordBreak={'break-word'} sx={{borderLeft: `6px solid ${colorOf(selected)}`, paddingLeft: '8px'}}>{name}</Heading>
-                            <Text fontSize={'sm'} color={'var(--muted-2)'}>{`${tied ? 'Joint ' : ''}${ordinal(ranks[selected])} place, ${s.total} points`}</Text>
-                            <Text fontSize={'sm'} color={'var(--muted-2)'}>{`${s.hits} of ${s.played} call${s.played === 1 ? '' : 's'} on the nose`}</Text>
+                            <Text fontSize={'sm'} color={'var(--muted-2)'}>{t(tied ? 'stats.placeJoint' : 'stats.place', {place: ordinal(ranks[selected]), points: t('unit.points', {count: s.total})})}</Text>
+                            <Text fontSize={'sm'} color={'var(--muted-2)'}>{t('stats.onNose', {hits: s.hits, count: s.played})}</Text>
                         </Box>
                     </Flex>
 
                     <Box display={'grid'} gridTemplateColumns={'repeat(3, minmax(0, 1fr))'} gap={2} mt={4}>
-                        <Tile value={s.longestStreak.length} label={'longest streak of exact calls'} delay={0}/>
-                        <Tile value={s.currentStreak} label={'streak right now'} delay={80}/>
-                        <Tile value={s.nearMisses} label={'missed by just one'} delay={160}/>
+                        <Tile value={s.longestStreak.length} label={t('stats.longest')} delay={0}/>
+                        <Tile value={s.currentStreak} label={t('stats.streakNow')} delay={80}/>
+                        <Tile value={s.nearMisses} label={t('stats.missedOne')} delay={160}/>
                     </Box>
 
-                    <Section level={'h3'} title={'Called vs. won'} hint={'tap a square'}>
+                    <Section level={'h3'} title={t('stats.calledWon')} hint={t('stats.tapSquare')}>
                         <Card><CalledWonGrid rounds={rounds}/></Card>
                     </Section>
 
-                    <Section level={'h3'} title={'Success by number called'}>
-                        <Card><RateBars rows={s.byCall} label={k => `Call ${k}`}/></Card>
+                    <Section level={'h3'} title={t('stats.byCall')}>
+                        <Card><RateBars rows={s.byCall} label={k => t('stats.callN', {k})}/></Card>
                     </Section>
 
-                    <Section level={'h3'} title={'Tendency'}>
+                    <Section level={'h3'} title={t('stats.tendency')}>
                         <Card>
                             <Text as={'b'} fontFamily={'"Lucida Console", monospace'}>{tendencyLabel(name, s.gap)}</Text>
-                            <Text as={'span'} color={'var(--muted-2)'} fontSize={'sm'}>{` (${signed(s.gap)} tricks per round)`}</Text>
+                            <Text as={'span'} color={'var(--muted-2)'} fontSize={'sm'}>{t('stats.tendencyGap', {gap: signed(s.gap)})}</Text>
                             <TendencyGauge gap={s.gap}/>
                         </Card>
                     </Section>
 
-                    <Section level={'h3'} title={'Best and worst rounds'}>
+                    <Section level={'h3'} title={t('stats.bestWorst')}>
                         <Card py={'4px'}>
                             {rows.map(({r, worst}, i) => (
                                 <Flex key={r.round} align={'center'} gap={3} py={'10px'} borderTop={i ? '1px solid' : undefined} borderColor={'var(--line)'}>
-                                    <Text as={'b'} fontFamily={'"Lucida Console", monospace'} color={'var(--accent-2)'} w={'36px'} flexShrink={0}>{`R${r.round}`}</Text>
+                                    <Text as={'b'} fontFamily={'"Lucida Console", monospace'} color={'var(--accent-2)'} w={'36px'} flexShrink={0}>{t('game.roundShort', {round: r.round})}</Text>
                                     <Box flex={1} minW={0} fontSize={'sm'} lineHeight={1.3}>
-                                        <Text>{`${worst ? 'Toughest' : 'Best'} round${r.cards !== undefined ? `, ${r.cards} card${r.cards === 1 ? '' : 's'}` : ''}`}</Text>
-                                        <Text color={'var(--muted-2)'} fontSize={'xs'}>{`called ${r.call}, won ${r.tricks}${r.dealt ? ' \u00B7 was dealer' : ''}`}</Text>
+                                        <Text>{r.cards !== undefined ? t('stats.roundCards', {title: t(worst ? 'stats.toughest' : 'stats.bestRound'), cards: t('unit.cards', {count: r.cards})}) : t(worst ? 'stats.toughest' : 'stats.bestRound')}</Text>
+                                        <Text color={'var(--muted-2)'} fontSize={'xs'}>{t('stats.calledWonLine', {call: r.call, tricks: r.tricks}) + (r.dealt ? t('stats.wasDealer') : '')}</Text>
                                     </Box>
                                     <Text as={'b'} fontFamily={'"Lucida Console", monospace'} fontSize={'20px'}
                                           color={worst ? 'var(--loss)' : 'var(--win)'}>{r.score}</Text>

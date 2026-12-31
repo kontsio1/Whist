@@ -1,3 +1,4 @@
+import {joinList} from "../../i18n";
 import {GameData, scoreRound} from "../Autoplay/autoplayFlow";
 
 // Everything the winner screen shows, worked out from what the server already holds (no copy is kept).
@@ -66,11 +67,7 @@ export const rematchDealer = (data: GameData): number => {
     return (first > 0 && first <= n ? first : 1) % n + 1
 }
 
-export const ordinal = (n: number): string => {
-    const teen = n % 100 >= 11 && n % 100 <= 13
-    const suffix = teen ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'} as Record<number, string>)[n % 10] ?? 'th'
-    return `${n}${suffix}`
-}
+export {ordinal} from "../../i18n";
 
 export const joinNames = (names: string[]): string =>
-    names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+    joinList(names)

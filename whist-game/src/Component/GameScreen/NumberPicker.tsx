@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {useT} from "../../i18n";
 import {Kind, pickerNumbers, pickerReason, SheetRound} from "./gameSheet";
 
 interface NumberPickerProps {
@@ -15,11 +16,11 @@ interface NumberPickerProps {
     onClose: () => void
 }
 
-const rowLabel: Record<Kind, string> = {call: 'Call', won: 'Won'}
-
 // The two-tap entry: tap a cell, a picker opens beside it, tap a number. A cell with no call shows the Call row;
 // a cell with a call shows Call and Won, the one that is not expected dimmed. Purple is Call, teal is Won.
 export const NumberPicker = (props: NumberPickerProps) => {
+    const {t} = useT()
+    const rowLabel: Record<Kind, string> = {call: t('picker.call'), won: t('picker.won')}
     const {round, player, anchor, container, onPick, onClose} = props
     const cell = round.cells[player]
     const kinds: Kind[] = cell.call === null || !props.wonAllowed ? ['call'] : ['call', 'won']
@@ -75,14 +76,14 @@ export const NumberPicker = (props: NumberPickerProps) => {
 
     return (
         <div ref={popRef} className='gsPop' style={{top}} role='dialog' tabIndex={-1}
-             aria-label={`${props.playerName}, round ${round.roundNo}`}>
+             aria-label={t('picker.aria', {name: props.playerName, round: round.roundNo})}>
             <div className='gsPopHead'>
                 <span className='gsAv' style={{background: props.avatarColor, width: 24, height: 24, fontSize: 11}}>
                     {props.playerName.charAt(0).toUpperCase()}
                 </span>
                 <b>{props.playerName}</b>
-                <span>Round {round.roundNo} · {round.cards} card{round.cards === 1 ? '' : 's'}</span>
-                <button className='gsPopClose' aria-label='close' onClick={onClose}>×</button>
+                <span>{t('game.roundTitle', {round: round.roundNo, cards: t('unit.cards', {count: round.cards})})}</span>
+                <button className='gsPopClose' aria-label={t('picker.close')} onClick={onClose}>×</button>
             </div>
             {rows.map(({kind, numbers}) => (
                 <div key={kind} className={`gsPopRow ${kind} ${expected && expected !== kind ? 'quiet' : ''}`}>
@@ -90,7 +91,7 @@ export const NumberPicker = (props: NumberPickerProps) => {
                     <div className='gsNums'>
                         {numbers.map(({value, allowed}) => (
                             <button key={value} className={`gsNum ${cell[kind] === value ? 'on' : ''}`} disabled={!allowed}
-                                    aria-label={`${rowLabel[kind]} ${value}`} aria-pressed={cell[kind] === value}
+                                    aria-label={t('picker.number', {kind: rowLabel[kind], value})} aria-pressed={cell[kind] === value}
                                     onClick={() => onPick(kind, value)}>{value}</button>
                         ))}
                     </div>

@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {GameSummary, getGames} from "../../Utils/gamesApi";
 import {dateText, progressText, resultText, STATUS_LABEL} from "../../Utils/pastGames";
+import {displayName, useT} from "../../i18n";
 import {SeatAvatar} from "../screenParts";
 import {HistoryTabs} from "./parts";
 import "../screens.css";
@@ -40,6 +41,7 @@ const usePastGames = () => {
 }
 
 const GameCard = ({game}: { game: GameSummary }) => {
+    const {t} = useT()
     const result = resultText(game.status, game.players)
     return (
         <Link className={'card pgCard'} to={`/history/${game.id}`}>
@@ -48,12 +50,12 @@ const GameCard = ({game}: { game: GameSummary }) => {
                 <span className={`pill ${game.status}`}>{STATUS_LABEL[game.status]}</span>
             </div>
             <div className={'res'}>
-                <span>{result ? result.text : 'No rounds played'}</span>
+                <span>{result ? result.text : t('hist.noRounds')}</span>
                 {result && <span>{result.points}</span>}
             </div>
             <div className={'who'}>
-                <span className={'stack'}>{game.players.map(p => <SeatAvatar key={p.seat} name={p.name} seat={p.seat - 1} border={'2px solid var(--surface)'}/>)}</span>
-                <span className={'names'}>{game.players.map(p => p.name).join(', ')}</span>
+                <span className={'stack'}>{game.players.map(p => <SeatAvatar key={p.seat} name={displayName(p.name)} seat={p.seat - 1} border={'2px solid var(--surface)'}/>)}</span>
+                <span className={'names'}>{game.players.map(p => displayName(p.name)).join(', ')}</span>
             </div>
         </Link>
     )
@@ -61,26 +63,27 @@ const GameCard = ({game}: { game: GameSummary }) => {
 
 /** The Past games list: every saved game, newest first, ten at a time. */
 export const PastGames = () => {
+    const {t} = useT()
     const {games, total, state, more, retry, showMore} = usePastGames()
     return (
         <main className={'scr'}>
             <div className={'pgBar'}>
-                <Link to={'/'} className={'ib'} aria-label={'Back to start'}>&#8249;</Link>
-                <div className={'ttl'}><b>History</b><span>{state === 'ready' && total > 0 ? `${total} game${total === 1 ? '' : 's'}, newest first` : ''}</span></div>
+                <Link to={'/'} className={'ib'} aria-label={t('hist.back')}>&#8249;</Link>
+                <div className={'ttl'}><b>{t('hist.title')}</b><span>{state === 'ready' && total > 0 ? t('hist.subtitle', {count: total}) : ''}</span></div>
                 <SettingsMenu/>
             </div>
             <div className={'hist'}><HistoryTabs on={'games'}/></div>
-            {state === 'loading' && <div className={'empty'} role={'status'} aria-busy>Loading your games…</div>}
+            {state === 'loading' && <div className={'empty'} role={'status'} aria-busy>{t('hist.loadingGames')}</div>}
             {state === 'error' && (
                 <div className={'empty'} role={'alert'}>
-                    <b>Can’t load your games</b>Check your connection. Nothing is lost.
-                    <button className={'btn pri'} onClick={retry}>Try again</button>
+                    <b>{t('hist.cantLoadGames')}</b>{t('hist.checkConn')}
+                    <button className={'btn pri'} onClick={retry}>{t('common.tryAgain')}</button>
                 </div>
             )}
             {state === 'ready' && games.length === 0 && (
                 <div className={'empty'}>
-                    <b>No games yet</b>Finished and unfinished games will show here.
-                    <Link className={'btn pri'} to={'/setup'}>Start a game</Link>
+                    <b>{t('hist.noGames')}</b>{t('hist.noGamesText')}
+                    <Link className={'btn pri'} to={'/setup'}>{t('hist.startGame')}</Link>
                 </div>
             )}
             {state === 'ready' && games.length > 0 && (
@@ -88,11 +91,11 @@ export const PastGames = () => {
                     {games.map(g => <GameCard key={g.id} game={g}/>)}
                     {games.length < total && (
                         <button className={'btn sec'} onClick={showMore} disabled={more === 'loading'}>
-                            {more === 'loading' ? 'Loading…' : `Show ${Math.min(PAGE, total - games.length)} more`}
+                            {more === 'loading' ? t('common.loading') : t('hist.showMore', {count: Math.min(PAGE, total - games.length)})}
                         </button>
                     )}
-                    {more === 'error' && <p className={'err'} role={'alert'}>Could not load more. Try again.</p>}
-                    <div className={'more'}>{games.length} of {total} shown</div>
+                    {more === 'error' && <p className={'err'} role={'alert'}>{t('hist.moreFailed')}</p>}
+                    <div className={'more'}>{t('hist.shown', {count: games.length, total})}</div>
                 </div>
             )}
         </main>

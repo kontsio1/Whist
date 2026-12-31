@@ -29,7 +29,7 @@ describe('the settings menu', () => {
     it('offers Light, Dark and the device setting, with the device setting chosen until a pick is made', () => {
         render(<SettingsMenu/>)
         open()
-        expect(screen.getAllByRole('radio').map(r => (r as HTMLInputElement).value)).toEqual(['light', 'dark', 'system'])
+        expect(screen.getAllByRole('radio').map(r => (r as HTMLInputElement).value)).toEqual(['light', 'dark', 'system', 'en', 'el']) // the theme row, then the language row
         expect(screen.getByRole('radio', {name: 'Use my device setting'})).toBeChecked()
         expect(screen.getByRole('radio', {name: 'Light'})).not.toBeChecked()
     })
@@ -75,11 +75,12 @@ describe('the settings menu', () => {
         expect(screen.queryByRole('group', {name: 'Settings'})).not.toBeInTheDocument()
     })
 
-    it('keeps one row per setting, so the language can be added as a second row', () => {
+    it('keeps one row per setting: the theme, then the language', () => {
         render(<SettingsMenu/>)
         open()
         const rows = screen.getByRole('group', {name: 'Settings'}).querySelectorAll('fieldset')
-        expect(rows).toHaveLength(1)
+        expect(rows).toHaveLength(2)
         expect(rows[0].querySelector('legend')).toHaveTextContent('Theme')
+        expect(rows[1].querySelector('legend')).toHaveTextContent('Language')
     })
 })

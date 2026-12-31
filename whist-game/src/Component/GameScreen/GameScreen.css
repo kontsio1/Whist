@@ -16,7 +16,7 @@
 .gsTitle { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
 /* with the settings button the bar has five buttons: a long title takes a second line instead of being cut */
 .gsTitle b { font-family: var(--head); font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.gsTitle span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.gsTitle span { font-size: 11.5px; color: var(--muted); display: block; } /* wraps: longer wording (Greek) must still show whose turn it is */
 .gsTitle em { font-style: normal; font-weight: 700; }
 /* four buttons in the bar: a little smaller on the narrowest phones so the title keeps its room */
 @media (max-width: 360px) {
@@ -81,12 +81,12 @@
 @keyframes gsPopIn { from { opacity: 0; transform: scale(.95); } }
 .gsPopHead { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .gsPopHead b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gsPopHead > span:not(.gsAv) { color: var(--pop-muted); font-size: 12px; white-space: nowrap; }
+.gsPopHead > span:not(.gsAv) { color: var(--pop-muted); font-size: 12px; overflow-wrap: anywhere; }
 .gsPopHead b { flex: 0 1 auto; }
 .gsPop :focus-visible { outline: 3px solid var(--mint); outline-offset: 1px; }
 .gsPopClose { margin-left: auto; width: 44px; height: 44px; margin-top: -6px; margin-right: -6px; font-size: 22px; color: var(--pop-muted); }
 .gsPopRow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.gsPopRow i { font-style: normal; font-size: 11px; width: 30px; font-weight: 700; }
+.gsPopRow i { font-style: normal; font-size: 11px; width: 30px; min-width: fit-content; white-space: nowrap; font-weight: 700; }
 .gsPopRow.quiet { opacity: .55; }
 .gsNums { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 4px; flex: 1; }
 .gsNum { height: 46px; border-radius: 11px; font-family: var(--head); font-size: 19px; font-weight: 700; }

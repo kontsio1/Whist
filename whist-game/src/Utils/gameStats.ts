@@ -146,11 +146,7 @@ export const rankPlayers = (totals: number[]): { order: number[], ranks: number[
     return {order, ranks}
 }
 
-export const ordinal = (n: number): string => {
-    if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`
-    const suffix: { [digit: number]: string } = {1: 'st', 2: 'nd', 3: 'rd'}
-    return `${n}${suffix[n % 10] ?? 'th'}`
-}
+export {ordinal} from "../i18n";
 
 export interface Race {
     rounds: number[]       // round numbers, in order (any round at least one player finished)

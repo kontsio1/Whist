@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {checkEntry, EntryState, GameData, pointsFor, Position} from "./autoplayFlow";
-import {Avatar, Icon, plural} from "./parts";
+import {t, useT} from "../../i18n";
+import {Avatar, Icon} from "./parts";
 
 interface NumbersViewProps {
     data: GameData
@@ -34,28 +35,29 @@ const chipFor = (entry: EntryState, name: string, shown: number | undefined, tur
     const left = cards - taken
     if (entry.kind === 'call') {
         if (forbidden !== null) {
-            return {tone: 'warn', icon: 'lock', title: `Dealer rule: not ${forbidden}`,
-                text: `Calls so far add up to ${taken} of ${cards}. ${forbidden} would make the table total exactly ${cards}.`,
+            return {tone: 'warn', icon: 'lock', title: t('ap.chipDealerTitle', {value: forbidden}),
+                text: t('ap.chipDealerText', {taken, cards, value: forbidden}),
                 segments: {filled: Math.min(taken, cards), pending: 0}}
         }
-        return {tone: '', icon: 'info', title: `Calls so far: ${taken} of ${cards}`,
-            text: turn === 0 ? 'First to call.' : taken > cards ? `The table is already over by ${taken - cards}.` : `${left} left before the table is even.`,
+        return {tone: '', icon: 'info', title: t('ap.chipCallsTitle', {taken, cards}),
+            text: turn === 0 ? t('ap.first') : taken > cards ? t('ap.overBy', {n: taken - cards}) : t('ap.leftBefore', {n: left}),
             segments: {filled: Math.min(taken, cards), pending: shown ? Math.min(shown, Math.max(0, left)) : 0}}
     }
     if (required !== null) {
         return required < 0
-            ? {tone: 'bad', icon: 'stop', title: 'Too many tricks already', text: `The others took ${taken} of ${cards} tricks. Go back and fix a count.`}
-            : {tone: 'warn', icon: 'lock', title: `It has to be ${required}`,
-                text: `The others took ${taken} of ${cards} tricks, so ${name} won the last ${required}.`,
+            ? {tone: 'bad', icon: 'stop', title: t('ap.tooMany'), text: t('ap.tooManyText', {taken, cards})}
+            : {tone: 'warn', icon: 'lock', title: t('ap.mustTitle', {n: required}),
+                text: t('ap.mustText', {taken, cards, name, required}),
                 segments: {filled: Math.min(taken, cards), pending: required}}
     }
-    return {tone: '', icon: 'info', title: `Tricks handed out: ${taken} of ${cards}`,
-        text: `${plural(Math.max(left, 0), 'trick')} still to give out.`,
+    return {tone: '', icon: 'info', title: t('ap.handedTitle', {taken, cards}),
+        text: t('ap.stillToGive', {count: Math.max(left, 0)}),
         segments: {filled: Math.min(taken, cards), pending: Math.min(shown ?? 0, Math.max(left, 0))}}
 }
 
 // One call or trick: big number buttons, the rule chip, and (for tricks) the points it earns.
 export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersViewProps) => {
+    useT()
     const [refusal, setRefusal] = useState<Message>()
     const [refusals, setRefusals] = useState(0)
     const [shaking, setShaking] = useState<number>()
@@ -75,10 +77,10 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
     const refuse = (n: number, why?: string) => {
         const left = cards - entry.taken
         setRefusal(isCall
-            ? {tone: 'bad', icon: 'stop', title: `${n} isn't allowed`, text: why ?? `Pick another number.`}
+            ? {tone: 'bad', icon: 'stop', title: t('ap.notAllowed', {n}), text: why ?? t('ap.pickAnother')}
             : {tone: 'bad', icon: 'stop',
-                title: entry.required !== null ? `It has to be ${entry.required}` : `Only ${plural(Math.max(left, 0), 'trick')} left`,
-                text: why ?? `Tricks must add up to ${cards}.`})
+                title: entry.required !== null ? t('ap.mustTitle', {n: entry.required}) : t('ap.onlyLeft', {count: Math.max(left, 0)}),
+                text: why ?? t('ap.addUp', {cards})})
         setShaking(n)
         setRefusals((count) => count + 1)
     }
@@ -97,11 +99,11 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
             <div className="apWho">
                 <Avatar name={name} player={entry.player}/>
                 <h2 title={name}>{name}</h2>
-                <p>{isCall ? 'How many tricks will you win?' : 'How many tricks did you win?'}</p>
-                {!isCall ? <span className="apTag">Called {entry.called ?? '-'}</span>
-                    : entry.isLast ? <span className="apTag">Dealer calls last</span> : null}
+                <p>{isCall ? t('ap.qCall') : t('ap.qTricks')}</p>
+                {!isCall ? <span className="apTag">{t('ap.calledTag', {n: entry.called ?? '-'})}</span>
+                    : entry.isLast ? <span className="apTag">{t('ap.dealerLast')}</span> : null}
             </div>
-            <div className="apGrid" ref={grid} data-no-advance role="group" aria-busy={busy || undefined} aria-label={`${name}'s ${isCall ? 'call' : 'tricks'}`}
+            <div className="apGrid" ref={grid} data-no-advance role="group" aria-busy={busy || undefined} aria-label={t(isCall ? 'ap.groupCall' : 'ap.groupTricks', {name})}
                  style={{gridTemplateColumns: `repeat(${columns}, 1fr)`}}>
                 {Array.from({length: cards + 1}, (_, n) => {
                     const locked = isCall && n === entry.forbidden
@@ -112,7 +114,7 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
                                 className={['apNum', shown === n && 'sel', locked && 'lock', blocked && 'off', must && 'must',
                                     shaking === n && 'shake'].filter(Boolean).join(' ')}
                                 aria-pressed={shown === n}
-                                aria-label={locked ? `${n} is not allowed` : undefined}
+                                aria-label={locked ? t('ap.notAllowedAria', {n}) : undefined}
                                 aria-disabled={locked || blocked ? true : undefined}
                                 onAnimationEnd={() => setShaking(undefined)}
                                 onClick={() => pick(n)}>
@@ -134,8 +136,8 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
                 <div className={`apPreview${hit ? ' hit' : ''}`}>
                     <span style={{color: hit ? 'var(--win)' : 'var(--muted)'}}><Icon name={hit ? 'check' : 'info'}/></span>
                     <div>
-                        <b>{hit ? 'Exact call' : 'Missed the call'}</b>
-                        <small>Called {entry.called ?? '-'}, won {shown}{hit ? ', +10 bonus' : ''}</small>
+                        <b>{hit ? t('ap.exactCall') : t('ap.missedCall')}</b>
+                        <small>{t('ap.previewLine', {call: entry.called ?? '-', won: shown})}{hit ? t('ap.bonus') : ''}</small>
                     </div>
                     <span className="pts">+{pointsFor(entry.called, shown)}</span>
                 </div>

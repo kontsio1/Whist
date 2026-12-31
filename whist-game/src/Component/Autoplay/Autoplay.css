@@ -198,8 +198,9 @@
 /* a step taller than the screen scrolls; its parts keep their shape */
 .apView > * { flex-shrink: 0; }
 /* long names: one line with an ellipsis */
-.apTitle span, .apRailLabel span, .apCallCard span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.apTitle span { display: block; }
+.apCallCard span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a player name */
+.apRailLabel span { overflow-wrap: anywhere; } /* a phrase: wraps */
+.apTitle span { display: block; overflow-wrap: anywhere; } /* the subtitle wraps so the dealer's name still shows */
 .apRailLabel span:first-child { min-width: 0; margin-right: 8px; }
 .apRailLabel span:last-child { flex: 0 0 auto; }
 .apCtaLabel { min-width: 0; display: flex; }

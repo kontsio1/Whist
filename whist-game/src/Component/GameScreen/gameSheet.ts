@@ -1,3 +1,4 @@
+import {t} from "../../i18n";
 import {
     callsGetRequest, dealerGetRequest, scoresGetRequest, tricksGetRequest
 } from "../../Constants";
@@ -125,10 +126,10 @@ export const pickerReason = (round: SheetRound, player: number, kind: Kind, numb
     const others = othersOfCell(round, player, kind)
     if (kind === 'call') {
         const forbidden = forbiddenCall(round.cards, others)
-        return forbidden === null ? null : `Greyed: as the last to call you can't call ${forbidden}, the calls would add up to ${round.cards}.`
+        return forbidden === null ? null : t('sheet.greyCall', {value: forbidden, cards: round.cards})
     }
     const required = requiredTricks(round.cards, others)
     return required !== null
-        ? `Greyed: the tricks must add up to ${round.cards}, so this one is ${required}.`
-        : `Greyed: the tricks can't add up to more than ${round.cards}.`
+        ? t('sheet.greyTrickMust', {cards: round.cards, required})
+        : t('sheet.greyTrickMax', {cards: round.cards})
 }

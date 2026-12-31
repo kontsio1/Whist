@@ -3,8 +3,8 @@
 .scr .pgBar { flex: 0 0 auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 6px 6px 4px; }
 .scr .ib { width: 44px; height: 44px; font-size: 26px; border-radius: 12px; display: grid; place-items: center; color: var(--text); text-decoration: none; }
 .scr .ttl { text-align: center; min-width: 0; }
-.scr .ttl b { display: block; font-family: var(--head); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scr .ttl span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 15px; }
+.scr .ttl b { display: block; font-family: var(--head); font-size: 17px; overflow-wrap: anywhere; }
+.scr .ttl span { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; min-height: 15px; } /* subtitles wrap: longer wording (Greek) keeps its score and names */
 
 .scr .pgCard { display: block; width: 100%; text-align: left; margin-bottom: 8px; color: inherit; text-decoration: none; }
 .scr .l1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
@@ -13,7 +13,7 @@
 .scr .pill.abandoned { background: var(--warn-bg); color: var(--warn); }
 .scr .pill.finished { background: var(--surface-2); color: var(--muted-2); }
 .scr .res { font-family: var(--head); font-weight: 700; font-size: 15px; margin: 5px 0 6px; display: flex; justify-content: space-between; gap: 8px; }
-.scr .res span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr .res span:first-child { min-width: 0; overflow-wrap: anywhere; } /* the winners line wraps rather than cutting a name */
 .scr .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .scr .stack { display: flex; flex: 0 0 auto; }
 .scr .stack .av { margin-right: -6px; width: 28px; height: 28px; }
@@ -56,8 +56,8 @@
 .hist .hBar { flex: 0 0 auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 8px 8px 4px; }
 .hist .hBar .ib { width: 44px; height: 44px; border-radius: 50%; font-size: 28px; line-height: 1; color: var(--accent); }
 .hist .hTitle { text-align: center; min-width: 0; }
-.hist .hTitle b { display: block; font-family: var(--head); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hist .hTitle span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .hTitle b { display: block; font-family: var(--head); font-size: 18px; overflow-wrap: anywhere; }
+.hist .hTitle span { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .hist .hSeg { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 14px 0; background: var(--surface-2); border-radius: 12px; padding: 3px; }
 .hist .hSeg a, .hist .hSeg button { height: 44px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--muted-2); text-decoration: none; }
 .hist .hSeg .on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 11, 0, .15); }

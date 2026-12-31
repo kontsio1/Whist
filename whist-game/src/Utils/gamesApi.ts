@@ -1,4 +1,6 @@
 import api from "../api";
+import {displayName} from "../i18n";
+import {refusalText} from "./serverErrors";
 import {callsGetRequest, dealerGetRequest, scoresGetRequest, tricksGetRequest} from "../Constants";
 
 // The game history server: players and games by id (see server/db/SCHEMA.md). Every screen reads and writes the game
@@ -116,7 +118,7 @@ export const toRows = (game: GameDetail): GameRows => {
         gameId: game.id,
         status: game.status,
         playerIds: game.players.map(p => p.playerId),
-        names: game.players.map(p => p.nameInGame),
+        names: game.players.map(p => displayName(p.nameInGame)),
         dealers: game.rounds.map(r => ({roundno: r.roundNo, cards: r.cards, dealerplayer: String(r.dealerSeat)})),
         calls: rowsWhere(any('calls'), e => e.calls) as unknown as callsGetRequest[],
         tricks: rowsWhere(any('tricks'), e => e.tricks) as unknown as tricksGetRequest[],
@@ -189,6 +191,5 @@ export const abandonGame = async (id: number): Promise<GameDetail> => (await api
 /** An anonymised player's name ("Former player 17"), as the server writes it. */
 export const isFormerPlayer = (name: string) => /^former player \d+$/i.test(name.trim())
 
-/** The server's own words for a refused request, or a fallback. */
-export const messageOf = (e: unknown, fallback: string): string =>
-    (e as { response?: { data?: { msg?: string } } })?.response?.data?.msg ?? fallback
+/** Why the server refused a request, in the app's own words (never the server's English text), or the fallback. */
+export const messageOf = (e: unknown, fallback: string): string => refusalText(e, fallback)

@@ -6,6 +6,7 @@ import {rankPlayers, summarize} from "../../Utils/gameStats";
 import {Card, GameTab, Section} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
 import {SkillShape} from "./SkillShape";
+import {t, useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
 import {SettingsMenu} from "../SettingsMenu";
@@ -21,7 +22,7 @@ const tabStyle = {
 }
 
 const Loading = () => (
-    <Box aria-busy aria-label={'Loading the statistics'} role={'status'}>
+    <Box aria-busy aria-label={t('stats.loading')} role={'status'}>
         <Skeleton h={'24px'} w={'40%'} mt={5} mb={2} borderRadius={'md'}/>
         <Skeleton h={'170px'} borderRadius={'18px'}/>
         <Skeleton h={'24px'} w={'40%'} mt={5} mb={2} borderRadius={'md'}/>
@@ -31,6 +32,7 @@ const Loading = () => (
 
 /** The statistics page of a game: "The game" and "Players" tabs. /stats/:gameId/:player opens the Players tab on that player. */
 export const Stats = () => {
+    const {t} = useT()
     const {player: playerParam} = useParams()
     const gameId = useGameId()
     const {data, reload} = useStatsData(gameId)
@@ -47,18 +49,18 @@ export const Stats = () => {
     } else if (data.status === 'error') {
         body = (
             <Card mt={4} textAlign={'center'}>
-                <Text mb={3}>{data.problem === 'missing' ? 'That game was not found.' : 'The statistics could not be loaded.'}</Text>
+                <Text mb={3}>{data.problem === 'missing' ? t('err.gameNotFound') : t('stats.failed')}</Text>
                 {data.problem === 'missing'
-                    ? <Link to={'/'}><Button variant={'main'} minH={'44px'}>Home</Button></Link>
-                    : <Button variant={'main'} minH={'44px'} onClick={reload}>Try again</Button>}
+                    ? <Link to={'/'}><Button variant={'main'} minH={'44px'}>{t('end.home')}</Button></Link>
+                    : <Button variant={'main'} minH={'44px'} onClick={reload}>{t('common.tryAgain')}</Button>}
             </Card>
         )
     } else if (data.playerRounds.every(rs => rs.length === 0)) {
         body = (
             <Card mt={4} textAlign={'center'}>
-                <Text mb={3}>No round has been completed yet. Fill in the calls and tricks of a round and its statistics appear here.</Text>
+                <Text mb={3}>{t('stats.noRounds')}</Text>
                 <Link to={`/game/${gameId}`}>
-                    <Button variant={'main'} minH={'44px'}>Back to the game</Button>
+                    <Button variant={'main'} minH={'44px'}>{t('stats.backToGame')}</Button>
                 </Link>
             </Card>
         )
@@ -70,15 +72,15 @@ export const Stats = () => {
         body = (
             <Tabs isFitted isLazy defaultIndex={fromUrl >= 0 ? 1 : 0} variant={'unstyled'} mt={2}>
                 <TabList bg={'var(--surface-2)'} borderRadius={'14px'} p={1}>
-                    <Tab {...tabStyle}>The game</Tab>
-                    <Tab {...tabStyle}>Players</Tab>
+                    <Tab {...tabStyle}>{t('stats.tabGame')}</Tab>
+                    <Tab {...tabStyle}>{t('nav.players')}</Tab>
                 </TabList>
                 <TabPanels>
                     <TabPanel px={0} pt={0}><GameTab names={names} playerRounds={playerRounds}/></TabPanel>
                     <TabPanel px={0} pt={3}>
                         <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={select}>
                             {SHOW_SKILL_SHAPE && summarize(playerRounds[current]).played > 0 && (
-                                <Section level={'h3'} title={'Skill shape'} hint={'accuracy, precision and sensitivity'}>
+                                <Section level={'h3'} title={t('stats.skill')} hint={t('stats.skillHint')}>
                                     <Card><SkillShape gameId={data.gameId} playerId={data.playerIds[current]}/></Card>
                                 </Section>
                             )}
@@ -92,10 +94,11 @@ export const Stats = () => {
     return (
         <Box className={'pageSection'}>
             <Flex align={'center'} justify={'center'} position={'relative'}>
-                <Link to={`/endGame/${gameId}`} aria-label={'Back to the end of the game'} style={{position: 'absolute', left: 0}}>
-                    <IconButton as={'span'} variant={'main'} aria-label={'back'} icon={<ArrowBackIcon/>} minW={'44px'} h={'44px'}/>
+                <Link to={`/endGame/${gameId}`} aria-label={t('stats.backEnd')} style={{position: 'absolute', left: 0}}>
+                    <IconButton as={'span'} variant={'main'} aria-label={t('stats.back')} icon={<ArrowBackIcon/>} minW={'44px'} h={'44px'}/>
                 </Link>
-                <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}>Stats</Heading>
+                <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}
+                         fontSize={t('stats.title').length > 8 ? {base: 'xl', md: '3xl'} : undefined}>{t('stats.title')}</Heading>
                 <SettingsMenu className={'smEnd'}/>
             </Flex>
             <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}

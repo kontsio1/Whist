@@ -4,6 +4,7 @@ import {GameDetail, GameSummary, getGame, getPlayerGames, getPlayerSummary, Play
 import {problemOf} from "../../Utils/useGameId";
 import {AnonymiseSheet, DeletePlayerSheets} from "./ConfirmSheets";
 import {HistoryBar, LoadState} from "./parts";
+import {displayName, t, useT} from "../../i18n";
 import {gameDate, ordinal, placeOf, plural, STATUS_LABEL} from "./format";
 
 const PAGE = 10
@@ -38,6 +39,7 @@ const BestWorst = ({label, pick, playerId}: { label: string, pick: { gameId: num
 /** One player's page: their numbers (finished games only), best and worst game, every game newest first, and the
  *  two ways to remove them: anonymise (keeps every game) or delete (takes the games too). */
 export const PlayerPage = () => {
+    useT()
     const {playerId: param} = useParams()
     const id = param !== undefined && /^[1-9]\d{0,9}$/.test(param) ? Number(param) : null
     const navigate = useNavigate()
@@ -65,30 +67,30 @@ export const PlayerPage = () => {
 
     if (player === 'missing') {
         return (
-            <main className={'scr hist'}><HistoryBar title={'Player'} back={'/players'}/>
-                <div className={'hEmpty'}><b>No such player</b>They may have been deleted.
-                    <Link className={'btn pri'} to={'/players'}><span>All players</span></Link></div></main>
+            <main className={'scr hist'}><HistoryBar title={t('player.title')} back={'/players'}/>
+                <div className={'hEmpty'}><b>{t('player.none')}</b>{t('player.noneText')}
+                    <Link className={'btn pri'} to={'/players'}><span>{t('player.all')}</span></Link></div></main>
         )
     }
     if (typeof player === 'string') {
-        return <main className={'scr hist'}><HistoryBar title={'Player'} back={'/players'}/><LoadState state={player} retry={load} what={'the player'}/></main>
+        return <main className={'scr hist'}><HistoryBar title={t('player.title')} back={'/players'}/><LoadState state={player} retry={load} what={'player'}/></main>
     }
 
     const p = player
     return (
         <main className={'scr hist'}>
-            <HistoryBar title={p.name} sub={p.anonymised ? 'Name removed, games kept' : plural(p.gamesPlayed, 'game')} back={'/players'}/>
+            <HistoryBar title={displayName(p.name)} sub={p.anonymised ? t('player.anonSub') : plural(p.gamesPlayed, 'game')} back={'/players'}/>
             <div className={'scroll'}>
                 <div className={'hTiles'}>
-                    <div className={'hTile'}><b>{p.finishedGames}</b>finished</div>
-                    <div className={'hTile'}><b>{p.wins}</b>{p.wins === 1 ? 'win' : 'wins'}</div>
-                    <div className={'hTile'}><b>{p.averageScore ?? '—'}</b>average</div>
+                    <div className={'hTile'}><b>{p.finishedGames}</b>{t('player.finished')}</div>
+                    <div className={'hTile'}><b>{p.wins}</b>{t('player.winsLabel', {count: p.wins})}</div>
+                    <div className={'hTile'}><b>{p.averageScore ?? '—'}</b>{t('player.average')}</div>
                 </div>
                 <div className={'hBw'}>
-                    <BestWorst label={'Best game'} pick={p.best} playerId={p.id}/>
-                    <BestWorst label={'Worst game'} pick={p.finishedGames > 1 ? p.worst : null} playerId={p.id}/>
+                    <BestWorst label={t('player.best')} pick={p.best} playerId={p.id}/>
+                    <BestWorst label={t('player.worst')} pick={p.finishedGames > 1 ? p.worst : null} playerId={p.id}/>
                 </div>
-                <div className={'lbl'}>Games, newest first</div>
+                <div className={'lbl'}>{t('player.gamesNewest')}</div>
                 {games.list.map(g => {
                     const {points, place} = resultOf(g, p.id)
                     return (
@@ -96,23 +98,23 @@ export const PlayerPage = () => {
                             <div className={'hL1'}><span>{gameDate(g.startedAt)} · {plural(g.playerCount, 'player')}</span>
                                 <span className={`hPill ${g.status}`}>{STATUS_LABEL[g.status]}</span></div>
                             <div className={'hRes'}>
-                                <span>{g.status === 'finished' ? `${ordinal(place)} of ${g.playerCount}` : `round ${Math.min(g.roundsPlayed + 1, g.totalRounds)} of ${g.totalRounds}`}</span>
+                                <span>{g.status === 'finished' ? t('player.placeOf', {place: ordinal(place), count: g.playerCount}) : t('past.progress', {round: Math.min(g.roundsPlayed + 1, g.totalRounds), total: g.totalRounds})}</span>
                                 <span>{points}</span>
                             </div>
                         </Link>
                     )
                 })}
-                {games.list.length === 0 && <div className={'hMore'}>No games yet.</div>}
+                {games.list.length === 0 && <div className={'hMore'}>{t('player.noGames')}</div>}
                 {games.list.length < games.total && (
-                    <button className={'btn sec'} onClick={showMore} disabled={games.more === 'loading'}>Show {Math.min(PAGE, games.total - games.list.length)} more</button>
+                    <button className={'btn sec'} onClick={showMore} disabled={games.more === 'loading'}>{t('hist.showMore', {count: Math.min(PAGE, games.total - games.list.length)})}</button>
                 )}
-                {games.more === 'error' && <div className={'hMore redText'} role={'alert'}>Could not load more games. Try again.</div>}
-                {games.total > 0 && <div className={'hMore'}>{games.list.length} of {games.total} shown</div>}
+                {games.more === 'error' && <div className={'hMore redText'} role={'alert'}>{t('player.moreFailed')}</div>}
+                {games.total > 0 && <div className={'hMore'}>{t('hist.shown', {count: games.list.length, total: games.total})}</div>}
             </div>
             <div className={'foot'}>
                 <div className={'duo'}>
-                    {!p.anonymised && <button className={'btn sec'} onClick={() => setSheet('anonymise')}>Anonymise</button>}
-                    <button className={'btn sec redText'} onClick={() => setSheet('delete')}>Delete player</button>
+                    {!p.anonymised && <button className={'btn sec'} onClick={() => setSheet('anonymise')}>{t('sheet.anonymise')}</button>}
+                    <button className={'btn sec redText'} onClick={() => setSheet('delete')}>{t('sheet.deletePlayer')}</button>
                 </div>
             </div>
             {sheet === 'anonymise' && <AnonymiseSheet player={p} onClose={() => setSheet(null)} onDone={() => { setSheet(null); load() }}/>}

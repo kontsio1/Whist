@@ -8,6 +8,7 @@ import {HashRouter} from "react-router-dom";
 import {ChakraProvider, useColorMode} from "@chakra-ui/react";
 import {theme} from "./Utils/styles";
 import {currentTheme, useTheme} from "./Utils/theme";
+import {LanguageProvider} from "./i18n";
 
 
 /** Chakra keeps its own colour mode (its modals, tabs and skeletons have light and dark looks): it follows the app's theme.
@@ -30,7 +31,9 @@ root.render(
             <HashRouter>
             <ChakraProvider theme={theme} colorModeManager={colorModeManager}>
                 <ThemeSync/>
-                <App/>
+                <LanguageProvider>
+                    <App/>
+                </LanguageProvider>
             </ChakraProvider>
         </HashRouter>
     </React.StrictMode>

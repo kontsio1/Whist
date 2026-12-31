@@ -1,5 +1,7 @@
 import {ReactNode, useEffect, useRef, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
+import {useT} from "../../i18n";
+import {showError} from "../../Utils/errorToast";
 import {useGameId} from "../../Utils/useGameId";
 import {useToast} from "@chakra-ui/react";
 import {ONE_TAP_ENTRY, savedPositionKey, SHOW_RECAP} from "./autoplayConfig";
@@ -12,7 +14,7 @@ import {DealView, PlayView, RecapView} from "./StepViews";
 import {WinnerScreen} from "../EndGameScreen/WinnerScreen";
 import {winnerResult} from "../EndGameScreen/winnerResult";
 import {useScoresTimeout} from "../EndGameScreen/useScoresTimeout";
-import {Icon, plural} from "./parts";
+import {Icon} from "./parts";
 import {useAutoplayGame} from "./useAutoplayGame";
 import {useStageGestures} from "./useStageGestures";
 import {useWindowWidth} from "./useWindowWidth";
@@ -29,6 +31,7 @@ const readSaved = (key: string): Position | undefined => {
 }
 
 export const AutoplayScreen = () => {
+    const {t} = useT()
     const gameId = useGameId()
     const SAVED = savedPositionKey(gameId ?? 0)
     const navigate = useNavigate()
@@ -104,7 +107,7 @@ export const AutoplayScreen = () => {
             return true
         } catch (e) {
             console.error(e)
-            toast({title: 'Could not save', description: 'Check the connection and try again.', status: 'error', duration: 3000, isClosable: true})
+            showError(toast, t('ap.toastTitle'), t('ap.toastText'))
             return false
         } finally {
             setPending(undefined)
@@ -151,20 +154,20 @@ export const AutoplayScreen = () => {
     if (error && !data) {
         return (
             <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
-                <p>{missing ? 'That game was not found.' : 'Could not reach the game.'}</p>
-                {!missing && <button className="apCta" onClick={reload}>Try again</button>}
-                <Link className="apCta secondary" to={missing ? '/' : `/game/${gameId}`}>{missing ? 'Home' : 'Back to the table'}</Link>
+                <p>{missing ? t('err.gameNotFound') : t('end.unreachable')}</p>
+                {!missing && <button className="apCta" onClick={reload}>{t('common.tryAgain')}</button>}
+                <Link className="apCta secondary" to={missing ? '/' : `/game/${gameId}`}>{missing ? t('end.home') : t('end.backToTable')}</Link>
             </div>
         )
     }
     if (!data || !pos) {
-        return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>Loading…</p></div>
+        return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>{t('common.loading')}</p></div>
     }
     if (players === 0) {
         return (
             <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
-                <p>There is no game yet.</p>
-                <Link className="apCta" to="/setup">Set up a game</Link>
+                <p>{t('end.noGame')}</p>
+                <Link className="apCta" to="/setup">{t('end.setUp')}</Link>
             </div>
         )
     }
@@ -173,13 +176,13 @@ export const AutoplayScreen = () => {
         if (endScoresPending && scoresTimedOut) {
             return (
                 <div className="autoplay apCentered"><SettingsMenu className="smCorner"/>
-                    <p>The scores did not come through.</p>
-                    <button className="apCta" onClick={() => { retryScores(); reload() }}>Try again</button>
-                    <Link className="apCta secondary" to={`/game/${gameId}`}>Open the table view</Link>
+                    <p>{t('end.scoresMissing')}</p>
+                    <button className="apCta" onClick={() => { retryScores(); reload() }}>{t('common.tryAgain')}</button>
+                    <Link className="apCta secondary" to={`/game/${gameId}`}>{t('ap.openTable')}</Link>
                 </div>
             )
         }
-        if (endScoresPending) return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>Adding up the scores…</p></div>
+        if (endScoresPending) return <div className="autoplay apCentered"><SettingsMenu className="smCorner"/><p>{t('end.adding')}</p></div>
         // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
         // a rematch is a new game with its own id: autoplay opens on it, at its first deal
         return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/autoplay/${newGameId}`)}/>
@@ -194,31 +197,31 @@ export const AutoplayScreen = () => {
     const name = entry ? data.playerNames[entry.player] : ''
 
     const stepLabel = (s: Position) => ({
-        deal: 'Deal', call: `${data.playerNames[orderOf(data, pos.round)[s.player]]} calls`, play: 'Play the round',
-        trick: `${data.playerNames[orderOf(data, pos.round)[s.player]]} tricks`, recap: 'Scores', end: ''
+        deal: t('ap.stepDeal'), call: t('ap.stepCall', {name: data.playerNames[orderOf(data, pos.round)[s.player]]}), play: t('ap.stepPlay'),
+        trick: t('ap.stepTrick', {name: data.playerNames[orderOf(data, pos.round)[s.player]]}), recap: t('ap.stepScores'), end: ''
     }[s.kind])
 
     let cta: {label: ReactNode, disabled?: boolean, onClick: () => void, extra?: JSX.Element}
     switch (pos.kind) {
         case 'deal':
-            cta = {label: 'Cards dealt, start calls', onClick: goNext}
+            cta = {label: t('ap.ctaDeal'), onClick: goNext}
             break
         case 'call':
         case 'trick': {
             const value = pending ?? entry?.value
             // the number comes first and the name is what gets cut, so a long name never hides what is being confirmed
-            cta = {label: value === undefined ? 'Pick a number'
-                : <><span className="rest">{pos.kind === 'call' ? 'Call' : 'Won'} {value} for&nbsp;</span><span className="nm">{name}</span></>, onClick: goNext}
+            cta = {label: value === undefined ? t('ap.ctaPick')
+                : <><span className="rest">{t(pos.kind === 'call' ? 'ap.ctaCallFor' : 'ap.ctaWonFor', {value})}&nbsp;</span><span className="nm">{name}</span></>, onClick: goNext}
             break
         }
         case 'play':
-            cta = {label: 'Round finished, enter tricks', onClick: goNext}
+            cta = {label: t('ap.ctaPlayed'), onClick: goNext}
             break
         default:
             cta = {
-                label: isLastRound ? 'Finish the game' : `Next round (${plural(cardsIn(data, pos.round + 1), 'card')})`,
+                label: isLastRound ? t('ap.ctaFinish') : t('ap.ctaNext', {cards: t('unit.cards', {count: cardsIn(data, pos.round + 1)})}),
                 onClick: goNext,
-                extra: isLastRound ? undefined : <button className="apCta secondary" onClick={finishNow}>End the game here</button>
+                extra: isLastRound ? undefined : <button className="apCta secondary" onClick={finishNow}>{t('end.endHere')}</button>
             }
     }
     cta.disabled = !ready
@@ -226,14 +229,14 @@ export const AutoplayScreen = () => {
     return (
         <div className="autoplay" {...gestures}>
             <div className="apTop">
-                <button className="apIcon" aria-label="Back one step" disabled={!previous(pos, data) || saving} onClick={goBack}>
+                <button className="apIcon" aria-label={t('ap.back')} disabled={!previous(pos, data) || saving} onClick={goBack}>
                     <Icon name="back"/>
                 </button>
                 <div className="apTitle">
-                    <b>Round {pos.round} of {lastRound(data) || '?'}</b>
-                    <span>{cardsIn(data, pos.round)} {cardsIn(data, pos.round) === 1 ? 'card' : 'cards'} each{dealer ? ` · ${data.playerNames[dealer - 1]} deals` : ''}</span>
+                    <b>{t('ap.roundOf', {round: pos.round, total: lastRound(data) || '?'})}</b>
+                    <span>{t('ap.cardsEach', {count: cardsIn(data, pos.round)})}{dealer ? t('ap.dealsSuffix', {name: data.playerNames[dealer - 1]}) : ''}</span>
                 </div>
-                <Link className="apIcon" to={`/game/${gameId}`} aria-label="Open the table view">
+                <Link className="apIcon" to={`/game/${gameId}`} aria-label={t('ap.openTable')}>
                     <Icon name="table"/>
                 </Link>
                 <SettingsMenu/>
@@ -251,10 +254,10 @@ export const AutoplayScreen = () => {
                             </span>
                         ))}
                     </div>
-                    <div className="apRailLabel"><span>{stepLabel(pos)}</span><span>step {index + 1} of {steps.length}</span></div>
+                    <div className="apRailLabel"><span>{stepLabel(pos)}</span><span>{t('ap.stepOf', {n: index + 1, total: steps.length})}</span></div>
             </>
             <div className="apViewWrap">
-                <div key={stepKey} ref={stage} tabIndex={-1} role="region" aria-label={`${stepLabel(pos)}, round ${pos.round}`}
+                <div key={stepKey} ref={stage} tabIndex={-1} role="region" aria-label={t('ap.regionAria', {step: stepLabel(pos), round: pos.round})}
                      className={`apView in-${direction}`}>
                     {pos.kind === 'deal' && <DealView data={data} pos={pos}/>}
                     {entry && <NumbersView data={data} pos={pos} entry={entry} shown={pending ?? entry.value} onPick={pick} busy={saving}/>}

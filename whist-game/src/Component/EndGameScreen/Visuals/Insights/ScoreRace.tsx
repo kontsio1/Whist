@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import React, {useLayoutEffect, useRef, useState} from "react";
 import {Race} from "../../../../Utils/gameStats";
 import {colorOf} from "./playerColors";
+import {t} from "../../../../i18n";
 import "../../stats.css";
 
 interface ScoreRaceProps {
@@ -51,12 +52,12 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
         tip.style.left = `${Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, wanted))}px`
     }) // eslint-disable-line react-hooks/exhaustive-deps
     const summary = active === null ? '' :
-        `Round ${race.rounds[active - 1]}: ${order.map(p => `${names[p]} ${race.totals[active][p]}`).join(', ')}`
+        t('race.summary', {round: race.rounds[active - 1], list: order.map(p => `${names[p]} ${race.totals[active][p]}`).join(', ')})
 
     return (
         <Box>
             <Box ref={boxRef} className={'stats-race'} position={'relative'} tabIndex={0} role={'group'}
-                 aria-label={`Score race. Final totals: ${names.map((n, p) => `${n} ${race.totals[rounds][p]}`).join(', ')}. Use the left and right arrow keys to compare rounds.`}
+                 aria-label={t('race.aria', {totals: names.map((n, p) => `${n} ${race.totals[rounds][p]}`).join(', ')})}
                  onPointerDown={scrub}
                  onPointerMove={scrub}
                  onPointerLeave={e => e.pointerType === 'mouse' && setActive(null)} // a finger stays on the last round it touched
@@ -89,7 +90,7 @@ export const ScoreRace = ({names, race, changes}: ScoreRaceProps) => {
                          boxShadow={'0 10px 20px -8px rgba(0,0,0,.5)'}
                          >
                         <Text as={'b'} display={'block'} mb={'3px'} whiteSpace={'nowrap'} fontFamily={'"Lucida Console", "Courier New", monospace'}>
-                            {`Round ${race.rounds[active - 1]}${cards !== undefined ? ` (${cards} card${cards === 1 ? '' : 's'})` : ''}`}
+                            {cards !== undefined ? t('race.tipCards', {round: race.rounds[active - 1], cards: t('unit.cards', {count: cards})}) : t('race.tip', {round: race.rounds[active - 1]})}
                         </Text>
                         {order.map(p => (
                             <Flex key={p} justify={'space-between'} gap={3}>

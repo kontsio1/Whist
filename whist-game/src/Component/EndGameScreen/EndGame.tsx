@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
+import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useAutoplayGame} from "../Autoplay/useAutoplayGame";
 import {WinnerScreen} from "./WinnerScreen";
@@ -12,6 +13,7 @@ const Centered = ({children}: {children: React.ReactNode}) => <main className="w
 
 // The end-of-game screen for a game played on the table. (Autoplay shows the same WinnerScreen itself.)
 export const EndGame = () => {
+    const {t} = useT()
     const gameId = useGameId()
     const {data, error, missing, reload} = useAutoplayGame(gameId)
     const navigate = useNavigate()
@@ -31,29 +33,29 @@ export const EndGame = () => {
     if ((error && !data) || (waiting && timedOut)) {
         return (
             <Centered>
-                <p>{waiting && timedOut ? 'The scores did not come through.' : missing ? 'That game was not found.' : 'Could not reach the game.'}</p>
-                {!missing && <button type="button" className="wnBtn pri" onClick={() => { retry(); reload() }}>Try again</button>}
-                <Link className="wnBtn sec" to={missing ? '/' : `/game/${gameId}`}>{missing ? 'Home' : 'Back to the table'}</Link>
+                <p>{waiting && timedOut ? t('end.scoresMissing') : missing ? t('err.gameNotFound') : t('end.unreachable')}</p>
+                {!missing && <button type="button" className="wnBtn pri" onClick={() => { retry(); reload() }}>{t('common.tryAgain')}</button>}
+                <Link className="wnBtn sec" to={missing ? '/' : `/game/${gameId}`}>{missing ? t('end.home') : t('end.backToTable')}</Link>
             </Centered>
         )
     }
-    if (!data || !result) return <Centered><p>Loading…</p></Centered>
+    if (!data || !result) return <Centered><p>{t('common.loading')}</p></Centered>
     if (data.playerNames.length === 0) {
         return (
             <Centered>
-                <p>There is no game yet.</p>
-                <Link className="wnBtn pri" to="/setup">Set up a game</Link>
+                <p>{t('end.noGame')}</p>
+                <Link className="wnBtn pri" to="/setup">{t('end.setUp')}</Link>
             </Centered>
         )
     }
-    if (waiting) return <Centered><p>Adding up the scores…</p></Centered>
+    if (waiting) return <Centered><p>{t('end.adding')}</p></Centered>
     if (!result.finished && !endAnyway) {
         return (
             <Centered>
-                <p><b>The game is not finished yet.</b></p>
-                <p>{result.rounds} of {result.totalRounds || '?'} rounds played.</p>
-                <Link className="wnBtn pri" to={`/game/${gameId}`}>Back to the table</Link>
-                {result.rounds > 0 && <button type="button" className="wnBtn sec" onClick={() => setEndAnyway(true)}>End the game here</button>}
+                <p><b>{t('end.notFinished')}</b></p>
+                <p>{t('end.roundsPlayed', {played: result.rounds, total: result.totalRounds || '?'})}</p>
+                <Link className="wnBtn pri" to={`/game/${gameId}`}>{t('end.backToTable')}</Link>
+                {result.rounds > 0 && <button type="button" className="wnBtn sec" onClick={() => setEndAnyway(true)}>{t('end.endHere')}</button>}
             </Centered>
         )
     }

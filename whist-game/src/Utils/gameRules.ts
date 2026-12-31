@@ -3,6 +3,8 @@
 //  - tricks: the tricks of a finished round must add up to exactly the number of cards
 // A "cell" is one player's number for a round, null/undefined while it has not been entered.
 
+import {t} from "../i18n";
+
 export type Cell = number | null | undefined
 
 export interface RuleResult {
@@ -47,14 +49,14 @@ const inRange = (value: number, cards: number): boolean => Number.isInteger(valu
 
 export const checkCall = (cards: number, others: Cell[], value: number): RuleResult => {
     if (!inRange(value, cards)) {
-        return {ok: false, message: `A call has to be a whole number between 0 and ${cards}.`}
+        return {ok: false, message: t('rules.callRange', {cards})}
     }
     const forbidden = forbiddenCall(cards, others)
     if (forbidden !== null && value === forbidden) {
         return {
             ok: false,
             hint: forbidden,
-            message: `Can't call ${value}: the calls would add up to ${cards}, the number of cards.`
+            message: t('rules.callForbidden', {value, cards})
         }
     }
     return {ok: true}
@@ -66,7 +68,7 @@ export const checkCall = (cards: number, others: Cell[], value: number): RuleRes
 // Only the cell that completes a round (empty until now) has to make the tricks add up.
 export const checkTrick = (cards: number, others: Cell[], value: number, current?: Cell): RuleResult => {
     if (!inRange(value, cards)) {
-        return {ok: false, message: `Tricks have to be a whole number between 0 and ${cards}.`}
+        return {ok: false, message: t('rules.trickRange', {cards})}
     }
     if (isNumber(current)) return {ok: true}
     const required = requiredTricks(cards, others)
@@ -77,13 +79,13 @@ export const checkTrick = (cards: number, others: Cell[], value: number, current
                 ok: false,
                 hint: required >= 0 ? required : undefined,
                 message: required >= 0
-                    ? `The tricks have to add up to ${cards}: this one must be ${required}.`
-                    : `The others already took more than the ${cards} tricks.`
+                    ? t('rules.trickMust', {cards, required})
+                    : t('rules.trickOver', {cards})
             }
     }
     const taken = others.filter(isNumber).reduce((acc, c) => acc + c, 0) + value
     if (taken > cards) {
-        return {ok: false, message: `That makes ${taken} tricks, but there are only ${cards}.`}
+        return {ok: false, message: t('rules.trickTooMany', {taken, cards})}
     }
     return {ok: true}
 }
@@ -99,11 +101,11 @@ export const roundIssues = (cards: number | undefined, calls: Cell[], tricks: Ce
     if (cards === undefined) return issues
     const callTotal = totalIfComplete(calls)
     if (callTotal !== null && callTotal === cards) {
-        issues.calls = `Calls add up to ${cards}, the number of cards.`
+        issues.calls = t('rules.callsSum', {cards})
     }
     const trickTotal = totalIfComplete(tricks)
     if (trickTotal !== null && trickTotal !== cards) {
-        issues.tricks = `Tricks add up to ${trickTotal}, but there ${cards === 1 ? 'is 1 card' : `are ${cards} cards`}.`
+        issues.tricks = t('rules.tricksSum', {total: trickTotal, count: cards})
     }
     return issues
 }

@@ -1,11 +1,13 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
+import {useT} from "../i18n";
 import {
     addPlayer, canStart, clipName, dropSeat, MAX_NAME, MAX_PLAYERS, movePlayer, nameProblem, playersFor, removePlayer,
     Seating, setDealer, startLabel
 } from "../Utils/seating";
 import {getKnownPlayers, KEEP} from "../Utils/recentPlayers";
 import {createGame, Player} from "../Utils/gamesApi";
+import {refusalText} from "../Utils/serverErrors";
 import {loadSavedGame, SavedGame} from "../Utils/savedGame";
 import {ReplaceGameSheet} from "./ReplaceGameSheet";
 import {SeatAvatar} from "./screenParts";
@@ -15,11 +17,11 @@ import {SettingsMenu} from "./SettingsMenu";
 /** Router state Home sets when the player has already said "Start a new game", so setup does not ask again. */
 export const REPLACE_CONFIRMED = {replaceConfirmed: true}
 
-const START_FAILED = "Could not start the game. Check the connection and try again."
 const ROW_GAP = 6 // the space between two seat rows (matches the stylesheet)
 
 export const GameSetup = () => {
     const navigate = useNavigate()
+    const {t} = useT()
     const location = useLocation()
     // Home's "Start a new game" arrives as router state. It is read once and then removed from this history
     // entry, so Back or a reload to this page asks again instead of abandoning a game that was started in between.
@@ -56,7 +58,7 @@ export const GameSetup = () => {
     const onType = (value: string) => {
         const {text: clipped, cut} = clipName(value)
         setText(clipped)
-        setMessage(cut ? `Names can be up to ${MAX_NAME} characters.` : '')
+        setMessage(cut ? t('setup.nameLong', {max: MAX_NAME}) : '')
     }
     const onSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -100,8 +102,7 @@ export const GameSetup = () => {
         } catch (e) {
             console.error(e)
             // a refusal from the server (for example a name used twice) says why; anything else is the connection
-            const refused = (e as { response?: { status?: number, data?: { msg?: unknown } } })?.response
-            setFailed(refused?.status === 400 && typeof refused.data?.msg === 'string' ? refused.data.msg : START_FAILED)
+            setFailed(refusalText(e, t('setup.startFailed')))
             setStarting(false)
         }
     }
@@ -115,7 +116,7 @@ export const GameSetup = () => {
                 saved = await loadSavedGame()
             } catch (e) { // cannot tell whether a game would be lost, so do not start
                 console.error(e)
-                setFailed(START_FAILED)
+                setFailed(t('setup.startFailed'))
                 setStarting(false)
                 return
             }
@@ -129,12 +130,12 @@ export const GameSetup = () => {
         <main className={'scr'}>
             <SettingsMenu className={'smCorner'}/>
             <div className={'head'}>
-                <h2>New game</h2>
-                <p className={'sub'}>{names.length} of {MAX_PLAYERS} · seating order, clockwise</p>
+                <h2>{t('setup.title')}</h2>
+                <p className={'sub'}>{t('setup.count', {count: names.length, max: MAX_PLAYERS})}</p>
                 <form className={'addrow'} onSubmit={onSubmit}>
-                    <input ref={inputRef} placeholder={'Player name'} aria-label={'player name'} value={text} autoComplete={'off'}
+                    <input ref={inputRef} placeholder={t('setup.placeholder')} aria-label={t('setup.nameLabel')} value={text} autoComplete={'off'}
                            enterKeyHint={'done'} disabled={full} onChange={e => onType(e.target.value)}/>
-                    <button className={'btn pri'} type={'submit'} disabled={full}>Add</button>
+                    <button className={'btn pri'} type={'submit'} disabled={full}>{t('setup.add')}</button>
                 </form>
                 <div className={'err'} role={'alert'}>{message}</div>
             </div>
@@ -145,19 +146,19 @@ export const GameSetup = () => {
                         <span className={'grip'} aria-hidden onPointerDown={e => startDrag(e, i)}>&#8942;&#8942;</span>
                         <SeatAvatar name={name} seat={i}/>
                         <span className={'nm'}>{name}</span>
-                        <button className={`dl${i === dealer ? ' on' : ''}`} aria-label={`${name} deals first`} aria-pressed={i === dealer}
-                                onClick={() => setSeating(setDealer(seating, i))}>D</button>
-                        <button className={'mv'} aria-label={`move ${name} up`} disabled={i === 0}
+                        <button className={`dl${i === dealer ? ' on' : ''}`} aria-label={t('setup.dealsFirstAria', {name})} aria-pressed={i === dealer}
+                                onClick={() => setSeating(setDealer(seating, i))}>{t('setup.dealerLetter')}</button>
+                        <button className={'mv'} aria-label={t('setup.moveUp', {name})} disabled={i === 0}
                                 onClick={() => setSeating(movePlayer(seating, i, i - 1))}>&#9650;</button>
-                        <button className={'mv'} aria-label={`move ${name} down`} disabled={i === names.length - 1}
+                        <button className={'mv'} aria-label={t('setup.moveDown', {name})} disabled={i === names.length - 1}
                                 onClick={() => setSeating(movePlayer(seating, i, i + 1))}>&#9660;</button>
-                        <button className={'rm'} aria-label={`remove ${name}`}
+                        <button className={'rm'} aria-label={t('setup.remove', {name})}
                                 onClick={() => { setSeating(removePlayer(seating, i)); setMessage('') }}>&times;</button>
                     </div>
                 ))}
                 {!full && chips.length > 0 && (
                     <>
-                        <div className={'lbl'}>Recent</div>
+                        <div className={'lbl'}>{t('setup.recent')}</div>
                         <div className={'chips'}>
                             {chips.map(p => (
                                 <button key={p.id} className={'chip'} onClick={() => add(p.name)}>+ {p.name}</button>
@@ -170,8 +171,8 @@ export const GameSetup = () => {
                 {failed && <div className={'err'} role={'alert'} style={{textAlign: 'center'}}>{failed}</div>}
                 <button className={'btn pri'} disabled={!canStart(seating) || starting} onClick={onStart}>
                     {starting || !canStart(seating)
-                        ? <span>{starting ? 'Starting…' : startLabel(seating)}</span>
-                        : <span className={'dealsFirst'}>Start · <span className={'dn'}>{names[dealer]}</span>&nbsp;deals first</span>}
+                        ? <span>{starting ? t('setup.starting') : startLabel(seating)}</span>
+                        : <span className={'dealsFirst'}>{t('setup.startPre')} <span className={'dn'}>{names[dealer]}</span>&nbsp;{t('setup.startPost')}</span>}
                 </button>
             </div>
             <ReplaceGameSheet game={toReplace} onBack={() => setToReplace(null)}

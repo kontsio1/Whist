@@ -2,6 +2,7 @@ import {Box, Flex, Heading, Text} from "@chakra-ui/react";
 import React, {useMemo} from "react";
 import {buildAwards, buildRace, exactCallGrid, leadChanges, rankPlayers, summarize} from "../../Utils/gameStats";
 import {AWARD_COPY, winnerLabel} from "./statsCopy";
+import {t} from "../../i18n";
 import {Avatar, ExactCallDots} from "./Visuals/Insights/Charts";
 import {colorOf} from "./Visuals/Insights/playerColors";
 import {ScoreRace} from "./Visuals/Insights/ScoreRace";
@@ -36,19 +37,19 @@ export const GameTab = ({names, playerRounds}: { names: string[], playerRounds: 
 
     return (
         <Box className={'stats-fade'}>
-            <Section title={'Final standings'} hint={`after ${race.rounds.length} round${race.rounds.length === 1 ? '' : 's'}`}>
+            <Section title={t('stats.final')} hint={t('stats.after', {count: race.rounds.length})}>
                 <Card as={'ol'} listStyleType={'none'} display={'flex'} flexDirection={'column'} gap={'8px'}>
                     {order.map((p, i) => (
                         <Box as={'li'} key={p} display={'grid'} gap={'10px'} alignItems={'center'}
                              gridTemplateColumns={'22px 34px minmax(0, 1fr) auto'}>
                             <Text fontFamily={'"Lucida Console", monospace'} fontWeight={'bold'} color={'var(--muted-2)'}
-                                  aria-label={`Rank ${ranks[p]}`}>{ranks[p]}</Text>
+                                  aria-label={t('stats.rank', {rank: ranks[p]})}>{ranks[p]}</Text>
                             <Avatar player={p} name={names[p]}/>
                             <Box minW={0}>
                                 <Flex align={'baseline'} gap={2} minW={0}>
                                     <Text fontWeight={'bold'} fontSize={'sm'} noOfLines={2} wordBreak={'break-word'}>{names[p]}</Text>
                                     <Text fontSize={'xs'} color={'var(--muted-2)'} whiteSpace={'nowrap'} flexShrink={0}>
-                                        {`${Math.round(summaries[p].accuracy * 100)}% exact`}</Text>
+                                        {t('stats.exactPct', {pct: Math.round(summaries[p].accuracy * 100)})}</Text>
                                 </Flex>
                                 <Box h={'10px'} borderRadius={'6px'} bg={'var(--surface-2)'} overflow={'hidden'} mt={'4px'} aria-hidden>
                                     <Box className={'stats-grow'} h={'100%'} borderRadius={'6px'} bg={colorOf(p)}
@@ -62,14 +63,14 @@ export const GameTab = ({names, playerRounds}: { names: string[], playerRounds: 
                 </Card>
             </Section>
 
-            <Section title={'Score race'} hint={'drag across to compare'}>
+            <Section title={t('stats.race')} hint={t('stats.raceHint')}>
                 <Card><ScoreRace names={names} race={race} changes={changes}/></Card>
             </Section>
 
             {awards.length > 0 && (
-                <Section title={'Awards'} hint={'swipe'}>
+                <Section title={t('stats.awards')} hint={t('stats.swipe')}>
                     <Flex className={'stats-scroller'} gap={'10px'} overflowX={'auto'} mx={-4} px={4} pt={'2px'} pb={'10px'}
-                          sx={{scrollSnapType: 'x mandatory'}} tabIndex={0} role={'list'} aria-label={'Awards'}>
+                          sx={{scrollSnapType: 'x mandatory'}} tabIndex={0} role={'list'} aria-label={t('stats.awards')}>
                         {awards.map((a, i) => {
                             const copy = AWARD_COPY[a.id]
                             return (
@@ -92,7 +93,7 @@ export const GameTab = ({names, playerRounds}: { names: string[], playerRounds: 
                 </Section>
             )}
 
-            <Section title={'Every exact call'} hint={'a dot per round, a gap is a miss'}>
+            <Section title={t('stats.exactCalls')} hint={t('stats.exactHint')}>
                 <Card><ExactCallDots names={names} roundNumbers={race.rounds} hits={hits}/></Card>
             </Section>
         </Box>

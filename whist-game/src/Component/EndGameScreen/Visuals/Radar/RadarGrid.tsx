@@ -1,5 +1,6 @@
 import {Variable} from './data';
 import * as d3 from 'd3';
+import {Key, t} from '../../../../i18n';
 
 
 // Constants
@@ -61,7 +62,7 @@ export const RadarGrid = ({
                     textAnchor={labelPosition.x > 0 ? 'start' : 'end'}
                     dominantBaseline="middle"
                 >
-                    {axis.name}
+                    {t(`radar.${axis.name}` as Key)}
                 </text>
             </g>
         );

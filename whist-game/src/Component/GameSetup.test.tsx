@@ -121,14 +121,24 @@ test('Start sends the players in seating order (known ones by id, new ones by na
     expect(mockSaved).not.toHaveBeenCalled() // Home already asked
 })
 
-test('a name the server refuses is shown as the server words it, and the list stays', async () => {
+test('a refusal by the server is shown in the app\'s own words, and the list stays', async () => {
+    mockStart.mockRejectedValueOnce({response: {status: 400, data: {msg: 'The same player cannot sit twice in one game'}}})
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderSetup(REPLACE_CONFIRMED)
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    expect(await screen.findByText('The same player cannot sit twice in one game.')).toBeTruthy()
+    expect(seats()).toEqual(['Ann', 'Ben'])
+})
+
+test('a refusal the app does not know is never printed in the server\'s words', async () => {
     mockStart.mockRejectedValueOnce({response: {status: 400, data: {msg: 'Player names must be different'}}})
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
     renderSetup(REPLACE_CONFIRMED)
     ;['Ann', 'Ben'].forEach(addName)
     fireEvent.click(screen.getByRole('button', {name: /^Start/}))
-    expect(await screen.findByText('Player names must be different')).toBeTruthy()
-    expect(seats()).toEqual(['Ann', 'Ben'])
+    expect(await screen.findByText(/Could not start the game/)).toBeTruthy()
+    expect(screen.queryByText('Player names must be different')).toBeNull()
 })
 
 test('the confirmation from Home is used once: it is removed from the history entry, so Back or a reload asks again', async () => {

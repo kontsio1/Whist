@@ -2,6 +2,7 @@ import {Box, chakra, Flex, Text} from "@chakra-ui/react";
 import React, {useEffect, useState} from "react";
 import {calledWonMatrix, chunk, RateRow, roundsWhere, RoundResult} from "../../../../Utils/gameStats";
 import {signed} from "../../statsCopy";
+import {rich, t} from "../../../../i18n";
 import {colorOf, onColor} from "./playerColors";
 import "../../stats.css";
 
@@ -25,7 +26,7 @@ export const RateBars = ({rows, label}: { rows: RateRow[], label: (key: number) 
     <Flex direction={'column'} gap={'9px'}>
         {rows.map((row, i) => (
             <Flex key={row.key} align={'center'} gap={3} fontSize={'sm'} role={'img'}
-                  aria-label={`${label(row.key)}: ${row.hits} of ${row.count} exact`}>
+                  aria-label={t('charts.rateAria', {label: label(row.key), hits: row.hits, count: row.count})}>
                 <Text as={'b'} w={'4.2rem'} flexShrink={0} fontFamily={HEAD_FONT} aria-hidden>{label(row.key)}</Text>
                 <Box flex={1} minW={0} h={'14px'} bg={'var(--surface-2)'} borderRadius={'7px'} overflow={'hidden'} aria-hidden>
                     <Box className={'stats-grow'} h={'100%'} w={`${Math.max(Math.round(row.rate * 100), 3)}%`}
@@ -74,7 +75,7 @@ export const TendencyGauge = ({gap}: { gap: number }) => {
         return () => cancelAnimationFrame(id)
     }, [target])
     return (
-        <Box role={'img'} aria-label={`Average gap between calls and tricks won: ${signed(gap)} tricks per round`}>
+        <Box role={'img'} aria-label={t('charts.tendencyAria', {gap: signed(gap)})}>
             <Box position={'relative'} h={'12px'} borderRadius={'7px'} mx={'6px'} mt={'26px'} mb={'6px'}
                  bgGradient={'linear(to-r, var(--bar-start), var(--surface-2) 50%, var(--bar-end))'}>
                 <Box position={'absolute'} left={'50%'} top={'-4px'} bottom={'-4px'} w={'2px'} bg={'var(--muted)'} opacity={0.4}/>
@@ -83,7 +84,7 @@ export const TendencyGauge = ({gap}: { gap: number }) => {
                      style={{left: `${pos}%`}}/>
             </Box>
             <Flex justify={'space-between'} fontSize={'xs'} color={MUTED} px={'2px'} aria-hidden>
-                <span>calls too low</span><span>spot on</span><span>calls too high</span>
+                <span>{t('charts.tooLow')}</span><span>{t('charts.spotOn')}</span><span>{t('charts.tooHigh')}</span>
             </Flex>
         </Box>
     )
@@ -99,20 +100,18 @@ export const CalledWonGrid = ({rounds}: { rounds: RoundResult[] }) => {
     const cols = matrix[0]?.length ?? 0
     const peak = Math.max(...matrix.flat(), 1)
     const caption = (() => {
-        if (!sel) return <>The amber-edged diagonal is every exact call. Squares <b>right of it</b> are rounds won with more
-            tricks than called; <b>left of it</b>, with fewer.</>
+        if (!sel) return <>{rich(t('charts.gridHelp'))}</>
         const rs = roundsWhere(rounds, sel.i, sel.j)
-        return <>Called <b>{sel.i}</b>, won <b>{sel.j}</b>: <b>{rs.length}</b> time{rs.length === 1 ? '' : 's'}
-            {` (round${rs.length === 1 ? '' : 's'} ${rs.join(', ')}). `}
-            {sel.i === sel.j ? 'An exact call, +10 bonus.' : sel.i > sel.j ? `${sel.i - sel.j} too high.` : `${sel.j - sel.i} too low.`}</>
+        return <>{rich(t('charts.gridSel', {call: sel.i, won: sel.j, count: rs.length, rounds: rs.join(', ')}))}
+            {sel.i === sel.j ? t('charts.exactBonus') : sel.i > sel.j ? t('charts.tooHighN', {n: sel.i - sel.j}) : t('charts.tooLowN', {n: sel.j - sel.i})}</>
     })()
     return (
         <Box>
             <Flex justify={'space-between'} fontSize={'xs'} color={MUTED} aria-hidden>
-                <span>{'\u2193 called'}</span><span>{'won \u2192'}</span>
+                <span>{t('charts.calledAxis')}</span><span>{t('charts.wonAxis')}</span>
             </Flex>
             <Box overflowX={'auto'} className={'stats-scroller'} tabIndex={cols > 5 ? 0 : undefined}
-                 aria-label={'Called versus won grid'} role={'group'}>
+                 aria-label={t('charts.gridAria')} role={'group'}>
                 <Box display={'grid'} gap={'3px'} mt={'6px'} minW={'100%'} w={'max-content'}
                      style={{gridTemplateColumns: `16px repeat(${cols}, minmax(${CELL}px, 1fr))`}}>
                     <span/>
@@ -134,7 +133,7 @@ export const CalledWonGrid = ({rounds}: { rounds: RoundResult[] }) => {
                                                    boxShadow={i === j ? 'inset 0 0 0 2px var(--ring-warn)' : undefined}
                                                    outline={sel?.i === i && sel?.j === j ? '3px solid var(--text)' : undefined}
                                                    outlineOffset={'1px'} aria-pressed={sel?.i === i && sel?.j === j}
-                                                   aria-label={`Called ${i}, won ${j}, ${count} time${count === 1 ? '' : 's'}`}
+                                                   aria-label={t('charts.cellAria', {call: i, won: j, count})}
                                                    onClick={() => setSel({i, j})}
                                                    _focusVisible={{outline: '3px solid var(--accent-2)', outlineOffset: '2px'}}>
                                         {count}
@@ -155,7 +154,7 @@ export const DOTS_PER_ROW = 13
 /** A dot per round per player, filled when the call was exact. Long games wrap into blocks of 13 rounds. */
 export const ExactCallDots = ({names, roundNumbers, hits}: { names: string[], roundNumbers: number[], hits: boolean[][] }) => (
     <Flex direction={'column'} gap={4} role={'img'}
-          aria-label={names.map((name, p) => `${name}: exact calls in ${roundNumbers.filter((_, i) => hits[p][i]).join(', ') || 'no rounds'}`).join('. ')}>
+          aria-label={names.map((name, p) => t('charts.exactIn', {name, rounds: roundNumbers.filter((_, i) => hits[p][i]).join(', ') || t('charts.noRounds')})).join('. ')}>
         {chunk(roundNumbers.map((_, i) => i), DOTS_PER_ROW).map((block, b) => (
             <Box key={b} display={'grid'} gap={'4px 3px'} alignItems={'center'}
                  style={{gridTemplateColumns: `28px repeat(${DOTS_PER_ROW}, minmax(0, 1fr))`}}>

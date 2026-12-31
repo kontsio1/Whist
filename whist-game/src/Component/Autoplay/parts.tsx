@@ -20,4 +20,3 @@ export const Avatar = ({name, player, small}: {name: string, player: number, sma
     <div className={`apAvatar p${player % 4}${small ? ' sm' : ''}`} aria-hidden="true">{name.charAt(0).toUpperCase()}</div>
 )
 
-export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`

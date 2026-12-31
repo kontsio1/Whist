@@ -7,6 +7,7 @@ import {LoadProblem, problemOf, useGameId} from "../../Utils/useGameId";
 import {dateText, rematchDealerSeat, resultText, roundsPlayedIn, STATUS_LABEL} from "../../Utils/pastGames";
 import {ranks} from "../GameScreen/gameSheet";
 import {ReplaceGameSheet} from "../ReplaceGameSheet";
+import {displayName, t, useT} from "../../i18n";
 import {SeatAvatar} from "../screenParts";
 import "../screens.css";
 import "./history.css";
@@ -26,28 +27,28 @@ const Scoresheet = ({game, editing, onRound, onSeat}: ScoresheetProps) => {
     const n = game.players.length
     const totals = game.players.map(p => p.totalScore)
     const place = ranks(totals)
-    const anyScore = totals.some(t => t > 0)
+    const anyScore = totals.some(x => x > 0)
     return (
         <>
             <div className={'gr ph'} style={{'--n': n} as React.CSSProperties}>
                 <span/>
                 {game.players.map(p => editing
-                    ? <button className={'pl'} key={p.seat} onClick={() => onSeat(p.seat)} aria-label={`Who sat here? ${p.name}`}><SeatAvatar name={p.name} seat={p.seat - 1}/><span>{p.name}</span></button>
-                    : <Link className={'pl'} key={p.seat} to={`/players/${p.playerId}`} aria-label={`${p.name}'s page`}><SeatAvatar name={p.name} seat={p.seat - 1}/><span>{p.name}</span></Link>)}
+                    ? <button className={'pl'} key={p.seat} onClick={() => onSeat(p.seat)} aria-label={t('past.whoSatAria', {name: displayName(p.name)})}><SeatAvatar name={displayName(p.name)} seat={p.seat - 1}/><span>{displayName(p.name)}</span></button>
+                    : <Link className={'pl'} key={p.seat} to={`/players/${p.playerId}`} aria-label={t('past.playerPage', {name: displayName(p.name)})}><SeatAvatar name={displayName(p.name)} seat={p.seat - 1}/><span>{displayName(p.name)}</span></Link>)}
             </div>
-            <div className={'grid'} aria-label={'Rounds'}>
+            <div className={'grid'} aria-label={t('past.rounds')}>
                 {game.rounds.map(r => (
                     <div className={'gr'} style={{'--n': n} as React.CSSProperties} key={r.roundNo}>
-                        <div className={'rn'}>{r.cards}<small>R{r.roundNo}</small></div>
+                        <div className={'rn'}>{r.cards}<small>{t('game.roundShort', {round: r.roundNo})}</small></div>
                         {game.players.map(p => {
                             const e = r.entries.find(x => x.seat === p.seat)
                             const dealer = r.dealerSeat === p.seat ? ' d' : ''
                             const empty = !e || (e.calls === null && e.tricks === null)
                             const done = !empty && e.calls !== null && e.tricks !== null
-                            const label = empty ? `round ${r.roundNo}, ${p.name}: nothing entered` : `round ${r.roundNo}, ${p.name}: called ${e.calls ?? 'nothing'}, won ${e.tricks ?? 'nothing'}`
+                            const label = empty ? t('past.cellEmpty', {round: r.roundNo, name: displayName(p.name)}) : t('past.cellLine', {round: r.roundNo, name: displayName(p.name), call: e.calls ?? t('past.nothing'), won: e.tricks ?? t('past.nothing')})
                             const cls = `c ${done ? (e.calls === e.tricks ? 'hit' : 'miss') : ''}${dealer}`
                             const content = empty ? null : <>{done ? e.score : ''}<small>{e.calls ?? '–'}/{e.tricks ?? '–'}</small></>
-                            if (editing) return <button key={p.seat} className={cls} aria-label={`Edit ${label}`} onClick={() => onRound(r.roundNo)}>{content}</button>
+                            if (editing) return <button key={p.seat} className={cls} aria-label={t('past.editLabel', {label})} onClick={() => onRound(r.roundNo)}>{content}</button>
                             if (empty) return <div className={`c${dealer}`} key={p.seat}/>
                             return <div key={p.seat} className={cls} aria-label={label}>{content}</div>
                         })}
@@ -56,9 +57,9 @@ const Scoresheet = ({game, editing, onRound, onSeat}: ScoresheetProps) => {
             </div>
             <div className={'gr tot'} style={{'--n': n} as React.CSSProperties}>
                 <span/>
-                {totals.map((t, i) => (
-                    <div key={i} className={place[i] === 1 && (anyScore || game.status === 'finished') ? 'w' : ''} aria-label={`${game.players[i].name}: ${t} points, place ${place[i]}`}>
-                        {t}<small>#{place[i]}</small>
+                {totals.map((tot, i) => (
+                    <div key={i} className={place[i] === 1 && (anyScore || game.status === 'finished') ? 'w' : ''} aria-label={t('past.totalAria', {name: displayName(game.players[i].name), total: tot, place: place[i]})}>
+                        {tot}<small>#{place[i]}</small>
                     </div>
                 ))}
             </div>
@@ -69,6 +70,7 @@ const Scoresheet = ({game, editing, onRound, onSeat}: ScoresheetProps) => {
 /** One past game: its scoresheet (a finished game opens on it with the winner highlighted), Resume for an unfinished
  *  game, Rematch for a finished one. */
 export const PastGameDetail = () => {
+    const {t} = useT()
     const gameId = useGameId()
     const navigate = useNavigate()
     const [load, setLoad] = useState<Load>({status: 'loading'})
@@ -97,10 +99,10 @@ export const PastGameDetail = () => {
             navigate(`/game/${next.id}`)
         } catch (e) {
             console.error(e)
-            setFailed(kind === 'resume' ? 'Could not resume the game. Try again.' : 'Could not start the rematch. Try again.')
+            setFailed(kind === 'resume' ? t('past.resumeFailed') : t('past.rematchFailed'))
             setBusy(false)
         }
-    }, [navigate])
+    }, [navigate, t])
 
     // another game in progress is kept as abandoned: say so first
     const start = async (kind: 'resume' | 'rematch', game: GameDetail) => {
@@ -112,24 +114,24 @@ export const PastGameDetail = () => {
             else await act(kind, game)
         } catch (e) {
             console.error(e)
-            setFailed('Could not reach the server. Try again.')
+            setFailed(t('past.unreachable'))
             setBusy(false)
         }
     }
 
-    const back = <Link to={'/history'} className={'ib'} aria-label={'Back to past games'}>&#8249;</Link>
+    const back = <Link to={'/history'} className={'ib'} aria-label={t('past.backAria')}>&#8249;</Link>
     if (load.status !== 'ready') {
         return (
             <main className={'scr'}>
-                <div className={'pgBar'}>{back}<div className={'ttl'}><b>Past game</b></div><SettingsMenu/></div>
+                <div className={'pgBar'}>{back}<div className={'ttl'}><b>{t('past.title')}</b></div><SettingsMenu/></div>
                 {load.status === 'loading'
-                    ? <div className={'empty'} role={'status'} aria-busy>Loading the game…</div>
+                    ? <div className={'empty'} role={'status'} aria-busy>{t('past.loadingGame')}</div>
                     : (
                         <div className={'empty'} role={'alert'}>
-                            <b>{load.problem === 'missing' ? 'That game was not found' : 'Can’t load this game'}</b>
-                            {load.problem === 'missing' ? 'It may have been deleted.' : 'Check your connection. Nothing is lost.'}
-                            {load.problem === 'unreachable' && <button className={'btn pri'} onClick={() => setAttempt(a => a + 1)}>Try again</button>}
-                            <Link className={'btn sec'} to={'/history'}>All past games</Link>
+                            <b>{load.problem === 'missing' ? t('past.notFound') : t('past.cantLoadGame')}</b>
+                            {load.problem === 'missing' ? t('past.mayBeDeleted') : t('hist.checkConn')}
+                            {load.problem === 'unreachable' && <button className={'btn pri'} onClick={() => setAttempt(a => a + 1)}>{t('common.tryAgain')}</button>}
+                            <Link className={'btn sec'} to={'/history'}>{t('past.allGames')}</Link>
                         </div>
                     )}
             </main>
@@ -149,25 +151,25 @@ export const PastGameDetail = () => {
                 </div>
                 <SettingsMenu/>
             </div>
-            {editing && <div className={'editNote'} role={'status'}>Tap a round to correct it, or a name to change who sat there.</div>}
+            {editing && <div className={'editNote'} role={'status'}>{t('past.editNote')}</div>}
             <Scoresheet game={game} editing={editing} onRound={n => navigate(`/history/${game.id}/rounds/${n}/edit`)} onSeat={setSeat}/>
             <div className={'foot pgFoot'}>
                 {failed && <p className={'err'} role={'alert'}>{failed}</p>}
                 {editing
-                    ? <button className={'btn pri'} onClick={() => setEditing(false)}>Done editing</button>
+                    ? <button className={'btn pri'} onClick={() => setEditing(false)}>{t('past.doneEditing')}</button>
                     : finished
-                        ? <button className={'btn pri'} disabled={busy} onClick={() => start('rematch', game)}>Rematch</button>
-                        : <button className={'btn pri'} disabled={busy} onClick={() => start('resume', game)}>Resume</button>}
+                        ? <button className={'btn pri'} disabled={busy} onClick={() => start('rematch', game)}>{t('past.rematch')}</button>
+                        : <button className={'btn pri'} disabled={busy} onClick={() => start('resume', game)}>{t('past.resume')}</button>}
                 <div className={'pgManage'} data-slot={'game-management'}>
-                    {!editing && <button className={'btn sec'} onClick={() => setEditing(true)}>Edit</button>}
-                    <button className={'quiet'} onClick={() => setDeleting(true)}>Delete game</button>
+                    {!editing && <button className={'btn sec'} onClick={() => setEditing(true)}>{t('past.edit')}</button>}
+                    <button className={'quiet'} onClick={() => setDeleting(true)}>{t('past.deleteGame')}</button>
                 </div>
             </div>
             <ReplaceGameSheet
                 open={asking !== null} game={null}
-                title={asking === 'rematch' ? 'Start the rematch?' : 'Resume this game?'}
-                text={`${asking === 'resume' ? `It continues at round ${roundsPlayedIn(game) + 1} of ${game.rounds.length}. ` : ''}The game in progress is kept as abandoned. Nothing is erased.`}
-                backLabel={'Cancel'} startLabel={asking === 'rematch' ? 'Start the rematch' : 'Resume this game'}
+                title={asking === 'rematch' ? t('past.askRematch') : t('past.askResume')}
+                text={`${asking === 'resume' ? t('past.continuesAt', {round: roundsPlayedIn(game) + 1, total: game.rounds.length}) : ''}${t('past.keptAbandoned')}`}
+                backLabel={t('common.cancel')} startLabel={asking === 'rematch' ? t('past.startRematch') : t('past.resumeThis')}
                 onBack={() => setAsking(null)} onStart={() => asking && act(asking, game)}/>
             {deleting && <DeleteGameSheet game={sheetGameOf(game)} onClose={() => setDeleting(false)} onDeleted={() => navigate('/history', {replace: true})}
                                           onAbandoned={() => { setDeleting(false); setAttempt(a => a + 1) }}/>}

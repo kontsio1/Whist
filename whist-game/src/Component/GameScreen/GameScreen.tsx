@@ -2,6 +2,8 @@ import {useToast} from "@chakra-ui/react";
 import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
+import {useT} from "../../i18n";
+import {showError} from "../../Utils/errorToast";
 import {useGameData} from "../../Utils/useGameData";
 import {useGameId} from "../../Utils/useGameId";
 import {RuleResult} from "../../Utils/gameRules";
@@ -33,6 +35,7 @@ const Icon = ({d, extra}: { d: string, extra?: string }) => (
 
 export const GameScreen = () => {
     const toast = useToast()
+    const {t} = useT()
     const gameId = useGameId()
     const {
         playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload, addCall, addTrick
@@ -57,7 +60,7 @@ export const GameScreen = () => {
     const scores = useMemo(() => totals(rounds, n), [rounds, n])
     const rankOf = ranks(scores)
     const broken = rounds.filter((r) => r.issues.calls || r.issues.tricks)
-    const name = (player: number) => playerNames[player]?.username ?? `Player ${player + 1}`
+    const name = (player: number) => playerNames[player]?.username ?? t('game.playerN', {n: player + 1})
     // the server takes a round's first call only once the round before it has one
     const lastCalledRound = playerCalls?.length ?? 0
     const lastTrickedRound = playerTricks?.length ?? 0
@@ -81,10 +84,7 @@ export const GameScreen = () => {
         setSaving(true)
         try {
             const verdict = await send(cell.roundNo, `player${cell.player + 1}`, value)
-            if (!verdict.ok) toast({
-                title: 'That does not follow the rules', description: verdict.message, status: 'error',
-                duration: 3000, isClosable: true
-            })
+            if (!verdict.ok) showError(toast, t('game.toastTitle'), verdict.message)
             setSaveFailed(false)
             retryRef.current = null
             return verdict.ok
@@ -135,14 +135,14 @@ export const GameScreen = () => {
     }
 
     const title = rounds.length === 0
-        ? {main: loading ? 'Loading…' : 'Whist', sub: ''}
+        ? {main: loading ? t('common.loading') : t('app.title'), sub: ''}
         : !current
-        ? {main: 'Game over', sub: `${rounds.length} rounds played`}
+        ? {main: t('game.over'), sub: t('game.roundsPlayed', {count: rounds.length})}
         : {
-            main: `Round ${current.roundNo} · ${current.cards} card${current.cards === 1 ? '' : 's'}`,
+            main: t('game.roundTitle', {round: current.roundNo, cards: t('unit.cards', {count: current.cards})}),
             sub: current.dealer === null
-                ? 'No dealer set · start a new game' // the first dealer is chosen on the setup screen
-                : <>{name(current.dealer)} deals · <em>{phaseOf(current) === 'call' ? 'calls' : 'tricks'}: {slot ? name(slot.player) : ''} next</em></>
+                ? t('game.noDealer') // the first dealer is chosen on the setup screen
+                : <>{t('game.deals', {name: name(current.dealer)})} <em>{t(phaseOf(current) === 'call' ? 'game.nextCall' : 'game.nextTricks', {name: slot ? name(slot.player) : ''})}</em></>
         }
     const editingRound = editing ? rounds[editing.roundNo - 1] : undefined
     const firstBroken = broken[0]
@@ -151,13 +151,13 @@ export const GameScreen = () => {
         return (
             <div className='gsScreen'>
                 <div className='gsBar'>
-                    <Link to='/' className='gsIb' aria-label='go home'><Icon d='M15 5l-7 7 7 7'/></Link>
-                    <div className='gsTitle'><b>Whist</b></div>
+                    <Link to='/' className='gsIb' aria-label={t('game.goHome')}><Icon d='M15 5l-7 7 7 7'/></Link>
+                    <div className='gsTitle'><b>{t('app.title')}</b></div>
                     <SettingsMenu/>
                 </div>
                 <div className='gsWarn' role='alert' style={{margin: '12px 8px'}}>
-                    {problem === 'missing' ? 'That game was not found.' : 'Could not reach the server.'}
-                    {problem === 'unreachable' && <> <button className='gsRetry' onClick={reload}>Try again</button></>}
+                    {problem === 'missing' ? t('err.gameNotFound') : t('game.unreachable')}
+                    {problem === 'unreachable' && <> <button className='gsRetry' onClick={reload}>{t('common.tryAgain')}</button></>}
                 </div>
             </div>
         )
@@ -166,24 +166,24 @@ export const GameScreen = () => {
     return (
         <div className='gsScreen' ref={screenRef} style={{'--n': n} as React.CSSProperties}>
             <div className='gsBar'>
-                <Link to='/setup' className='gsIb' aria-label='go back'><Icon d='M15 5l-7 7 7 7'/></Link>
+                <Link to='/setup' className='gsIb' aria-label={t('game.goBack')}><Icon d='M15 5l-7 7 7 7'/></Link>
                 <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
-                <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label='autoplay'><Icon d='M7 4l13 8-13 8z'/></Link>
-                <button className='gsIb' aria-label='undo last correction' title='Undo the last correction'
+                <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label={t('game.autoplay')}><Icon d='M7 4l13 8-13 8z'/></Link>
+                <button className='gsIb' aria-label={t('game.undo')} title={t('game.undoTitle')}
                         disabled={corrections.length === 0 || saving || saveFailed} onClick={undo}>
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
-                <Link to={`/endGame/${gameId}`} className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
+                <Link to={`/endGame/${gameId}`} className='gsIb' aria-label={t('game.endGame')}><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
                 <SettingsMenu/>
             </div>
             <div className={`gsSave${saveFailed ? ' bad' : ''}`} role='status'>
                 {saveFailed
-                    ? <>Could not save that. <button className='gsRetry' onClick={retry} disabled={saving}>Retry</button></>
-                    : saving ? 'Saving…' : 'Saved'}
+                    ? <>{t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={saving}>{t('game.retry')}</button></>
+                    : saving ? t('game.saving') : t('game.saved')}
             </div>
             <SkeletonLoader isLoaded={!loading}>
                 <div className='gsHead'>
-                    <span className='gsKey'><i>call</i><i>won</i></span>
+                    <span className='gsKey'><i>{t('game.keyCall')}</i><i>{t('game.keyWon')}</i></span>
                     {playerNames.map((user, p) => (
                         <div className='gsPl' key={user.id ?? p}>
                             <span className='gsAv' style={{background: avatarColor(p)}}>{user.username.charAt(0).toUpperCase()}</span>
@@ -193,15 +193,15 @@ export const GameScreen = () => {
                 </div>
                 {firstBroken && (
                     <div className='gsWarn' role='alert'>
-                        Round {firstBroken.roundNo}: {[firstBroken.issues.calls, firstBroken.issues.tricks].filter(Boolean).join(' ')}
-                        {broken.length > 1 && ` ${broken.length - 1} more round${broken.length > 2 ? 's' : ''} break a rule.`}
+                        {t('game.brokenRound', {round: firstBroken.roundNo, issues: [firstBroken.issues.calls, firstBroken.issues.tricks].filter(Boolean).join(' ')})}
+                        {broken.length > 1 && ` ${t('game.moreBroken', {count: broken.length - 1})}`}
                     </div>
                 )}
                 <div className='gsGrid' ref={gridRef} onScroll={closePicker}>
                     {rounds.map((round) => (
                         <div key={round.roundNo}
                              className={`gsRow ${round.roundNo === current?.roundNo ? 'cur' : ''} ${round.issues.calls || round.issues.tricks ? 'bad' : ''}`}>
-                            <div className='gsRn'>{round.cards}<small>R{round.roundNo}</small></div>
+                            <div className='gsRn'>{round.cards}<small>{t('game.roundShort', {round: round.roundNo})}</small></div>
                             {round.cells.map((cell, p) => {
                                 const isCurrent = round.roundNo === current?.roundNo
                                 const isNext = slot?.roundNo === round.roundNo && slot.player === p
@@ -213,12 +213,12 @@ export const GameScreen = () => {
                                     cls = 'called'
                                     inner = <span className='gsSolo'>{cell.call}</span>
                                 } else cls = isCurrent ? 'wait' : 'later'
-                                const state = cell.points !== null ? `called ${cell.call}, won ${cell.won}, ${cell.points} points`
-                                    : cell.call !== null ? `called ${cell.call}` : 'empty'
+                                const state = cell.points !== null ? t('game.cellScored', {call: cell.call ?? '', won: cell.won ?? '', points: cell.points})
+                                    : cell.call !== null ? t('game.cellCalled', {call: cell.call}) : t('game.cellEmpty')
                                 return (
                                     <button key={p} data-cell ref={(el) => { cellEls.current[`${round.roundNo}-${p}`] = el }}
                                             className={`gsCell ${cls} ${isNext ? 'next' : ''} ${round.dealer === p ? 'dl' : ''} ${editing?.roundNo === round.roundNo && editing.player === p ? 'editing' : ''}`}
-                                            aria-label={`${name(p)}, round ${round.roundNo}, ${state}${round.dealer === p ? ', dealer' : ''}`}
+                                            aria-label={t('game.cellAria', {name: name(p), round: round.roundNo, state}) + (round.dealer === p ? t('game.cellDealer') : '')}
                                             onClick={() => openCell(round, p)}>{inner}</button>
                                 )
                             })}
@@ -226,7 +226,7 @@ export const GameScreen = () => {
                     ))}
                 </div>
                 <div className='gsFoot'>
-                    <span className='gsRn'><small>Total</small></span>
+                    <span className='gsRn'><small>{t('game.total')}</small></span>
                     {scores.map((score, p) => (
                         <div key={p} className={`gsTot ${rankOf[p] === 1 && score ? 'first' : ''}`}>
                             {score}<small>#{rankOf[p]}</small>

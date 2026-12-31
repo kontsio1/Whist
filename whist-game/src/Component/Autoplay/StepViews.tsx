@@ -1,7 +1,8 @@
 import {
     callOf, cardsIn, dealerIn, GameData, orderOf, Position, ranking, roundPoints, totalCalled, totalsAfter
 } from "./autoplayFlow";
-import {Avatar, plural} from "./parts";
+import {t} from "../../i18n";
+import {Avatar} from "./parts";
 import {useCountUp} from "./useCountUp";
 import {useReducedMotion} from "./useReducedMotion";
 
@@ -31,12 +32,12 @@ export const DealView = ({data, pos}: {data: GameData, pos: Position}) => {
         <>
             <div className="apWho">
                 {dealer && <Avatar name={dealerName} player={dealer - 1}/>}
-                <h2>{dealerName} deals</h2>
-                <p>Hand out the cards, then {first} calls first.</p>
+                <h2>{t('ap.dealerDeals', {name: dealerName})}</h2>
+                <p>{t('ap.handOut', {first})}</p>
             </div>
             <Fan cards={cards}/>
-            <div className="apBigNum">{cards}<small>{cards === 1 ? 'card' : 'cards'} each</small></div>
-            <p className="apHint">Tap anywhere to start the calls</p>
+            <div className="apBigNum">{cards}<small>{t('ap.cardEach', {count: cards})}</small></div>
+            <p className="apHint">{t('ap.tapStart')}</p>
         </>
     )
 }
@@ -48,11 +49,10 @@ export const PlayView = ({data, pos}: {data: GameData, pos: Position}) => {
     return (
         <>
             <div className="apWho">
-                <h2>Play the round</h2>
-                <p>{diff === 0 ? 'Exactly even' : diff > 0 ? `The table is over by ${diff}` : `The table is under by ${-diff}`}:
-                    {' '}calls total {called} for {plural(cards, 'card')}.</p>
+                <h2>{t('ap.stepPlay')}</h2>
+                <p>{t('ap.callsTotal', {lead: diff === 0 ? t('ap.even') : diff > 0 ? t('ap.over', {n: diff}) : t('ap.under', {n: -diff}), called, cards: t('unit.cards', {count: cards})})}</p>
             </div>
-            <div className="apPulse" aria-hidden="true"><i/><i/><i/><div><span><b>{cards}</b>{cards === 1 ? 'card' : 'cards'}</span></div></div>
+            <div className="apPulse" aria-hidden="true"><i/><i/><i/><div><span><b>{cards}</b>{t('ap.cardWord', {count: cards})}</span></div></div>
             <div className="apRing">
                 {orderOf(data, pos.round).map((player, k) => (
                     <div key={player} className="apCallCard" style={{animationDelay: `${k * 70}ms`}}>
@@ -62,7 +62,7 @@ export const PlayView = ({data, pos}: {data: GameData, pos: Position}) => {
                     </div>
                 ))}
             </div>
-            <p className="apHint">Calls are locked in. Play it out, then tap when the round is over.</p>
+            <p className="apHint">{t('ap.locked')}</p>
         </>
     )
 }
@@ -83,7 +83,7 @@ export const RecapView = ({data, pos}: {data: GameData, pos: Position}) => {
     const hits = data.playerNames.filter((_, p) => exact(p)).length
     return (
         <>
-            <div className="apWho"><h2>Round {pos.round} scores</h2><p>{hits} of {data.playerNames.length} nailed their call.</p></div>
+            <div className="apWho"><h2>{t('ap.roundScores', {round: pos.round})}</h2><p>{t('ap.nailed', {hits, total: data.playerNames.length})}</p></div>
             <div className="apTable">
                 {nowRank.map((player, k) => {
                     const moved = wasRank.indexOf(player) - k
@@ -93,9 +93,9 @@ export const RecapView = ({data, pos}: {data: GameData, pos: Position}) => {
                             <span className="apRank">{k + 1}</span>
                             <Avatar name={data.playerNames[player]} player={player} small/>
                             <div className="nm">{data.playerNames[player]}
-                                <span className={`apBadge ${exact(player) ? 'hit' : 'miss'}`}>{exact(player) ? 'exact' : 'missed'}</span>
-                                <small>called {callOf(data, pos.round, player) ?? '-'}, won {tricks ?? '-'}
-                                    {moved > 0 ? ` · up ${moved}` : moved < 0 ? ` · down ${-moved}` : ''}</small>
+                                <span className={`apBadge ${exact(player) ? 'hit' : 'miss'}`}>{exact(player) ? t('ap.exact') : t('ap.missed')}</span>
+                                <small>{t('stats.calledWonLine', {call: callOf(data, pos.round, player) ?? '-', tricks: tricks ?? '-'})}
+                                    {moved > 0 ? t('ap.up', {n: moved}) : moved < 0 ? t('ap.down', {n: -moved}) : ''}</small>
                             </div>
                             <div className="pt"><Score from={before[player]} to={after[player]}/><small>+{roundPts[player]}</small></div>
                         </div>

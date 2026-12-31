@@ -1,3 +1,5 @@
+import {t} from "../i18n";
+
 // The seating list of the game setup screen, as plain functions: who may sit, who moves where, who deals first.
 
 export const MIN_PLAYERS = 2
@@ -14,10 +16,10 @@ const length = (text: string) => Array.from(text).length // by characters, so an
 /** Why `name` may not join `names`, or '' when it may. The text is shown to the player as it is. */
 export const nameProblem = (name: string, names: string[]): string => {
     const n = name.trim()
-    if (!n) return 'Type a name first.'
-    if (length(n) > MAX_NAME) return `Names can be up to ${MAX_NAME} characters.`
-    if (names.some(x => x.toLowerCase() === n.toLowerCase())) return `${n} is already playing.`
-    if (names.length >= MAX_PLAYERS) return `The table is full (${MAX_PLAYERS} players).`
+    if (!n) return t('setup.nameEmpty')
+    if (length(n) > MAX_NAME) return t('setup.nameLong', {max: MAX_NAME})
+    if (names.some(x => x.toLowerCase() === n.toLowerCase())) return t('setup.nameTaken', {name: n})
+    if (names.length >= MAX_PLAYERS) return t('setup.full', {max: MAX_PLAYERS})
     return ''
 }
 
@@ -67,4 +69,4 @@ export const dropSeat = (from: number, movedPx: number, rowHeight: number, count
 export const canStart = (seating: Seating) => seating.names.length >= MIN_PLAYERS
 
 export const startLabel = (seating: Seating): string =>
-    canStart(seating) ? `Start · ${seating.names[seating.dealer]} deals first` : `Add at least ${MIN_PLAYERS} players`
+    canStart(seating) ? t('setup.startLabel', {name: seating.names[seating.dealer]}) : t('setup.addMin', {min: MIN_PLAYERS})

@@ -1,5 +1,6 @@
 import {loadStatsData} from "../Component/EndGameScreen/useStatsData";
 import {getLatestGame} from "./gamesApi";
+import {t} from "../i18n";
 import {DealerRow, rankPlayers, RoundResult, summarize} from "./gameStats";
 
 // The newest game on the server, described for the start screen and for the "start a new game?" sheet.
@@ -55,25 +56,24 @@ const short = (name: string) => Array.from(name).length > 24 ? `${Array.from(nam
 
 const who = (game: SavedGame): string => {
     if (game.leaders.length === 1) return short(game.leaders[0])
-    if (game.leaders.length === 2) return `${short(game.leaders[0])} and ${short(game.leaders[1])}`
-    return `${game.leaders.length} players`
+    if (game.leaders.length === 2) return t('saved.two', {a: short(game.leaders[0]), b: short(game.leaders[1])})
+    return t('saved.many', {count: game.leaders.length})
 }
 
 /** "Ben leads with 52", "Ben and Dan lead with 52", or nothing before anyone has scored. */
 export const leadText = (game: SavedGame): string => {
     if (game.topTotal <= 0) return ''
-    const verb = game.leaders.length === 1 ? 'leads' : 'lead'
-    return `${who(game)} ${verb} with ${game.topTotal}`
+    return t('saved.leads', {count: game.leaders.length, who: who(game), points: game.topTotal})
 }
 
 /** "Ben won with 52" for a finished game. */
 export const winnerText = (game: SavedGame): string =>
-    `${who(game)} ${game.leaders.length === 1 ? 'won' : 'tied'} with ${game.topTotal}`
+    t('saved.won', {count: game.leaders.length, who: who(game), points: game.topTotal})
 
 /** What the "Start a new game?" sheet says happens to the game in progress: nothing is lost, it is kept as abandoned. */
 // Assumes the newest game is never already abandoned: only creating a game abandons one, and that game is then not the
 // newest. When a past-games list lets people resume older games this stops being true, and Home and this sentence change.
 export const abandonWarning = (game: SavedGame): string => {
     const lead = leadText(game)
-    return `The game at round ${game.round}${lead ? ` (${lead})` : ''} will be kept as abandoned.`
+    return lead ? t('saved.abandonLead', {round: game.round, lead}) : t('saved.abandon', {round: game.round})
 }

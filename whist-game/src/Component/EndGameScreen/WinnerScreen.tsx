@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useState} from "react";
 import {Link} from "react-router-dom";
+import {useT} from "../../i18n";
 import {GameData} from "../Autoplay/autoplayFlow";
 import {useReducedMotion} from "../Autoplay/useReducedMotion";
 import {useRematch} from "./useRematch";
@@ -10,7 +11,6 @@ import {SettingsMenu} from "../SettingsMenu";
 const COLOURS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
 // the confetti is the same in both themes
 const CONFETTI = ['#97d8c4', '#dcccff', '#694873', '#f6c453']
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 const Avatar = ({s, ring}: {s: Standing, ring?: boolean}) => (
     <span className={`wnAv${ring ? ' ring' : ''}`} style={{background: COLOURS[s.player % 6]}} aria-hidden="true">
@@ -41,6 +41,7 @@ interface Props {
 }
 
 export const WinnerScreen = ({data, onRematched}: Props) => {
+    const {t} = useT()
     const reduce = useReducedMotion()
     const result = useMemo(() => winnerResult(data), [data])
     const {rematch, busy, failed, confirming} = useRematch(data, onRematched)
@@ -51,21 +52,21 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
     const arranged = levelAtTop ? podium : podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium.length === 2 ? [podium[1], podium[0]] : podium
     const others = standings.slice(3)
     const draw = tied && winners.length === standings.length
-    const lead = tied ? `tied on ${plural(winners[0].total, 'point')}` : `by ${plural(margin, 'point')}`
+    const lead = tied ? t('win.tiedOn', {count: winners[0].total}) : t('win.by', {count: margin})
     const names = winners.map((w) => w.name)
     return (
-        <main className="winner" aria-label="Game over">
+        <main className="winner" aria-label={t('game.over')}>
             {!reduce && <Confetti/>}
             <SettingsMenu className="smCorner"/>
             <div className="wnHero">
                 <div className="wnCrown" aria-hidden="true">{'\u{1F451}'.repeat(winners.length)}</div>
                 <h1 className="wnTitle" title={joinNames(names)}>
                     {tied
-                        ? <span className="wnTie">{draw ? 'It\u2019s a draw' : `${joinNames(names)} win`}</span>
-                        : <><span className="wnName">{names[0]}</span><span className="wnWins">&nbsp;wins</span></>}
+                        ? <span className="wnTie">{draw ? t('win.draw') : t('win.tieWin', {names: joinNames(names)})}</span>
+                        : <><span className="wnName">{names[0]}</span><span className="wnWins">&nbsp;{t('win.wins')}</span></>}
                 </h1>
-                <p className="wnSub">{lead} · {plural(rounds, 'round')}</p>
-                <ol className="wnPodium" aria-label="Top three">
+                <p className="wnSub">{t('win.sub', {lead, rounds: t('unit.rounds', {count: rounds})})}</p>
+                <ol className="wnPodium" aria-label={t('win.top3')}>
                     {arranged.map((s) => (
                         <li key={s.player} className="wnPod">
                             <Avatar s={s} ring/>
@@ -82,7 +83,7 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
             </div>
             <div className="wnScroll">
                 {others.length > 0 && (
-                    <ol className="wnOthers" aria-label="Other players">
+                    <ol className="wnOthers" aria-label={t('win.others')}>
                         {others.map((s) => (
                             <li key={s.player} className="wnCard">
                                 <span className="wnPlace">{ordinal(s.place)}</span>
@@ -95,16 +96,16 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
                 )}
             </div>
             <div className="wnFoot">
-                {failed && <p className="wnErr" role="alert">Could not start the rematch. Check the connection and try again.</p>}
-                {confirming && <p className="wnErr" role="status">A newer game is still being played. A rematch keeps it as abandoned.</p>}
+                {failed && <p className="wnErr" role="alert">{t('win.rematchFailed')}</p>}
+                {confirming && <p className="wnErr" role="status">{t('win.confirming')}</p>}
                 <button type="button" className="wnBtn pri" onClick={rematch} disabled={busy}>
-                    {busy ? 'Starting…' : confirming ? 'Rematch anyway' : 'Rematch, same players'}
+                    {busy ? t('setup.starting') : confirming ? t('win.rematchAnyway') : t('win.rematch')}
                 </button>
                 <div className="wnDuo">
-                    <Link className="wnBtn sec" to="/setup">New players</Link>
-                    <Link className="wnBtn alt" to={`/stats/${data.gameId}`}>Statistics</Link>
+                    <Link className="wnBtn sec" to="/setup">{t('win.newPlayers')}</Link>
+                    <Link className="wnBtn alt" to={`/stats/${data.gameId}`}>{t('nav.stats')}</Link>
                 </div>
-                <Link className="wnBtn plain" to={`/game/${data.gameId}`}>See the scoresheet</Link>
+                <Link className="wnBtn plain" to={`/game/${data.gameId}`}>{t('win.scoresheet')}</Link>
             </div>
         </main>
     )
