@@ -1,0 +1,54 @@
+/* The Rules page (Story cards). Self-contained; colours are plain values taken from the approved design (light). */
+.rules {
+  --bg: #f7fafc; --line: #e2e8f0; --text: #1a202c; --muted: #64748b; --accent: #046865; --fill: #046865;
+  --a2: #694873; --tint: #eee6ff; --win: #276749; --loss: #c53030; --head: "Lucida Console", Consolas, monospace;
+  display: flex; flex-direction: column; width: 100%; max-width: 30rem; margin: 0 auto;
+  height: 100vh; height: 100dvh; background: var(--bg); color: var(--text); overflow: hidden;
+}
+.rules p { font-size: 14px; line-height: 1.5; margin: 0; }
+.rules .muted { color: var(--muted); font-size: 12px; }
+.rules h2 { font: 700 21px/1.25 var(--head); color: var(--accent); margin: 0; }
+.rules button, .rules a.go { font: inherit; cursor: pointer; color: inherit; touch-action: manipulation; }
+.rules button:focus-visible, .rules a.go:focus-visible { outline: 3px solid var(--a2); outline-offset: 2px; }
+
+.rules .bars { display: flex; gap: 4px; padding: 14px 14px 0; }
+.rules .bars b { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.rules .bars b.on { background: var(--accent); }
+.rules .slide { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; gap: 18px; padding: 18px; animation: rulesIn .4s both; }
+@keyframes rulesIn { from { opacity: 0; transform: translateX(40px); } }
+.rules .nav { display: flex; gap: 10px; padding: 14px; }
+.rules .nav > * { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.rules .go { min-height: 50px; border: 0; border-radius: 14px; background: var(--fill); color: #fff; font-weight: 700; padding: 0 18px; }
+.rules .ghost { min-height: 44px; align-self: center; border: 2px solid var(--line); border-radius: 14px; background: none; padding: 0 16px; }
+.rules .ghost:disabled { opacity: .4; cursor: not-allowed; }
+
+.rules .pcard { width: 52px; height: 74px; border-radius: 8px; background: #fffdf8; color: #046865; display: grid; place-items: center; font: 700 22px var(--head); box-shadow: 0 4px 10px #0006; flex: 0 0 auto; }
+.rules .pcard.red { color: #c2255c; }
+.rules .fan { display: flex; justify-content: center; height: 100px; }
+.rules .fan .pcard { margin: 0 -9px; animation: rulesDeal .5s cubic-bezier(.2,1.3,.4,1) both; rotate: calc(var(--i) * 9deg); translate: 0 calc(var(--i) * var(--i) * 3px); }
+@keyframes rulesDeal { from { opacity: 0; transform: translateY(-90px) rotate(-90deg); } }
+
+.rules .pyr { display: flex; align-items: flex-end; gap: 2px; height: 120px; width: 100%; }
+.rules .pyr i { flex: 1; background: var(--fill); border-radius: 3px 3px 0 0; transform-origin: bottom; animation: rulesGrow .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 25ms); }
+.rules .pyr i.peak { background: var(--a2); }
+@keyframes rulesGrow { from { transform: scaleY(0); } }
+
+.rules .calls { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.rules .line { display: flex; gap: 10px; align-items: center; }
+.rules .av { width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: #fff; display: grid; place-items: center; font: 700 14px var(--head); flex: 0 0 auto; }
+.rules .bubble { background: var(--tint); border-radius: 16px 16px 16px 4px; padding: 8px 14px; font: 700 18px var(--head); animation: rulesPop .4s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes rulesPop { from { transform: scale(0); opacity: 0; } }
+.rules .bubble.lock { color: var(--loss); border: 2px solid var(--loss); animation: rulesPop .4s both, rulesShake .5s 1.9s 2; }
+@keyframes rulesShake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+
+.rules .trick { position: relative; width: 200px; height: 150px; }
+.rules .trick .pcard { position: absolute; left: 74px; top: 36px; animation: rulesThrow .6s both; }
+@keyframes rulesThrow { from { opacity: 0; transform: var(--from); } }
+.rules .trick .pcard.win { animation: rulesThrow .6s both, rulesGlow 1s 1.8s infinite alternate; }
+@keyframes rulesGlow { to { box-shadow: 0 0 22px 6px #f6c453; } }
+
+.rules .scoring { gap: 28px; justify-content: center; }
+.rules .points { font: 900 56px var(--head); color: var(--win); animation: rulesPop .5s both; }
+.rules .points.miss { color: var(--loss); }
+
+@media (prefers-reduced-motion: reduce) { .rules *, .rules *::before { animation: none !important; transition: none !important; } }

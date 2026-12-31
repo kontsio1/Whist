@@ -1,44 +1,95 @@
-import {Box, Flex, Heading, ListItem, Stack, Text, UnorderedList} from "@chakra-ui/react";
-import {SettingsMenu} from "./SettingsMenu";
-import {useT} from "../i18n";
+import React, {useState} from "react";
+import {Link} from "react-router-dom";
+import {cardsInRound} from "./GameScreen/gameSheet";
+import {CHART_PLAYERS, EXAMPLES, TEXT, TRUMP_SUIT, calls, chartPeak, chartRounds} from "./Rules/rulesText";
+import "./Rules/Rules.css";
+
+// The Rules page: five short "story" cards, one per screen (approved design "Whist - Rules page").
+
+const Fan = () => (
+    <div className={'fan'} aria-hidden>
+        {['A♠', 'K♥', 'Q♣', 'J♦', '10♠'].map((c, i) => (
+            <div key={c} className={`pcard ${i % 2 ? 'red' : ''}`} style={{'--i': i - 2, animationDelay: `${i * .12}s`} as React.CSSProperties}>{c}</div>
+        ))}
+    </div>
+)
+
+const Chart = () => {
+    const peak = chartPeak()
+    return (
+        <div className={'pyr'} role={'img'} aria-label={TEXT.chartLabel(peak)}>
+            {chartRounds().map((cards, i) => (
+                <i key={i} className={cards === peak ? 'peak' : ''}
+                   style={{'--i': i, height: `${cards / peak * 100}%`} as React.CSSProperties}/>
+            ))}
+        </div>
+    )
+}
+
+const Calls = () => {
+    const {before, blocked} = calls()
+    const rows = [...before.map(String), TEXT.notThis(blocked as number)]
+    return (
+        <div className={'calls'} aria-hidden>
+            {['K', 'M', 'E', 'N'].map((who, i) => (
+                <div key={who} className={'line'}>
+                    <span className={'av'}>{who}</span>
+                    <span className={`bubble ${i === rows.length - 1 ? 'lock' : ''}`} style={{animationDelay: `${i * .45}s`}}>{rows[i]}</span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+const THROWN: [string, string, string, number][] = [
+    ['10♣', '', 'translateX(-140px)', -30], ['K♣', '', 'translateY(-120px)', -8],
+    ['A♣', '', 'translateX(140px)', 12], [`2${TRUMP_SUIT}`, 'red win', 'translateY(120px)', 28],
+]
+const Trick = () => (
+    <div className={'trick'} aria-hidden>
+        {THROWN.map(([v, c, from, r], i) => (
+            <div key={v} className={`pcard ${c}`}
+                 style={{'--from': from, translate: `${(i - 1.5) * 46}px 0`, rotate: `${r}deg`, animationDelay: `${i * .35}s`} as React.CSSProperties}>{v}</div>
+        ))}
+    </div>
+)
+
+const Points = () => (
+    <div className={'line scoring'}>
+        {EXAMPLES.map((e, i) => (
+            <div key={i}>
+                <div className={`points ${e.called === e.took ? '' : 'miss'}`} style={{animationDelay: `${i * .5}s`}}>+{e.points}</div>
+                <p className={'muted'}>{TEXT.called(e.called, e.took)}</p>
+            </div>
+        ))}
+    </div>
+)
+
+const ART = [Fan, Chart, Calls, Trick, Points]
 
 export const Rules = () => {
-    const {t} = useT()
+    const [at, setAt] = useState(0)
+    const last = TEXT.steps.length - 1
+    const {title, body} = TEXT.steps[at]
+    const Art = ART[at]
     return (
-        <Box className={'pageSection'}>
-            <Flex align={'center'} justify={'center'} position={'relative'} px={'44px'}>
-                <Heading textAlign={'center'}>{t('rulesPage.0')}</Heading>
-                <SettingsMenu className={'smEnd'}/>
-            </Flex>
-            <Stack spacing={4} maxW={'4xl'} mx={'auto'}>
-            <Text>{t('rulesPage.1')}</Text>
-            <Heading size={'md'}>{t('rulesPage.2')}</Heading>
-            <Text>{t('rulesPage.3')}</Text>
-            <Text>{t('rulesPage.4')}</Text>
-            <Text>{t('rulesPage.5')}</Text>
-            <Heading size={'md'}>{t('rulesPage.6')}</Heading>
-            <Text>{t('rulesPage.7')}</Text>
-            <Heading size={'sm'}>{t('rulesPage.8')}</Heading>
-            <Text>{t('rulesPage.9')}</Text>
-            <Heading size={'md'}>{t('rulesPage.10')}</Heading>
-            <Text>{t('rulesPage.11')}</Text>
-            <Text>{t('rulesPage.12')}</Text>
-            <Text>{t('rulesPage.13')}</Text>
-            <Heading size={'md'}>{t('rulesPage.14')}</Heading>
-            <Text>{t('rulesPage.15')}</Text>
-            <Text>{t('rulesPage.16')}</Text>
-            <Text>{t('rulesPage.17')}</Text>
-            <Text>{t('rulesPage.18')}</Text>
-            <Heading size={'md'}>{t('rulesPage.19')}</Heading>
-            <UnorderedList pl={4} spacing={2}>
-                <ListItem>{t('rulesPage.20')}</ListItem>
-                <ListItem>{t('rulesPage.21')}</ListItem>
-                <ListItem>{t('rulesPage.22')}</ListItem>
-                <ListItem>{t('rulesPage.23')}</ListItem>
-                <ListItem>{t('rulesPage.24')}</ListItem>
-            </UnorderedList>
-            </Stack>
-        </Box>
-
+        <main className={'rules'}>
+            <div className={'bars'} role={'progressbar'} aria-label={TEXT.progress(at + 1, TEXT.steps.length)}
+                 aria-valuemin={1} aria-valuemax={TEXT.steps.length} aria-valuenow={at + 1}
+                 aria-valuetext={TEXT.progress(at + 1, TEXT.steps.length)}>
+                {TEXT.steps.map((_, i) => <b key={i} className={i <= at ? 'on' : ''}/>)}
+            </div>
+            <section className={'slide'} key={at} aria-live={'polite'}>
+                <Art/>
+                <h2>{title}</h2>
+                <p>{body}</p>
+            </section>
+            <div className={'nav'}>
+                <button className={'ghost'} onClick={() => setAt(at - 1)} disabled={at === 0}>{TEXT.back}</button>
+                {at < last
+                    ? <button className={'go'} onClick={() => setAt(at + 1)}>{TEXT.next}</button>
+                    : <Link className={'go'} to={'/setup'}>{TEXT.start}</Link>}
+            </div>
+        </main>
     )
 }
