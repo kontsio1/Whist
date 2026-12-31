@@ -90,6 +90,7 @@ export const GameSetup = () => {
         handle.addEventListener('pointercancel', onCancel)
     }
 
+    const ownGame = useRef(false) // set when only the dealer failed: the saved game is the one this screen just made
     const begin = async () => {
         setStarting(true)
         setFailed('')
@@ -99,13 +100,15 @@ export const GameSetup = () => {
             navigate('/game')
         } catch (e) {
             console.error(e)
-            setFailed((e as { stage?: string })?.stage === DEALER_NOT_SET ? DEALER_FAILED : START_FAILED)
+            const dealerOnly = (e as { stage?: string })?.stage === DEALER_NOT_SET
+            ownGame.current = dealerOnly
+            setFailed(dealerOnly ? DEALER_FAILED : START_FAILED)
             setStarting(false)
         }
     }
     const onStart = async () => {
         if (!canStart(seating) || starting) return
-        if (!confirmed) { // opened by a link, not from Home: look whether a game would be lost
+        if (!confirmed && !ownGame.current) { // opened by a link, not from Home: look whether a game would be lost
             setStarting(true)
             setFailed('')
             let saved: SavedGame | null

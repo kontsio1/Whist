@@ -148,6 +148,20 @@ test('a first dealer that could not be set is said plainly, and the list stays',
     expect(seats()).toEqual(['Ann', 'Ben'])
 })
 
+test('after only the dealer failed, Start again does not ask about the game this screen just made', async () => {
+    mockSaved.mockResolvedValue(null)
+    mockStart.mockRejectedValueOnce(Object.assign(new Error('down'), {stage: 'dealer'})).mockResolvedValue(undefined)
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderSetup() // opened directly, so the first Start looks for a saved game
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    await screen.findByText(/first dealer could not be set/)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    await waitFor(() => expect(mockStart).toHaveBeenCalledTimes(2))
+    expect(mockSaved).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+})
+
 test('dragging a row by its handle moves it to the seat it is dropped on', () => {
     renderSetup()
     ;['Ann', 'Ben', 'Cat'].forEach(addName)
