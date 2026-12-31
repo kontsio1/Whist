@@ -154,13 +154,6 @@
 .apBadge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 6px; vertical-align: 1px; }
 .apBadge.hit { background: #c6f6d5; color: var(--ap-green); } .apBadge.miss { background: #edf2f7; color: var(--ap-muted); }
 .apRank { font-family: var(--ap-head); width: 22px; color: var(--ap-muted); font-weight: 700; }
-.apCrown { text-align: center; font-size: 44px; margin-top: 4px; animation: apPop .6s var(--ap-ease); }
-.apPodium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 210px; margin: 10px 0 14px; flex: 0 0 210px; }
-.apPodium .apAvatar { box-shadow: 0 0 0 3px #fff; }
-.apPodium > div { width: 92px; border-radius: 14px 14px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding-top: 10px; font-weight: 700; transform-origin: bottom; animation: apRise .8s var(--ap-ease) both; min-width: 0; }
-.apPodium > div b { font-family: var(--ap-head); font-size: 22px; }
-.apPodium > div small { font-size: 12px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@keyframes apRise { from { transform: scaleY(.1); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* short phones (iPhone SE class): tighten up so a whole step fits without scrolling */
 @media (max-height: 745px) {
@@ -181,8 +174,6 @@
   .apBigNum.small { font-size: 44px; }
   .apPulse { width: 120px; height: 120px; flex-basis: 120px; margin-top: 10px; }
   .apPulse div { width: 80px; height: 80px; }
-  .apPodium { height: 150px; flex-basis: 150px; }
-  .apCrown { font-size: 34px; }
 }
 
 /* landscape phones: very little height, so the rail goes and the buttons shrink to the 44px minimum */
@@ -190,7 +181,7 @@
   .apRail, .apRailLabel { display: none; }
   .apTop { padding-top: 4px; }
   .apView { padding: 4px 16px; }
-  .apBigCards, .apPulse, .apCrown, .apWho .apAvatar { display: none; }
+  .apBigCards, .apPulse, .apWho .apAvatar { display: none; }
   .apBigNum { margin-top: 8px; font-size: 48px; }
   .apGrid { max-width: 440px; margin-top: 8px; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)) !important; gap: 6px; }
   .apNum { max-width: 52px; font-size: 20px; }
@@ -223,4 +214,3 @@
 .apCtaLabel .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .apCtaLabel .rest { white-space: nowrap; flex: 0 0 auto; }
 .apCallCard span { flex: 1; }
-.apPodium > div b, .apPodium > div small { color: inherit; } /* the bars set the text colour; keep it for the score and name */

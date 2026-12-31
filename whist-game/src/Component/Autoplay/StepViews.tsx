@@ -1,6 +1,5 @@
-import {Link} from "react-router-dom";
 import {
-    callOf, cardsIn, dealerIn, GameData, orderOf, Position, ranking, roundPoints, scoreRound, totalCalled, totalsAfter
+    callOf, cardsIn, dealerIn, GameData, orderOf, Position, ranking, roundPoints, totalCalled, totalsAfter
 } from "./autoplayFlow";
 import {Avatar, plural} from "./parts";
 import {useCountUp} from "./useCountUp";
@@ -131,48 +130,3 @@ export const RecapView = ({data, pos}: {data: GameData, pos: Position}) => {
         </>
     )
 }
-
-export const EndView = ({data}: {data: GameData}) => {
-    const totals = totalsAfter(data, Number.MAX_SAFE_INTEGER)
-    const order = ranking(totals)
-    const winners = order.filter((p) => totals[p] === totals[order[0]])
-    const rounds = data.scores.reduce((most, row) => Math.max(most, scoreRound(row)), 0)
-    const podium = [order[1], order[0], order[2]].filter((p) => p !== undefined)
-    const height = (player: number) => player === order[0] ? 100 : player === order[1] ? 80 : 68
-    return (
-        <>
-            <div className="apCrown" aria-hidden="true">&#128081;</div>
-            <div className="apWho" style={{marginTop: 0}}>
-                <h2>{winners.map((p) => data.playerNames[p]).join(' & ')} {winners.length > 1 ? 'tie' : 'wins'}</h2>
-                <p>{totals[order[0]] ?? 0} points after {plural(rounds, 'round')}</p>
-            </div>
-            <div className="apPodium">
-                {podium.map((player) => (
-                    <div key={player} className={`p${player % 4}`}
-                         style={{height: `${height(player)}%`, animationDelay: `${player === order[0] ? 0 : player === order[1] ? 0.15 : 0.3}s`}}>
-                        <Avatar name={data.playerNames[player]} player={player} small/>
-                        <b>{totals[player]}</b><small>{data.playerNames[player]}</small>
-                    </div>
-                ))}
-            </div>
-            <div className="apTable">
-                {order.slice(3).map((player, k) => (
-                    <div key={player} className="apRow">
-                        <span className="apRank">{k + 4}</span>
-                        <Avatar name={data.playerNames[player]} player={player} small/>
-                        <div className="nm">{data.playerNames[player]}</div>
-                        <div className="pt"><b>{totals[player]}</b></div>
-                    </div>
-                ))}
-            </div>
-        </>
-    )
-}
-
-export const EndActions = ({onPlayAgain}: {onPlayAgain: () => void}) => (
-    <>
-        <Link className="apCta" to="/stats">See the statistics <span className="arrow">&rarr;</span></Link>
-        <Link className="apCta secondary" to="/game">View the table</Link>
-        <Link className="apCta secondary" to="/setup" onClick={onPlayAgain}>Play again</Link>
-    </>
-)

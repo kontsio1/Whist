@@ -1,13 +1,15 @@
 import {ReactNode, useEffect, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {useToast} from "@chakra-ui/react";
-import {ONE_TAP_ENTRY, SHOW_RECAP} from "./autoplayConfig";
+import {ONE_TAP_ENTRY, SAVED_POSITION_KEY, SHOW_RECAP} from "./autoplayConfig";
 import {
-    canAdvance, cardsIn, dealerIn, entryState, lastRound, next, orderOf, Position, scoreRound, previous, rankOf, startPosition,
+    canAdvance, cardsIn, dealerIn, entryState, lastRound, next, orderOf, Position, previous, rankOf, startPosition,
     stepIndex, stepsOf
 } from "./autoplayFlow";
 import {NumbersView} from "./NumbersView";
-import {DealView, EndActions, EndView, PlayView, RecapView} from "./StepViews";
+import {DealView, PlayView, RecapView} from "./StepViews";
+import {WinnerScreen} from "../EndGameScreen/WinnerScreen";
+import {winnerResult} from "../EndGameScreen/winnerResult";
 import {Icon, plural} from "./parts";
 import {useAutoplayGame} from "./useAutoplayGame";
 import {useStageGestures} from "./useStageGestures";
@@ -15,7 +17,7 @@ import {useWindowWidth} from "./useWindowWidth";
 import "./Autoplay.css";
 
 // Where you were, so the table and back lands on the same step. It is only used if the game has got that far.
-const SAVED = 'whist.autoplay.position'
+const SAVED = SAVED_POSITION_KEY
 const readSaved = (): Position | undefined => {
     try {
         return JSON.parse(sessionStorage.getItem(SAVED) ?? 'null') ?? undefined
@@ -60,6 +62,14 @@ export const AutoplayScreen = () => {
         const timer = setTimeout(reload, 1000)
         return () => clearTimeout(timer)
     }, [waitsForScores, reload])
+
+    // keep looking until the scores of the last round are in, so the winner screen never shows zeros
+    const endScoresPending = pos?.kind === 'end' && !!data && winnerResult(data).scoresPending
+    useEffect(() => {
+        if (!endScoresPending) return
+        const timer = setInterval(reload, 800)
+        return () => clearInterval(timer)
+    }, [endScoresPending, reload])
 
     latest.current = {data, pos, dealerPicked}
     useEffect(() => () => clearTimeout(oneTapTimer.current), [])
@@ -159,13 +169,25 @@ export const AutoplayScreen = () => {
         )
     }
 
+    if (pos.kind === 'end') {
+        if (endScoresPending) return <div className="autoplay apCentered"><p>Adding up the scores…</p></div>
+        // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
+        return <WinnerScreen data={data} onNewPlayers={() => sessionStorage.removeItem(SAVED)}
+                             onRematched={async () => {
+                                 const start: Position = {round: 1, kind: 'deal', player: 0}
+                                 sessionStorage.setItem(SAVED, JSON.stringify(start))
+                                 await reload()
+                                 setDirection('fade')
+                                 setPos(start)
+                                 setDealerPicked(true)
+                             }}/>
+    }
+
     const steps = stepsOf(players)
     // the rail only takes taps when every segment is at least 44px wide; on a phone the back arrow and swipe do the job
     const railTappable = (Math.min(width, 700) - 36 - 4 * (steps.length + 3)) / steps.length >= 44
     const index = stepIndex(pos, players)
     const dealer = dealerIn(data, pos.round)
-    const isEnd = pos.kind === 'end'
-    const roundsPlayed = data.scores.reduce((most, row) => Math.max(most, scoreRound(row)), 0)
     const isLastRound = pos.round >= lastRound(data)
     const name = entry ? data.playerNames[entry.player] : ''
 
@@ -202,20 +224,18 @@ export const AutoplayScreen = () => {
     return (
         <div className="autoplay" {...gestures}>
             <div className="apTop">
-                <button className="apIcon" aria-label="Back one step" disabled={isEnd || !previous(pos, data) || saving} onClick={goBack}>
+                <button className="apIcon" aria-label="Back one step" disabled={!previous(pos, data) || saving} onClick={goBack}>
                     <Icon name="back"/>
                 </button>
                 <div className="apTitle">
-                    {isEnd ? <><b>Game over</b><span>{plural(roundsPlayed, 'round')} played</span></>
-                        : <><b>Round {pos.round} of {lastRound(data) || '?'}</b>
-                            <span>{cardsIn(data, pos.round)} {cardsIn(data, pos.round) === 1 ? 'card' : 'cards'} each{dealer ? ` · ${data.playerNames[dealer - 1]} deals` : ''}</span></>}
+                    <b>Round {pos.round} of {lastRound(data) || '?'}</b>
+                    <span>{cardsIn(data, pos.round)} {cardsIn(data, pos.round) === 1 ? 'card' : 'cards'} each{dealer ? ` · ${data.playerNames[dealer - 1]} deals` : ''}</span>
                 </div>
-                <Link className="apIcon" to="/game" aria-label="Open the table view" style={isEnd ? {visibility: 'hidden'} : undefined}>
+                <Link className="apIcon" to="/game" aria-label="Open the table view">
                     <Icon name="table"/>
                 </Link>
             </div>
-            {!isEnd && (
-                <>
+            <>
                     <div className={`apRail${railTappable ? '' : ' flat'}`}>
                         {steps.map((s, i) => (
                             <span key={i} style={{display: 'contents'}}>
@@ -229,27 +249,21 @@ export const AutoplayScreen = () => {
                         ))}
                     </div>
                     <div className="apRailLabel"><span>{stepLabel(pos)}</span><span>step {index + 1} of {steps.length}</span></div>
-                </>
-            )}
+            </>
             <div className="apViewWrap">
-                <div key={stepKey} ref={stage} tabIndex={-1} role="region" aria-label={`${stepLabel(pos) || 'Game over'}, round ${pos.round}`}
+                <div key={stepKey} ref={stage} tabIndex={-1} role="region" aria-label={`${stepLabel(pos)}, round ${pos.round}`}
                      className={`apView in-${direction}`}>
                     {pos.kind === 'deal' && <DealView data={data} pos={pos} dealerPicked={dealerPicked} onPickDealer={pickDealer}/>}
                     {entry && <NumbersView data={data} pos={pos} entry={entry} shown={pending ?? entry.value} onPick={pick} busy={saving}/>}
                     {pos.kind === 'play' && <PlayView data={data} pos={pos}/>}
                     {pos.kind === 'recap' && <RecapView data={data} pos={pos}/>}
-                    {isEnd && <EndView data={data}/>}
                 </div>
             </div>
             <div className="apBottom">
-                {isEnd ? <EndActions onPlayAgain={() => sessionStorage.removeItem(SAVED)}/> : (
-                    <>
-                        <button className="apCta" disabled={cta.disabled} onClick={cta.onClick}>
-                            <span className="apCtaLabel">{cta.label}</span> <span className="arrow">&rarr;</span>
-                        </button>
-                        {cta.extra}
-                    </>
-                )}
+                <button className="apCta" disabled={cta.disabled} onClick={cta.onClick}>
+                    <span className="apCtaLabel">{cta.label}</span> <span className="arrow">&rarr;</span>
+                </button>
+                {cta.extra}
             </div>
         </div>
     )
