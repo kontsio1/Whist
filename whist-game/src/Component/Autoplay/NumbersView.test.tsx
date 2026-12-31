@@ -4,7 +4,7 @@ import {NumbersView} from "./NumbersView";
 
 // two cards, Cy and Ann called 1 and 0, so Bob (the dealer, last to call) may not call 1
 const data: GameData = {
-    playerNames: ['Ann', 'Bob', 'Cy'],
+    gameId: 1, playerIds: [1, 2, 3], playerNames: ['Ann', 'Bob', 'Cy'],
     dealers: [{roundno: 1, cards: 1, dealerplayer: '1'}, {roundno: 2, cards: 2, dealerplayer: '2'}],
     calls: [{roundno: 2, player3: 1, player1: 0}],
     tricks: [{roundno: 2, player3: 2}],

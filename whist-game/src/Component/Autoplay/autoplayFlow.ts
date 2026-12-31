@@ -17,6 +17,8 @@ export interface Position {
 }
 
 export interface GameData {
+    gameId: number
+    playerIds: number[] // the server's player ids, in seat order
     playerNames: string[]
     dealers: dealerGetRequest[]
     calls: callsGetRequest[]

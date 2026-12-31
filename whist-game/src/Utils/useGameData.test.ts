@@ -19,9 +19,9 @@ const serve = (calls: Record<string, number>, tricks: Record<string, number>) =>
 }))
 
 const load = async () => {
-    const hook = renderHook(() => useGameData(7))
-    await waitFor(() => expect(hook.result.current.loading).toBe(false))
-    return hook
+    const view = renderHook(() => useGameData(7))
+    await waitFor(() => expect(view.result.current.loading).toBe(false))
+    return view
 }
 
 beforeEach(() => {
@@ -75,14 +75,14 @@ test('the last empty trick cell is forced, but a filled one can be corrected', a
 
 test('a game that does not exist is reported, not left loading', async () => {
     mockApi.get.mockRejectedValue({response: {status: 404}})
-    const hook = renderHook(() => useGameData(7))
-    await waitFor(() => expect(hook.result.current.loading).toBe(false))
-    expect(hook.result.current.problem).toBe('missing')
+    const view = renderHook(() => useGameData(7))
+    await waitFor(() => expect(view.result.current.loading).toBe(false))
+    expect(view.result.current.problem).toBe('missing')
 })
 
 test('a server that cannot be reached is reported as such', async () => {
     mockApi.get.mockRejectedValue(new Error('Network Error'))
-    const hook = renderHook(() => useGameData(7))
-    await waitFor(() => expect(hook.result.current.loading).toBe(false))
-    expect(hook.result.current.problem).toBe('unreachable')
+    const view = renderHook(() => useGameData(7))
+    await waitFor(() => expect(view.result.current.loading).toBe(false))
+    expect(view.result.current.problem).toBe('unreachable')
 })

@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {Link, useNavigate} from "react-router-dom";
-import {SAVED_POSITION_KEY} from "../Autoplay/autoplayConfig";
+import {useGameId} from "../../Utils/useGameId";
 import {useAutoplayGame} from "../Autoplay/useAutoplayGame";
 import {WinnerScreen} from "./WinnerScreen";
 import {winnerResult} from "./winnerResult";
@@ -11,7 +11,8 @@ const Centered = ({children}: {children: React.ReactNode}) => <main className="w
 
 // The end-of-game screen for a game played on the table. (Autoplay shows the same WinnerScreen itself.)
 export const EndGame = () => {
-    const {data, error, reload} = useAutoplayGame()
+    const gameId = useGameId()
+    const {data, error, missing, reload} = useAutoplayGame(gameId)
     const navigate = useNavigate()
     // the table's End Game button can be pressed mid-game: then the player chooses to end it here or go back
     const [endAnyway, setEndAnyway] = useState(false)
@@ -29,9 +30,9 @@ export const EndGame = () => {
     if ((error && !data) || (waiting && timedOut)) {
         return (
             <Centered>
-                <p>{waiting && timedOut ? 'The scores did not come through.' : 'Could not reach the game.'}</p>
-                <button type="button" className="wnBtn pri" onClick={() => { retry(); reload() }}>Try again</button>
-                <Link className="wnBtn sec" to="/game">Back to the table</Link>
+                <p>{waiting && timedOut ? 'The scores did not come through.' : missing ? 'That game was not found.' : 'Could not reach the game.'}</p>
+                {!missing && <button type="button" className="wnBtn pri" onClick={() => { retry(); reload() }}>Try again</button>}
+                <Link className="wnBtn sec" to={missing ? '/' : `/game/${gameId}`}>{missing ? 'Home' : 'Back to the table'}</Link>
             </Centered>
         )
     }
@@ -50,11 +51,10 @@ export const EndGame = () => {
             <Centered>
                 <p><b>The game is not finished yet.</b></p>
                 <p>{result.rounds} of {result.totalRounds || '?'} rounds played.</p>
-                <Link className="wnBtn pri" to="/game">Back to the table</Link>
+                <Link className="wnBtn pri" to={`/game/${gameId}`}>Back to the table</Link>
                 {result.rounds > 0 && <button type="button" className="wnBtn sec" onClick={() => setEndAnyway(true)}>End the game here</button>}
             </Centered>
         )
     }
-    return <WinnerScreen data={data} onRematched={() => navigate('/game', {state: {dealerChosen: true}})}
-                         onNewPlayers={() => sessionStorage.removeItem(SAVED_POSITION_KEY)}/>
+    return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/game/${newGameId}`)}/>
 }

@@ -165,12 +165,12 @@ export const GameScreen = () => {
             <div className='gsBar'>
                 <Link to='/setup' className='gsIb' aria-label='go back'><Icon d='M15 5l-7 7 7 7'/></Link>
                 <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
-                <Link to='/autoplay' className='gsIb' aria-label='autoplay'><Icon d='M7 4l13 8-13 8z'/></Link>
+                <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label='autoplay'><Icon d='M7 4l13 8-13 8z'/></Link>
                 <button className='gsIb' aria-label='undo last correction' title='Undo the last correction'
                         disabled={corrections.length === 0 || saving} onClick={undo}>
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
-                <Link to='/endGame' className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
+                <Link to={`/endGame/${gameId}`} className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
             </div>
             <div className={`gsSave${saveFailed ? ' bad' : ''}`} role='status'>
                 {saveFailed

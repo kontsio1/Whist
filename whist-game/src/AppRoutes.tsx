@@ -1,4 +1,5 @@
-import {Route, Routes} from "react-router-dom";
+import React from "react";
+import {Route, Routes, useParams} from "react-router-dom";
 import {PageNotFound} from "./Utils/PageNotFound";
 import {Home} from "./Component/Home";
 import {Rules} from "./Component/Rules";
@@ -9,6 +10,9 @@ import {AutoplayScreen} from "./Component/Autoplay/AutoplayScreen";
 import {EndGame} from "./Component/EndGameScreen/EndGame";
 import {GoToLatestGame} from "./Component/GoToLatestGame";
 
+/** Opens a screen afresh when the game in the address changes (a rematch goes from one game to the next). */
+const PerGame = ({children}: { children: React.ReactNode }) => <React.Fragment key={useParams().gameId}>{children}</React.Fragment>
+
 export const AppRoutes =(props: any)=>{
     return (
         <Routes>
@@ -17,9 +21,11 @@ export const AppRoutes =(props: any)=>{
             <Route path="/rules" element={<Rules/>} />
             <Route path="/setup" element={<GameSetup/>} />
             <Route path="/game" element={<GoToLatestGame screen="game"/>} />
-            <Route path="/game/:gameId" element={<GameScreen/>} />
-            <Route path="/autoplay" element={<AutoplayScreen/>} />
-            <Route path="/endGame" element={<EndGame/>} />
+            <Route path="/game/:gameId" element={<PerGame><GameScreen/></PerGame>} />
+            <Route path="/autoplay" element={<GoToLatestGame screen="autoplay"/>} />
+            <Route path="/autoplay/:gameId" element={<PerGame><AutoplayScreen/></PerGame>} />
+            <Route path="/endGame" element={<GoToLatestGame screen="endGame"/>} />
+            <Route path="/endGame/:gameId" element={<PerGame><EndGame/></PerGame>} />
             <Route path="/stats/:player?" element={<Stats/>} />
         </Routes>
     )

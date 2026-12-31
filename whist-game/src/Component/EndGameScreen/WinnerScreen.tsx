@@ -34,12 +34,11 @@ const Confetti = () => {
 
 interface Props {
     data: GameData
-    // where Rematch leads on once the new game is ready, and any tidying that has to happen first
-    onRematched: () => void | Promise<void>
-    onNewPlayers?: () => void
+    // where Rematch leads on once the new game (its id) is ready
+    onRematched: (newGameId: number) => void | Promise<void>
 }
 
-export const WinnerScreen = ({data, onRematched, onNewPlayers}: Props) => {
+export const WinnerScreen = ({data, onRematched}: Props) => {
     const reduce = useReducedMotion()
     const result = useMemo(() => winnerResult(data), [data])
     const {rematch, busy, failed} = useRematch(data, onRematched)
@@ -51,18 +50,6 @@ export const WinnerScreen = ({data, onRematched, onNewPlayers}: Props) => {
     const others = standings.slice(3)
     const draw = tied && winners.length === standings.length
     const lead = tied ? `tied on ${plural(winners[0].total, 'point')}` : `by ${plural(margin, 'point')}`
-    // Rematch wipes the finished game (and its statistics), so the first tap only asks
-    const [sure, setSure] = useState(false)
-    useEffect(() => {
-        if (!sure) return
-        const timer = setTimeout(() => setSure(false), 5000)
-        return () => clearTimeout(timer)
-    }, [sure])
-    const onRematch = () => {
-        if (!sure) return setSure(true)
-        setSure(false)
-        rematch()
-    }
     const names = winners.map((w) => w.name)
     return (
         <main className="winner" aria-label="Game over">
@@ -106,14 +93,14 @@ export const WinnerScreen = ({data, onRematched, onNewPlayers}: Props) => {
             </div>
             <div className="wnFoot">
                 {failed && <p className="wnErr" role="alert">Could not start the rematch. Check the connection and try again.</p>}
-                <button type="button" className="wnBtn pri" onClick={onRematch} disabled={busy}>
-                    {busy ? 'Starting…' : sure ? 'Tap again: this clears the scoresheet' : 'Rematch, same players'}
+                <button type="button" className="wnBtn pri" onClick={rematch} disabled={busy}>
+                    {busy ? 'Starting…' : 'Rematch, same players'}
                 </button>
                 <div className="wnDuo">
-                    <Link className="wnBtn sec" to="/setup" onClick={onNewPlayers}>New players</Link>
+                    <Link className="wnBtn sec" to="/setup">New players</Link>
                     <Link className="wnBtn alt" to="/stats">Statistics</Link>
                 </div>
-                <Link className="wnBtn plain" to="/game">See the scoresheet</Link>
+                <Link className="wnBtn plain" to={`/game/${data.gameId}`}>See the scoresheet</Link>
             </div>
         </main>
     )

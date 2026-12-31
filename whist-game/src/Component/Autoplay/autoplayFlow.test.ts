@@ -9,7 +9,7 @@ const dealers = (cards: number[]) => cards.map((c, i) => ({roundno: i + 1, cards
 
 // three players, three rounds of 1, 2 and 1 cards
 const game = (over: Partial<GameData> = {}): GameData => ({
-    playerNames: ['Ann', 'Bob', 'Cy'],
+    gameId: 1, playerIds: [1, 2, 3], playerNames: ['Ann', 'Bob', 'Cy'],
     dealers: dealers([1, 2, 1]),
     calls: [],
     tricks: [],

@@ -1,41 +1,31 @@
 import {useCallback, useEffect, useRef, useState} from "react";
-import api from "../../api";
 import {GameData} from "./autoplayFlow";
+import {loadGameRows, saveEntry} from "../../Utils/gamesApi";
+import {problemOf} from "../../Utils/useGameId";
 
-// a server that does not answer must not freeze the screen
-const REQUEST = {timeout: 10000}
-// no game yet: the server answers 404 until players have been added
-const noRows = (e: any) => {
-    if (e?.response?.status === 404) return {data: []}
-    throw e
-}
-
-// Reads and writes the same server endpoints as the table, and keeps nothing of its own:
+// Reads and writes the game on the history server, by game id, and keeps nothing of its own:
 // every write is followed by a read, so the table and autoplay always show the same game.
-export const useAutoplayGame = () => {
+export const useAutoplayGame = (gameId: number | null) => {
     const [data, setData] = useState<GameData>()
-    const [error, setError] = useState<boolean>(false)
+    const [error, setError] = useState<boolean>(gameId === null)
+    const [missing, setMissing] = useState<boolean>(gameId === null)
 
     const reload = useCallback(async () => {
+        if (gameId === null) return
         try {
-            const [users, calls, tricks, scoreRows] = await Promise.all([
-                api.get("/users", REQUEST).catch(noRows), api.get("/calls", REQUEST), api.get("/tricks", REQUEST), api.get("/scores", REQUEST)
-            ])
-            // the dealer table only exists once the first dealer has been chosen
-            const dealers = await api.get("/dealer", REQUEST).then((r) => r.data, (e) => {
-                if (e?.response?.status === 404) return []
-                throw e
-            })
+            const rows = await loadGameRows(gameId)
             setData({
-                playerNames: users.data.map((u: {username: string}) => u.username),
-                dealers, calls: calls.data, tricks: tricks.data, scores: scoreRows.data
+                gameId: rows.gameId, playerIds: rows.playerIds, playerNames: rows.names,
+                dealers: rows.dealers, calls: rows.calls, tricks: rows.tricks, scores: rows.scores
             })
             setError(false)
+            setMissing(false)
         } catch (e) {
             console.error(e)
             setError(true)
+            setMissing(problemOf(e) === 'missing')
         }
-    }, [])
+    }, [gameId])
 
     useEffect(() => {
         reload()
@@ -44,17 +34,15 @@ export const useAutoplayGame = () => {
     // the server works the scores out a moment after a write, so look once more shortly afterwards
     const mounted = useRef(true)
     useEffect(() => () => { mounted.current = false }, [])
-    // posts as it is told: callers must already have passed the shared rule checks (checkCall / checkTrick in
+    // saves as it is told: callers must already have passed the shared rule checks (checkCall / checkTrick in
     // autoplayFlow), unlike the table's useGameData, which checks inside its own add* functions
-    const write = async (path: string, body: object) => {
-        await api.post(path, body, REQUEST)
+    const write = async (kind: 'call' | 'trick', round: number, player: number, value: number) => {
+        await saveEntry(gameId as number, kind, round, player + 1, value)
         await reload()
         setTimeout(() => mounted.current && reload(), 800)
     }
-    const setCall = (round: number, player: number, value: number) =>
-        write("/call", {roundNo: round, [`player${player + 1}`]: value})
-    const setTrick = (round: number, player: number, value: number) =>
-        write("/trick", {roundNo: round, [`player${player + 1}`]: value})
+    const setCall = (round: number, player: number, value: number) => write('call', round, player, value)
+    const setTrick = (round: number, player: number, value: number) => write('trick', round, player, value)
 
-    return {data, error, reload, setCall, setTrick}
+    return {data, error, missing, reload, setCall, setTrick}
 }

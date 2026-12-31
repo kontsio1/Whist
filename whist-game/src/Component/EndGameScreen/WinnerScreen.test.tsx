@@ -5,9 +5,11 @@ import api from "../../api";
 import {GameData} from "../Autoplay/autoplayFlow";
 import {WinnerScreen} from "./WinnerScreen";
 
-jest.mock("../../api", () => ({__esModule: true, default: {post: jest.fn(() => Promise.resolve({data: {}}))}}))
+jest.mock("../../api", () => ({__esModule: true, default: {post: jest.fn()}}))
 
 const game = (names: string[], totals: number[], firstDealer = 1): GameData => ({
+    gameId: 9,
+    playerIds: names.map((_, i) => 100 + i),
     playerNames: names,
     dealers: [{roundno: 1, cards: 1, dealerplayer: String(firstDealer)}],
     calls: [],
@@ -20,7 +22,10 @@ const show = (data: GameData, onRematched = jest.fn()) => {
     return onRematched
 }
 
-beforeEach(() => jest.clearAllMocks())
+beforeEach(() => {
+    jest.clearAllMocks()
+    ;(api.post as jest.Mock).mockResolvedValue({data: {id: 55}}) // POST /games answers with the new game
+})
 
 it('names the winner, the margin and the rounds, and lists the others', () => {
     show(game(['Ann', 'Ben', 'Cat', 'Dan', 'Eve'], [2, 12, 4, 10, 0]))
@@ -48,28 +53,26 @@ it('goes where the buttons say', () => {
     show(game(['Ann', 'Ben'], [4, 12]))
     expect(screen.getByRole('link', {name: 'New players'})).toHaveAttribute('href', '/setup')
     expect(screen.getByRole('link', {name: 'Statistics'})).toHaveAttribute('href', '/stats')
-    expect(screen.getByRole('link', {name: 'See the scoresheet'})).toHaveAttribute('href', '/game')
+    expect(screen.getByRole('link', {name: 'See the scoresheet'})).toHaveAttribute('href', '/game/9')
 })
 
 it('starts a rematch with the same players and the dealer one seat on', async () => {
     const done = show(game(['Ann', 'Ben', 'Cat'], [4, 12, 2], 3))
     await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
-    await userEvent.click(screen.getByRole('button', {name: /Tap again/}))
-    await waitFor(() => expect(done).toHaveBeenCalled())
-    expect(api.post).toHaveBeenNthCalledWith(1, '/users', [{username: 'Ann'}, {username: 'Ben'}, {username: 'Cat'}], expect.anything())
-    expect(api.post).toHaveBeenNthCalledWith(2, '/dealer', {firstToDeal: 1}, expect.anything())
+    await waitFor(() => expect(done).toHaveBeenCalledWith(55))
+    expect(api.post).toHaveBeenCalledTimes(1)
+    expect(api.post).toHaveBeenCalledWith('/games', {players: [100, 101, 102], firstToDeal: 1}, expect.anything())
 })
 
-it('says so when the rematch fails, and tries again without moving the dealer on twice', async () => {
+it('says so when the rematch fails, and tries again with the same dealer', async () => {
     ;(api.post as jest.Mock).mockRejectedValueOnce(new Error('down'))
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
-    show(game(['Ann', 'Ben', 'Cat'], [4, 12, 2], 1))
+    const done = show(game(['Ann', 'Ben', 'Cat'], [4, 12, 2], 1))
     await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
-    await userEvent.click(screen.getByRole('button', {name: /Tap again/}))
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not start the rematch')
     await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
-    await userEvent.click(screen.getByRole('button', {name: /Tap again/}))
-    await waitFor(() => expect(api.post).toHaveBeenLastCalledWith('/dealer', {firstToDeal: 2}, expect.anything()))
+    await waitFor(() => expect(done).toHaveBeenCalledWith(55))
+    expect(api.post).toHaveBeenLastCalledWith('/games', {players: [100, 101, 102], firstToDeal: 2}, expect.anything())
 })
 
 it('keeps players level for first side by side, in table order', () => {
@@ -102,9 +105,3 @@ it('says it is a draw when everyone is level, with a crown for each', () => {
     expect(screen.getByText('tied on 8 points · 1 round')).toBeInTheDocument()
 })
 
-it('does not wipe the game on the first tap of Rematch', async () => {
-    show(game(['Ann', 'Ben'], [4, 12]))
-    await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
-    expect(api.post).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', {name: /Tap again/})).toBeInTheDocument()
-})

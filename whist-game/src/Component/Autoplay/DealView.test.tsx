@@ -4,7 +4,7 @@ import {GameData, Position} from "./autoplayFlow";
 import {DealView} from "./StepViews";
 
 const data: GameData = {
-    playerNames: ['Uma', 'Vic', 'Wes'],
+    gameId: 1, playerIds: [1, 2, 3], playerNames: ['Uma', 'Vic', 'Wes'],
     dealers: [{roundno: 1, cards: 1, dealerplayer: '2'}],
     calls: [], tricks: [], scores: []
 }

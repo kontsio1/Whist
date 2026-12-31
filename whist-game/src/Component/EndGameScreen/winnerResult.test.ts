@@ -6,7 +6,7 @@ const game = (names: string[], rounds: number[][], totalRounds = rounds.length, 
     const row = (roundno: number, values: number[]) =>
         ({roundno, ...Object.fromEntries(values.map((v, i) => [`player${i + 1}`, v]))})
     return {
-        playerNames: names,
+        gameId: 1, playerIds: names.map((_, i) => i + 1), playerNames: names,
         dealers: Array.from({length: totalRounds}, (_, i) => ({roundno: i + 1, cards: 1, dealerplayer: String(((firstDealer - 1 + i) % names.length) + 1)})),
         calls: [],
         tricks: rounds.map((points, i) => row(i + 1, points.map(() => 1))),

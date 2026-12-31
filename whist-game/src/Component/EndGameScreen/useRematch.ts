@@ -1,18 +1,14 @@
 import {useRef, useState} from "react";
-import api from "../../api";
 import {GameData} from "../Autoplay/autoplayFlow";
+import {createGame} from "../../Utils/gamesApi";
 import {rematchDealer} from "./winnerResult";
 
-const REQUEST = {timeout: 10000}
-
-// A rematch is the same players in a fresh game, with the first deal one seat on.
-// Both steps use the server calls the setup screen and the table already make: the players list
-// starts a clean game, then the first dealer is chosen.
-export const useRematch = (data: GameData | undefined, onDone: () => void | Promise<void>) => {
+// A rematch is the same players in a fresh game, with the first deal one seat on. It is one call: the server makes
+// the game from the same player ids, keeps the finished one in its history, and answers with the new game.
+export const useRematch = (data: GameData | undefined, onDone: (newGameId: number) => void | Promise<void>) => {
     const [busy, setBusy] = useState(false)
     const [failed, setFailed] = useState(false)
-    // worked out from the game that has just finished, and kept: if the second call fails the new game
-    // already exists, and trying again must not move the dealer on a second time
+    // worked out from the game that has just finished, and kept, so trying again asks for the same dealer
     const dealer = useRef<number>()
 
     const rematch = async () => {
@@ -21,9 +17,8 @@ export const useRematch = (data: GameData | undefined, onDone: () => void | Prom
         setBusy(true)
         setFailed(false)
         try {
-            await api.post("/users", data.playerNames.map((username) => ({username})), REQUEST)
-            await api.post("/dealer", {firstToDeal: dealer.current}, REQUEST)
-            await onDone()
+            const game = await createGame(data.playerIds, dealer.current)
+            await onDone(game.id)
         } catch (e) {
             console.error(e)
             setFailed(true)

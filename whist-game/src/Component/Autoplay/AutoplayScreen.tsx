@@ -1,7 +1,8 @@
 import {ReactNode, useEffect, useRef, useState} from "react";
-import {Link} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
+import {useGameId} from "../../Utils/useGameId";
 import {useToast} from "@chakra-ui/react";
-import {ONE_TAP_ENTRY, SAVED_POSITION_KEY, SHOW_RECAP} from "./autoplayConfig";
+import {ONE_TAP_ENTRY, savedPositionKey, SHOW_RECAP} from "./autoplayConfig";
 import {
     canAdvance, cardsIn, dealerIn, entryState, lastRound, next, orderOf, Position, previous, rankOf, startPosition,
     stepIndex, stepsOf
@@ -18,17 +19,19 @@ import {useWindowWidth} from "./useWindowWidth";
 import "./Autoplay.css";
 
 // Where you were, so the table and back lands on the same step. It is only used if the game has got that far.
-const SAVED = SAVED_POSITION_KEY
-const readSaved = (): Position | undefined => {
+const readSaved = (key: string): Position | undefined => {
     try {
-        return JSON.parse(sessionStorage.getItem(SAVED) ?? 'null') ?? undefined
+        return JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? undefined
     } catch {
         return undefined
     }
 }
 
 export const AutoplayScreen = () => {
-    const {data, error, reload, setCall, setTrick} = useAutoplayGame()
+    const gameId = useGameId()
+    const SAVED = savedPositionKey(gameId ?? 0)
+    const navigate = useNavigate()
+    const {data, error, missing, reload, setCall, setTrick} = useAutoplayGame(gameId)
     const [pos, setPos] = useState<Position>()
     const [direction, setDirection] = useState<'fwd' | 'back' | 'fade'>('fade')
     const [saving, setSaving] = useState(false)
@@ -43,15 +46,15 @@ export const AutoplayScreen = () => {
     useEffect(() => {
         if (!data || pos) return
         const start = startPosition(data)
-        const saved = readSaved()
+        const saved = readSaved(SAVED)
         const n = data.playerNames.length
         const usable = saved && saved.round >= 1 && rankOf(saved, n) <= rankOf(start, n)
         setPos(usable ? saved : start)
-    }, [data, pos])
+    }, [data, pos, SAVED])
 
     useEffect(() => {
         if (pos) sessionStorage.setItem(SAVED, JSON.stringify(pos))
-    }, [pos])
+    }, [pos, SAVED])
 
     // the server works out the scores a moment after the last trick: look again once it has
     const waitsForScores = pos?.kind === 'recap' || pos?.kind === 'end'
@@ -147,9 +150,9 @@ export const AutoplayScreen = () => {
     if (error && !data) {
         return (
             <div className="autoplay apCentered">
-                <p>Could not reach the game.</p>
-                <button className="apCta" onClick={reload}>Try again</button>
-                <Link className="apCta secondary" to="/game">Back to the table</Link>
+                <p>{missing ? 'That game was not found.' : 'Could not reach the game.'}</p>
+                {!missing && <button className="apCta" onClick={reload}>Try again</button>}
+                <Link className="apCta secondary" to={missing ? '/' : `/game/${gameId}`}>{missing ? 'Home' : 'Back to the table'}</Link>
             </div>
         )
     }
@@ -171,20 +174,14 @@ export const AutoplayScreen = () => {
                 <div className="autoplay apCentered">
                     <p>The scores did not come through.</p>
                     <button className="apCta" onClick={() => { retryScores(); reload() }}>Try again</button>
-                    <Link className="apCta secondary" to="/game">Open the table view</Link>
+                    <Link className="apCta secondary" to={`/game/${gameId}`}>Open the table view</Link>
                 </div>
             )
         }
         if (endScoresPending) return <div className="autoplay apCentered"><p>Adding up the scores…</p></div>
         // the same screen the table ends on; a rematch starts again from the first deal, dealer already chosen
-        return <WinnerScreen data={data} onNewPlayers={() => sessionStorage.removeItem(SAVED)}
-                             onRematched={async () => {
-                                 const start: Position = {round: 1, kind: 'deal', player: 0}
-                                 sessionStorage.setItem(SAVED, JSON.stringify(start))
-                                 await reload()
-                                 setDirection('fade')
-                                 setPos(start)
-                             }}/>
+        // a rematch is a new game with its own id: autoplay opens on it, at its first deal
+        return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/autoplay/${newGameId}`)}/>
     }
 
     const steps = stepsOf(players)
@@ -235,7 +232,7 @@ export const AutoplayScreen = () => {
                     <b>Round {pos.round} of {lastRound(data) || '?'}</b>
                     <span>{cardsIn(data, pos.round)} {cardsIn(data, pos.round) === 1 ? 'card' : 'cards'} each{dealer ? ` · ${data.playerNames[dealer - 1]} deals` : ''}</span>
                 </div>
-                <Link className="apIcon" to="/game" aria-label="Open the table view">
+                <Link className="apIcon" to={`/game/${gameId}`} aria-label="Open the table view">
                     <Icon name="table"/>
                 </Link>
             </div>
