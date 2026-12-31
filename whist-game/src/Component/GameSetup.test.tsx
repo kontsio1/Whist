@@ -117,6 +117,16 @@ test('a failed start keeps the list and says so', async () => {
     expect((screen.getByRole('button', {name: /^Start/}) as HTMLButtonElement).disabled).toBe(false)
 })
 
+test('opened directly, a server that cannot be asked about a saved game stops the start', async () => {
+    mockSaved.mockRejectedValue(new Error('down'))
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderSetup()
+    ;['Ann', 'Ben'].forEach(addName)
+    fireEvent.click(screen.getByRole('button', {name: /^Start/}))
+    expect(await screen.findByText(/Could not start the game/)).toBeTruthy()
+    expect(mockStart).not.toHaveBeenCalled()
+})
+
 test('opened directly with a saved game, Start asks first; keep leaves it alone, erase starts', async () => {
     mockSaved.mockResolvedValue(savedGame)
     renderSetup()

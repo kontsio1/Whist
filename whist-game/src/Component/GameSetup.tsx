@@ -95,7 +95,16 @@ export const GameSetup = () => {
         if (!canStart(seating) || starting) return
         if (!confirmed) { // opened by a link, not from Home: look whether a game would be lost
             setStarting(true)
-            const saved = await loadSavedGame().catch(() => null) // unreachable server: the start below reports it
+            setFailed('')
+            let saved: SavedGame | null
+            try {
+                saved = await loadSavedGame()
+            } catch (e) { // cannot tell whether a game would be lost, so do not start
+                console.error(e)
+                setFailed(START_FAILED)
+                setStarting(false)
+                return
+            }
             setStarting(false)
             if (saved) return setToReplace(saved)
         }
