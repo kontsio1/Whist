@@ -1,111 +1,155 @@
+import React, {useEffect, useRef, useState} from "react";
+import {useLocation, useNavigate} from "react-router-dom";
 import {
-    Avatar,
-    Badge,
-    Box, Button, Flex, SimpleGrid, Stack, Text,
-    useDisclosure, useToast
-} from "@chakra-ui/react";
-import {ArrowForwardIcon, PlusSquareIcon} from "@chakra-ui/icons";
-import {AddPlayerModal, PlayerCard} from "./AddPlayerModal";
-import React, {useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
-import {user} from "../Constants";
-import api from "../api";
+    addPlayer, canStart, clipName, dropSeat, MAX_NAME, MAX_PLAYERS, movePlayer, nameProblem, removePlayer, Seating,
+    setDealer, startLabel
+} from "../Utils/seating";
+import {getRecentPlayers, rememberPlayers} from "../Utils/recentPlayers";
+import {loadSavedGame, SavedGame} from "../Utils/savedGame";
+import {startGame} from "../Utils/startGame";
+import {ReplaceGameSheet} from "./ReplaceGameSheet";
+import {SeatAvatar} from "./screenParts";
+import "./screens.css";
+
+/** Router state Home sets when the player has already said "Erase it and start new", so setup does not ask again. */
+export const REPLACE_CONFIRMED = {replaceConfirmed: true}
+
+const START_FAILED = "Could not start the game. Check the connection and try again."
+const ROW_GAP = 6 // the space between two seat rows (matches the stylesheet)
 
 export const GameSetup = () => {
-    const {isOpen, onOpen, onClose} = useDisclosure()
-    const toast = useToast()
-    const [playerBoxes, setPlayerBoxes] = useState<PlayerCard[]>([])
-    const [disabled, setDisabled] = useState<boolean>(true)
-    const [newPlayer, setNewPlayer] = useState<PlayerCard>()
-    const [loading, setLoading] = useState<boolean>(false)
-    const navigate = useNavigate();
-    const convertStateToRequestBody = (playerCards : PlayerCard[]): user[] => {
-        return playerCards.map((card)=>{
-            return {
-                username: card.username
-            }
-        })
+    const navigate = useNavigate()
+    const confirmed = (useLocation().state as typeof REPLACE_CONFIRMED | null)?.replaceConfirmed === true
+    const [seating, setSeating] = useState<Seating>({names: [], dealer: 0})
+    const [text, setText] = useState('')
+    const [message, setMessage] = useState('')
+    const [recent, setRecent] = useState<string[]>([])
+    const [starting, setStarting] = useState(false)
+    const [failed, setFailed] = useState('')
+    const [toReplace, setToReplace] = useState<SavedGame | null>(null)
+    const [drag, setDrag] = useState<{ index: number, offset: number } | null>(null)
+    const inputRef = useRef<HTMLInputElement>(null)
+    const {names, dealer} = seating
+    const full = names.length >= MAX_PLAYERS
+
+    useEffect(() => {
+        let alive = true
+        getRecentPlayers().then(list => alive && setRecent(list))
+        return () => { alive = false }
+    }, [])
+
+    const add = (name: string): boolean => {
+        const problem = nameProblem(name, names)
+        setMessage(problem)
+        if (problem) return false
+        setSeating(addPlayer(seating, name))
+        return true
     }
-    const handleChange = (e: any)=>{
-        if(e.target.value){
-            setDisabled(false)
-            setNewPlayer(new PlayerCard(e.target.value))
+    const onType = (value: string) => {
+        const {text: clipped, cut} = clipName(value)
+        setText(clipped)
+        setMessage(cut ? `Names can be up to ${MAX_NAME} characters.` : '')
+    }
+    const onSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        if (add(text)) {
+            setText('')
+            inputRef.current?.focus({preventScroll: true})
         }
     }
-    const onCloseModal = () => {
-        onClose()
-        setNewPlayer(undefined)
-        setDisabled(true)
-    }
-    const addPlayer = () => {
-        onClose()
-        toast({
-            title: 'Player Added',
-            description: `${newPlayer?.username} has been added`,
-            status: 'success',
-            duration: 1000,
-            isClosable: true,
-        })
-        setDisabled(true)
-        setPlayerBoxes((currBoxesArr: PlayerCard[])=> {
-            const newBoxesArr = [...currBoxesArr]
-            if (newPlayer){
-                newBoxesArr.push(newPlayer)
-            }
-            return newBoxesArr
-        })
-        setNewPlayer(undefined)
-    }
-    const onAddClick = () => {
-        onOpen()
+
+    // dragging by the handle: the row follows the finger, and is dropped in the seat it was pulled to
+    const startDrag = (e: React.PointerEvent<HTMLElement>, index: number) => {
+        const row = e.currentTarget.parentElement as HTMLElement
+        const startY = e.clientY
+        const rowHeight = row.offsetHeight + ROW_GAP
+        const handle = e.currentTarget
+        handle.setPointerCapture(e.pointerId)
+        setDrag({index, offset: 0})
+        handle.onpointermove = (m: PointerEvent) => setDrag({index, offset: m.clientY - startY})
+        handle.onpointerup = (u: PointerEvent) => {
+            handle.onpointermove = handle.onpointerup = handle.onpointercancel = null
+            setSeating(s => movePlayer(s, index, dropSeat(index, u.clientY - startY, rowHeight, s.names.length)))
+            setDrag(null)
+        }
+        handle.onpointercancel = () => {
+            handle.onpointermove = handle.onpointerup = handle.onpointercancel = null
+            setDrag(null)
+        }
     }
 
-    const handleStartGame = () => {
-        setLoading(true)
-        const usersRequest = convertStateToRequestBody(playerBoxes)
-        api.post("/users", usersRequest).then(()=>{
-            setLoading(false)
+    const begin = async () => {
+        setStarting(true)
+        setFailed('')
+        try {
+            await startGame(names, dealer)
+            await rememberPlayers(names)
             navigate('/game')
-        })
+        } catch (e) {
+            console.error(e)
+            setFailed(START_FAILED)
+            setStarting(false)
+        }
+    }
+    const onStart = async () => {
+        if (!canStart(seating) || starting) return
+        if (!confirmed) { // opened by a link, not from Home: look whether a game would be lost
+            setStarting(true)
+            const saved = await loadSavedGame().catch(() => null) // unreachable server: the start below reports it
+            setStarting(false)
+            if (saved) return setToReplace(saved)
+        }
+        begin()
     }
 
     return (
-        <Box className={'pageSection'}>
-            <header>New Game Setup</header>
-            <Text className={'helperText'}>
-                Add players first, then start or resume a game. The layout wraps automatically for smaller screens.
-            </Text>
-            <SimpleGrid minChildWidth={{base: '9rem', md: '10rem'}} spacing={4}>
-                {
-                    playerBoxes.map((playerInfo: PlayerCard, index: number)=>{
-                        return (
-                            <Box key={`${playerInfo.username}-${index}`} className={"playerBox"}>
-                                <Badge borderRadius='full' px='2' colorScheme='teal'>{`Player ${index + 1}`}</Badge>
-                                <Text fontWeight={'semibold'} noOfLines={2}>{playerInfo.username}</Text>
-                                <Flex justify={'center'}>
-                                    <Avatar bg='teal.500' />
-                                </Flex>
-                            </Box>
-                            )
-                    })
-                }
-                <Flex align={'stretch'}>
-                    <Button variant="custom" className={"bigCustomButton"} leftIcon={<PlusSquareIcon/>} onClick={onAddClick}>
-                        Add player
-                    </Button>
-                </Flex>
-            </SimpleGrid>
-            <AddPlayerModal isOpen={isOpen} onClose={onCloseModal} addPlayer={addPlayer} handleChange={handleChange} disabled={disabled}/>
-            <Stack direction={{base: 'column', md: 'row'}} spacing={3}>
-                <Button variant={'main'} onClick={handleStartGame} isLoading={loading} isDisabled={playerBoxes.length === 0}>
-                    Start
-                </Button>
-                <Link to={'/game'}>
-                    <Button variant={'main'} aria-label='resume game' rightIcon={<ArrowForwardIcon/>} w={{base: '100%', md: 'auto'}}>
-                        Resume game
-                    </Button>
-                </Link>
-            </Stack>
-        </Box>
+        <main className={'scr'}>
+            <div className={'head'}>
+                <h2>New game</h2>
+                <p className={'sub'}>{names.length} of {MAX_PLAYERS} · seating order, clockwise</p>
+                <form className={'addrow'} onSubmit={onSubmit}>
+                    <input ref={inputRef} placeholder={'Player name'} aria-label={'player name'} value={text} autoComplete={'off'}
+                           enterKeyHint={'done'} disabled={full} onChange={e => onType(e.target.value)}/>
+                    <button className={'btn pri'} type={'submit'} disabled={full}>Add</button>
+                </form>
+                <div className={'err'} role={'alert'}>{message}</div>
+            </div>
+            <div className={'scroll'} style={{paddingTop: 6}}>
+                {names.map((name, i) => (
+                    <div key={`${name}`} className={`seat${drag?.index === i ? ' drag' : ''}`}
+                         style={drag?.index === i ? {transform: `translateY(${drag.offset}px)`} : undefined}>
+                        <span className={'grip'} aria-hidden onPointerDown={e => startDrag(e, i)}>&#8942;&#8942;</span>
+                        <SeatAvatar name={name} seat={i}/>
+                        <span className={'nm'}>{name}</span>
+                        <button className={`dl${i === dealer ? ' on' : ''}`} aria-label={`${name} deals first`} aria-pressed={i === dealer}
+                                onClick={() => setSeating(setDealer(seating, i))}>D</button>
+                        <button className={'mv'} aria-label={`move ${name} up`} disabled={i === 0}
+                                onClick={() => setSeating(movePlayer(seating, i, i - 1))}>&#9650;</button>
+                        <button className={'mv'} aria-label={`move ${name} down`} disabled={i === names.length - 1}
+                                onClick={() => setSeating(movePlayer(seating, i, i + 1))}>&#9660;</button>
+                        <button className={'rm'} aria-label={`remove ${name}`}
+                                onClick={() => { setSeating(removePlayer(seating, i)); setMessage('') }}>&times;</button>
+                    </div>
+                ))}
+                {!full && recent.some(n => !names.some(x => x.toLowerCase() === n.toLowerCase())) && (
+                    <>
+                        <div className={'lbl'}>Recent</div>
+                        <div className={'chips'}>
+                            {recent.filter(n => !names.some(x => x.toLowerCase() === n.toLowerCase())).map(n => (
+                                <button key={n} className={'chip'} onClick={() => add(n)}>+ {n}</button>
+                            ))}
+                        </div>
+                    </>
+                )}
+            </div>
+            <div className={'foot'}>
+                {failed && <div className={'err'} role={'alert'} style={{textAlign: 'center'}}>{failed}</div>}
+                <button className={'btn pri'} disabled={!canStart(seating) || starting} onClick={onStart}>
+                    <span>{starting ? 'Starting…' : startLabel(seating)}</span>
+                </button>
+            </div>
+            <ReplaceGameSheet game={toReplace} onKeep={() => setToReplace(null)}
+                              onErase={() => { setToReplace(null); begin() }}/>
+        </main>
     )
 }
