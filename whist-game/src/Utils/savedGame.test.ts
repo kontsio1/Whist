@@ -1,0 +1,53 @@
+import {buildRounds} from "./gameStats";
+import {describeGame, eraseWarning, leadText, roundsInGame, winnerText} from "./savedGame";
+
+jest.mock("../api", () => ({__esModule: true, default: {get: jest.fn(), post: jest.fn()}})) // axios is ESM-only under Jest
+
+// two players: Ann called 1 and won 1 (12 points) in round 1 and called 0 / won 1 (2) in round 2; Ben the other way
+const rounds = (calls: number[][], tricks: number[][]) => [0, 1].map(p => buildRounds(`player${p + 1}`,
+    calls.map((r, i) => ({roundno: i + 1, player1: r[0], player2: r[1]})),
+    tricks.map((r, i) => ({roundno: i + 1, player1: r[0], player2: r[1]}))))
+
+test('the number of rounds follows the players', () => {
+    expect([2, 3, 4, 5, 6].map(roundsInGame)).toEqual([51, 33, 25, 19, 16])
+})
+
+test('a game in progress: the round after the last finished one, its cards, the standings', () => {
+    const game = describeGame(['Ann', 'Ben'], rounds([[1, 0], [0, 1]], [[1, 0], [1, 0]]))
+    expect(game).toMatchObject({round: 3, cards: 3, totalRounds: 51, finished: false, totals: [14, 10], order: [0, 1], leaders: ['Ann'], topTotal: 14})
+    expect(leadText(game)).toBe('Ann leads with 14')
+    expect(eraseWarning(game)).toBe("The game at round 3 (Ann leads with 14) will be erased. This can't be undone.")
+})
+
+test('a round only counts once every player has a call and a trick', () => {
+    const calls = [[1, 0], [0, 1]].map((r, i) => ({roundno: i + 1, player1: r[0], player2: r[1]}))
+    const tricks = [{roundno: 1, player1: 1, player2: 0}, {roundno: 2, player1: 1, player2: null}]
+    const game = describeGame(['Ann', 'Ben'], [0, 1].map(p => buildRounds(`player${p + 1}`, calls, tricks)))
+    expect(game.round).toBe(2) // round 2 is still being played
+})
+
+test('before anyone scored there is no leader to name; ties name everybody', () => {
+    const fresh = describeGame(['Ann', 'Ben'], [[], []])
+    expect(fresh).toMatchObject({round: 1, cards: 1, topTotal: 0})
+    expect(leadText(fresh)).toBe('')
+    expect(eraseWarning(fresh)).toBe("The game at round 1 will be erased. This can't be undone.")
+    const tied = describeGame(['Ann', 'Ben'], rounds([[1, 1]], [[1, 1]]))
+    expect(leadText(tied)).toBe('Ann and Ben lead with 12')
+    const three = describeGame(['A', 'B', 'C'], [0, 1, 2].map(p => buildRounds(`player${p + 1}`, [{roundno: 1, player1: 1, player2: 1, player3: 1}], [{roundno: 1, player1: 1, player2: 1, player3: 1}])))
+    expect(leadText(three)).toBe('3 players lead with 12')
+})
+
+test('a finished game says who won and is described as finished', () => {
+    const n = roundsInGame(2)
+    const calls = Array.from({length: n}, (_, i) => ({roundno: i + 1, player1: 1, player2: 0}))
+    const tricks = Array.from({length: n}, (_, i) => ({roundno: i + 1, player1: 1, player2: 0}))
+    const game = describeGame(['Ann', 'Ben'], [0, 1].map(p => buildRounds(`player${p + 1}`, calls, tricks)))
+    expect(game).toMatchObject({finished: true, round: 51, totalRounds: 51})
+    expect(winnerText(game)).toBe('Ann won with 612')
+    expect(eraseWarning(game)).toContain('The finished game (Ann won with 612)')
+})
+
+test('a very long name is cut in the sentence', () => {
+    const game = describeGame(['x'.repeat(40), 'Ben'], rounds([[1, 0]], [[1, 0]]))
+    expect(leadText(game)).toBe(`${'x'.repeat(23)}… leads with 12`)
+})

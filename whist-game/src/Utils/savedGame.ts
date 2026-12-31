@@ -1,0 +1,71 @@
+import {loadStatsData} from "../Component/EndGameScreen/useStatsData";
+import {rankPlayers, RoundResult, summarize} from "./gameStats";
+
+// The game the server holds right now, described for the start screen and for the "replace this game?" sheet.
+
+export interface SavedGame {
+    names: string[]
+    totals: number[]      // points per player, in seating order
+    order: number[]       // seats from first place to last (ties keep seating order)
+    round: number         // the round being played, or the last one when the game is finished
+    totalRounds: number
+    cards: number         // cards dealt in that round
+    finished: boolean
+    leaders: string[]     // everyone on the top total
+    topTotal: number
+}
+
+/** Rounds in a game for this many players: 2 players 51, 3: 33, 4: 25, 5: 19, 6: 16. */
+export const roundsInGame = (players: number) => Math.floor(104 / players) - 1
+
+/** The hand size of a round: the round's number (round 7 is dealt 7 cards). */
+export const cardsInRound = (round: number) => round
+
+export const describeGame = (names: string[], playerRounds: RoundResult[][]): SavedGame => {
+    const totalRounds = roundsInGame(names.length)
+    const totals = playerRounds.map(rs => summarize(rs).total)
+    const done = Math.min(...playerRounds.map(rs => rs.length)) // a round counts once every player has a call and a trick
+    const finished = done >= totalRounds
+    const round = finished ? totalRounds : done + 1
+    const {order} = rankPlayers(totals)
+    const topTotal = totals[order[0]]
+    return {
+        names, totals, order, round, totalRounds, cards: cardsInRound(round), finished, topTotal,
+        leaders: order.filter(p => totals[p] === topTotal).map(p => names[p]),
+    }
+}
+
+/** null when the server holds no game; rejects when the server cannot be reached. */
+export const loadSavedGame = async (): Promise<SavedGame | null> => {
+    const data = await loadStatsData()
+    if (data.status !== 'ready' || data.names.length === 0) return null
+    return describeGame(data.names, data.playerRounds)
+}
+
+// ---- every sentence about a saved game lives here, so the wording changes in one place ----
+
+const short = (name: string) => Array.from(name).length > 24 ? `${Array.from(name).slice(0, 23).join('')}…` : name
+
+const who = (game: SavedGame): string => {
+    if (game.leaders.length === 1) return short(game.leaders[0])
+    if (game.leaders.length === 2) return `${short(game.leaders[0])} and ${short(game.leaders[1])}`
+    return `${game.leaders.length} players`
+}
+
+/** "Ben leads with 52", "Ben and Dan lead with 52", or nothing before anyone has scored. */
+export const leadText = (game: SavedGame): string => {
+    if (game.topTotal <= 0) return ''
+    const verb = game.leaders.length === 1 ? 'leads' : 'lead'
+    return `${who(game)} ${verb} with ${game.topTotal}`
+}
+
+/** "Ben won with 52" for a finished game. */
+export const winnerText = (game: SavedGame): string =>
+    `${who(game)} ${game.leaders.length === 1 ? 'won' : 'tied'} with ${game.topTotal}`
+
+/** What the "Replace this game?" sheet says is lost. True today: starting a new game erases the saved one. */
+export const eraseWarning = (game: SavedGame): string => {
+    if (game.finished) return `The finished game (${winnerText(game)}) will be erased. This can't be undone.`
+    const lead = leadText(game)
+    return `The game at round ${game.round}${lead ? ` (${lead})` : ''} will be erased. This can't be undone.`
+}

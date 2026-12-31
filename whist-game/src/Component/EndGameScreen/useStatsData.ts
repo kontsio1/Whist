@@ -13,6 +13,22 @@ const LIMIT = {timeout: 15000} // show the error state instead of an endless ske
 // For /users that means "no game yet"; a network error or timeout (no response) is still a real failure.
 const noGameYet = (e: any) => [404, 500].includes(e?.response?.status) ? {data: [] as user[]} : Promise.reject(e)
 
+/** Reads the whole game from the existing endpoints: users, calls, tricks and (optionally) the dealer table. */
+export const loadStatsData = async (): Promise<GameData> => {
+    // /users is the gate: without players there is nothing to ask the other endpoints for
+    const users = (await api.get<user[]>('/users', LIMIT).catch(noGameYet)).data
+    if (users.length === 0) return {status: 'ready', names: [], playerRounds: []}
+    const [calls, tricks, dealer] = await Promise.all([
+        api.get<RoundRow[]>('/calls', LIMIT),
+        api.get<RoundRow[]>('/tricks', LIMIT),
+        api.get<DealerRow[]>('/dealer', LIMIT).catch(() => ({data: [] as DealerRow[]})), // optional: only adds hand sizes and dealers
+    ])
+    const names = users.map(u => u.username)
+    // the player in position n is stored in column player<n>, like the server's /stats/:player route
+    const playerRounds = names.map((_, i) => buildRounds(`player${i + 1}`, calls.data, tricks.data, dealer.data))
+    return {status: 'ready', names, playerRounds}
+}
+
 /** Loads the game from the existing endpoints: users, calls, tricks and (optionally) the dealer table. */
 export const useStatsData = (): { data: GameData, reload: () => void } => {
     const [data, setData] = useState<GameData>({status: 'loading'})
@@ -21,21 +37,7 @@ export const useStatsData = (): { data: GameData, reload: () => void } => {
     useEffect(() => {
         let cancelled = false
         setData({status: 'loading'})
-        const load = async (): Promise<GameData> => {
-            // /users is the gate: without players there is nothing to ask the other endpoints for
-            const users = (await api.get<user[]>('/users', LIMIT).catch(noGameYet)).data
-            if (users.length === 0) return {status: 'ready', names: [], playerRounds: []}
-            const [calls, tricks, dealer] = await Promise.all([
-                api.get<RoundRow[]>('/calls', LIMIT),
-                api.get<RoundRow[]>('/tricks', LIMIT),
-                api.get<DealerRow[]>('/dealer', LIMIT).catch(() => ({data: [] as DealerRow[]})), // optional: only adds hand sizes and dealers
-            ])
-            const names = users.map(u => u.username)
-            // the player in position n is stored in column player<n>, like the server's /stats/:player route
-            const playerRounds = names.map((_, i) => buildRounds(`player${i + 1}`, calls.data, tricks.data, dealer.data))
-            return {status: 'ready', names, playerRounds}
-        }
-        load().then(result => !cancelled && setData(result)).catch(e => {
+        loadStatsData().then(result => !cancelled && setData(result)).catch(e => {
             console.log('Could not load the statistics', e)
             if (!cancelled) setData({status: 'error'})
         })
