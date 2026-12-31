@@ -49,18 +49,29 @@ export const WinnerScreen = ({data, onRematched, onNewPlayers}: Props) => {
     const levelAtTop = podium.length > 1 && podium[1].place === 1
     const arranged = levelAtTop ? podium : podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium.length === 2 ? [podium[1], podium[0]] : podium
     const others = standings.slice(3)
-    const lead = tied
-        ? `${winners.length === 2 ? 'both' : `all ${winners.length}`} on ${plural(winners[0].total, 'point')}`
-        : `by ${plural(margin, 'point')}`
+    const draw = tied && winners.length === standings.length
+    const lead = tied ? `tied on ${plural(winners[0].total, 'point')}` : `by ${plural(margin, 'point')}`
+    // Rematch wipes the finished game (and its statistics), so the first tap only asks
+    const [sure, setSure] = useState(false)
+    useEffect(() => {
+        if (!sure) return
+        const timer = setTimeout(() => setSure(false), 5000)
+        return () => clearTimeout(timer)
+    }, [sure])
+    const onRematch = () => {
+        if (!sure) return setSure(true)
+        setSure(false)
+        rematch()
+    }
     const names = winners.map((w) => w.name)
     return (
         <main className="winner" aria-label="Game over">
             {!reduce && <Confetti/>}
             <div className="wnHero">
-                <div className="wnCrown" aria-hidden="true">&#128081;</div>
+                <div className="wnCrown" aria-hidden="true">{'\u{1F451}'.repeat(winners.length)}</div>
                 <h1 className="wnTitle" title={joinNames(names)}>
                     {tied
-                        ? <span className="wnTie">Tie: {joinNames(names)}</span>
+                        ? <span className="wnTie">{draw ? 'It\u2019s a draw' : `${joinNames(names)} win`}</span>
                         : <><span className="wnName">{names[0]}</span><span className="wnWins">&nbsp;wins</span></>}
                 </h1>
                 <p className="wnSub">{lead} · {plural(rounds, 'round')}</p>
@@ -95,8 +106,8 @@ export const WinnerScreen = ({data, onRematched, onNewPlayers}: Props) => {
             </div>
             <div className="wnFoot">
                 {failed && <p className="wnErr" role="alert">Could not start the rematch. Check the connection and try again.</p>}
-                <button type="button" className="wnBtn pri" onClick={rematch} disabled={busy}>
-                    {busy ? 'Starting…' : 'Rematch, same players'}
+                <button type="button" className="wnBtn pri" onClick={onRematch} disabled={busy}>
+                    {busy ? 'Starting…' : sure ? 'Tap again: this clears the scoresheet' : 'Rematch, same players'}
                 </button>
                 <div className="wnDuo">
                     <Link className="wnBtn sec" to="/setup" onClick={onNewPlayers}>New players</Link>

@@ -33,8 +33,8 @@ it('names the winner, the margin and the rounds, and lists the others', () => {
 
 it('shares the crown and the step in a tie', () => {
     show(game(['Ann', 'Ben', 'Cat'], [12, 12, 4]))
-    expect(screen.getByRole('heading')).toHaveTextContent('Tie: Ann and Ben')
-    expect(screen.getByText('both on 12 points · 1 round')).toBeInTheDocument()
+    expect(screen.getByRole('heading')).toHaveTextContent('Ann and Ben win')
+    expect(screen.getByText('tied on 12 points · 1 round')).toBeInTheDocument()
     expect(screen.getAllByText('1st')).toHaveLength(2)
 })
 
@@ -54,6 +54,7 @@ it('goes where the buttons say', () => {
 it('starts a rematch with the same players and the dealer one seat on', async () => {
     const done = show(game(['Ann', 'Ben', 'Cat'], [4, 12, 2], 3))
     await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
+    await userEvent.click(screen.getByRole('button', {name: /Tap again/}))
     await waitFor(() => expect(done).toHaveBeenCalled())
     expect(api.post).toHaveBeenNthCalledWith(1, '/users', [{username: 'Ann'}, {username: 'Ben'}, {username: 'Cat'}], expect.anything())
     expect(api.post).toHaveBeenNthCalledWith(2, '/dealer', {firstToDeal: 1}, expect.anything())
@@ -64,8 +65,10 @@ it('says so when the rematch fails, and tries again without moving the dealer on
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
     show(game(['Ann', 'Ben', 'Cat'], [4, 12, 2], 1))
     await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
+    await userEvent.click(screen.getByRole('button', {name: /Tap again/}))
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not start the rematch')
     await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
+    await userEvent.click(screen.getByRole('button', {name: /Tap again/}))
     await waitFor(() => expect(api.post).toHaveBeenLastCalledWith('/dealer', {firstToDeal: 2}, expect.anything()))
 })
 
@@ -91,4 +94,17 @@ describe('motion', () => {
         show(game(['Ann', 'Ben'], [4, 12]))
         expect(screen.queryByTestId('confetti')).toBeNull()
     })
+})
+
+it('says it is a draw when everyone is level, with a crown for each', () => {
+    show(game(['Ann', 'Ben'], [8, 8]))
+    expect(screen.getByRole('heading')).toHaveTextContent('It\u2019s a draw')
+    expect(screen.getByText('tied on 8 points · 1 round')).toBeInTheDocument()
+})
+
+it('does not wipe the game on the first tap of Rematch', async () => {
+    show(game(['Ann', 'Ben'], [4, 12]))
+    await userEvent.click(screen.getByRole('button', {name: 'Rematch, same players'}))
+    expect(api.post).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', {name: /Tap again/})).toBeInTheDocument()
 })
