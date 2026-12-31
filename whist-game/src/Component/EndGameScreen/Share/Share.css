@@ -1,32 +1,32 @@
 /* The Share results sheet. Ported from the approved mockup (Designs/Whist - Share results.html); names are prefixed "sh".
-   It sits inside .winner, so it takes the screen's colour variables (and follows the theme when those change). */
+   It sits inside .winner and uses the app's theme variables (theme.css), so it follows Light and Dark. */
 .shRoot { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; }
-.shScrim { position: absolute; inset: 0; background: rgba(16, 11, 0, .6); animation: shFade .25s both; }
+.shScrim { position: absolute; inset: 0; background: var(--scrim); animation: shFade .25s both; }
 .shSheet {
   position: relative; max-height: 94%; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: var(--wn-card, #fff); color: var(--wn-text); border-radius: 22px 22px 0 0; animation: shUp .35s cubic-bezier(.2, .9, .3, 1) both;
+  background: var(--surface); color: var(--text); border-radius: 22px 22px 0 0; border: 1px solid var(--edge); border-bottom: 0; animation: shUp .35s cubic-bezier(.2, .9, .3, 1) both;
 }
-.shHead { display: flex; justify-content: space-between; align-items: center; font: 700 15px var(--wn-head); }
-.shX { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--wn-line); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
-.shSeg { display: flex; background: var(--wn-line); border-radius: 12px; padding: 3px; }
-.shSeg button { flex: 1; min-height: 40px; border: 0; background: none; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; color: var(--wn-muted); cursor: pointer; touch-action: manipulation; }
-.shSeg button.on { background: var(--wn-card, #fff); color: var(--wn-teal); }
+.shHead { display: flex; justify-content: space-between; align-items: center; font: 700 15px var(--wn-head, monospace); }
+.shX { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-2); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.shSeg { display: flex; background: var(--surface-2); border-radius: 12px; padding: 3px; }
+.shSeg button { flex: 1; min-height: 40px; border: 0; background: none; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+.shSeg button.on { background: var(--surface); color: var(--accent); }
 .shPreview { position: relative; height: min(340px, 38dvh); min-height: 110px; display: flex; justify-content: center; align-items: center; }
 .shPreview canvas { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1080 / 1350; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, .27); opacity: 0; }
 .shPreview canvas.ready { opacity: 1; animation: shIn .35s both; }
-.shDrawing { position: absolute; font-size: 13px; color: var(--wn-muted); }
-.shBtn { height: 48px; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; width: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; border: 2px solid transparent; cursor: pointer; touch-action: manipulation; color: var(--wn-text); }
-.shBtn.pri { background: var(--wn-purple); color: #fff; }
-.shBtn.sec { background: var(--wn-card, #fff); border-color: var(--wn-lav); color: var(--wn-purple); }
+.shDrawing { position: absolute; font-size: 13px; color: var(--muted); }
+.shBtn { height: 48px; border-radius: 14px; font: inherit; font-weight: 800; font-size: 15px; width: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; border: 2px solid transparent; cursor: pointer; touch-action: manipulation; color: var(--text); }
+.shBtn.pri { background: var(--accent-2-fill); color: var(--on-fill); }
+.shBtn.sec { background: var(--surface); border-color: var(--tint); color: var(--accent-2); }
 .shBtn:disabled { cursor: not-allowed; opacity: .55; }
 .shDuo { display: flex; gap: 8px; }
 .shDuo > * { flex: 1; min-width: 0; }
-.shRoot button:focus-visible { outline: 3px solid var(--wn-purple); outline-offset: 2px; }
-.shToast { position: absolute; left: 14px; right: 14px; top: -54px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--wn-ink); color: #fff; font-size: 13px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.shRoot button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.shToast { position: absolute; left: 14px; right: 14px; top: -54px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--text); color: var(--surface); font-size: 13px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .shToast.on { opacity: 1; }
 
 /* the button on the end screen, under Rematch */
-.wnBtn.shr { background: var(--wn-purple); color: #fff; gap: 8px; }
+.wnBtn.shr { background: var(--accent-2-fill); color: var(--on-fill); gap: 8px; }
 
 @keyframes shFade { from { opacity: 0; } }
 @keyframes shUp { from { transform: translateY(102%); } }
