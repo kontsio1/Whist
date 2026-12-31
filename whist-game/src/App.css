@@ -66,29 +66,6 @@ header {
   justify-content: center;
 }
 
-.tableContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
-}
-
-.tableScroll {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.5rem;
-}
-
-.gameActionBar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .helperText {
   color: #4a5568;
   font-size: 0.95rem;
@@ -115,44 +92,4 @@ header {
   .endGameButtonsContainers button {
     width: 100%;
   }
-}
-
-/* 47.99rem, not 48rem: Chakra's md breakpoint starts at 48em, so exactly 768px counts as desktop in the JS (isMobile) */
-@media (max-width: 47.99rem) {
-  /* Score table scrolls inside its own box so the header and the Cards column stay visible */
-  .tableScroll {
-    max-height: 68vh;
-    max-height: 68dvh;
-    overflow-y: auto;
-    /* x only: it stops a sideways swipe in the table acting as browser back, while a vertical swipe
-       that reaches the end of the box still scrolls the page */
-    overscroll-behavior-x: contain;
-  }
-
-  .tableScroll thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--chakra-colors-gray-100, #edf2f7);
-  }
-
-  /* !important: it has to beat the striped-table cell background Chakra sets, or the pinned column goes see-through */
-  .tableScroll .stickyCol {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: var(--chakra-colors-gray-50, #f7fafc) !important;
-    box-shadow: 1px 0 0 var(--chakra-colors-gray-200, #e2e8f0);
-  }
-
-  .tableScroll thead th.stickyCol {
-    z-index: 3;
-    background: var(--chakra-colors-gray-100, #edf2f7) !important;
-  }
-}
-
-/* a round that breaks a rule: red edge on its first cell (the banner above the table says which rule),
-   keeping the 1px separator the pinned column has on its right */
-.tableScroll tr.roundBroken > :first-child {
-  box-shadow: inset 5px 0 0 var(--chakra-colors-red-500, #e53e3e), 1px 0 0 var(--chakra-colors-gray-200, #e2e8f0) !important;
 }

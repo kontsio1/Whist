@@ -1,177 +1,217 @@
-import {
-    Box, Button, IconButton, Menu, MenuButton, MenuItemOption, MenuList, MenuOptionGroup, Text, useDisclosure,
-    useToast
-} from "@chakra-ui/react";
-import {useEffect, useRef, useState} from "react";
-import {dealerPostRequest} from "../../Constants";
-import {CallsAndTricksModal, cellRules} from "./CallsAndTricksModal";
-import {GameTable} from "./GameTable";
+import {Select, useToast} from "@chakra-ui/react";
+import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {Link} from "react-router-dom";
-import {ArrowBackIcon, ViewIcon} from "@chakra-ui/icons";
+import {dealerPostRequest} from "../../Constants";
 import {SkeletonLoader} from "../Loaders/SkeletonLoader";
 import {useGameData} from "../../Utils/useGameData";
-import {Cell, othersOf, playerKeys, roundIssues, RuleResult} from "../../Utils/gameRules";
-import {RuleNote} from "../RuleNote";
-import {AnimatePresence} from "framer-motion";
+import {RuleResult} from "../../Utils/gameRules";
+import {
+    buildRounds, currentRound, Kind, nextSlot, phaseOf, ranks, SheetRound, totals
+} from "./gameSheet";
+import {NumberPicker} from "./NumberPicker";
+import "./GameScreen.css";
 
-export interface cellCoords {
-    roundNo: number,
-    player: string,
+const AVATAR_COLORS = ['#046865', '#694873', '#2e8f77', '#7a62c9', '#9c5b17', '#3d2f33']
+const avatarColor = (player: number) => AVATAR_COLORS[player % AVATAR_COLORS.length]
+
+interface CellRef {
+    roundNo: number
+    player: number
 }
 
-const HIDDEN_COLUMNS_KEY = 'whist.hiddenColumns'
-
-// which of the optional columns the user has hidden; kept in the browser so it survives a reload
-const readHiddenColumns = (): string[] => {
-    try {
-        const stored = JSON.parse(window.localStorage.getItem(HIDDEN_COLUMNS_KEY) ?? '[]')
-        return Array.isArray(stored) ? stored.filter((c) => c === 'cards' || c === 'dealer') : []
-    } catch {
-        return []
-    }
+// a correction that can be taken back: the number the cell held before (the server cannot clear a number)
+interface Correction extends CellRef {
+    kind: Kind
+    previous: number
 }
+
+const Icon = ({d, extra}: { d: string, extra?: string }) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+         strokeLinejoin="round" aria-hidden="true"><path d={d}/>{extra && <path d={extra}/>}</svg>
+)
 
 export const GameScreen = () => {
     const toast = useToast()
     const {
-        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading,
-        roundInfo, addCall, addTrick, addDealer
+        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, addCall, addTrick, addDealer
     } = useGameData()
-    const [selectedCell, setSelectedCell] = useState<cellCoords | undefined>()
-    const {isOpen, onOpen, onClose} = useDisclosure()
-    const tableBox = useRef<HTMLDivElement>(null)
-    const [hiddenColumns, setHiddenColumns] = useState<string[]>(readHiddenColumns)
-    const shownColumns = ['cards', 'dealer'].filter((c) => !hiddenColumns.includes(c))
-    const onShownColumnsChange = (value: string | string[]) => {
-        const shown = Array.isArray(value) ? value : [value]
-        const hidden = ['cards', 'dealer'].filter((c) => !shown.includes(c))
-        setHiddenColumns(hidden)
-        try {
-            window.localStorage.setItem(HIDDEN_COLUMNS_KEY, JSON.stringify(hidden))
-        } catch {
-            // private mode or storage full: the choice just does not persist
-        }
-    }
+    const [editing, setEditing] = useState<CellRef | null>(null)
+    const [saving, setSaving] = useState(false)
+    const [corrections, setCorrections] = useState<Correction[]>([])
+    const screenRef = useRef<HTMLDivElement>(null)
+    const gridRef = useRef<HTMLDivElement>(null)
+    const cellEls = useRef<Record<string, HTMLButtonElement | null>>({})
+    const shownRound = useRef<number | null>(null)
 
-    useEffect(() => {
-        // On phones the table scrolls inside its own box: keep the current round (the last row) in view.
-        // Wait a frame so the totals row, which renders after this effect, is counted.
-        const box = tableBox.current
-        if (!box) return
-        const frame = requestAnimationFrame(() => { box.scrollTop = box.scrollHeight })
-        return () => cancelAnimationFrame(frame)
-    }, [loading, playerCalls?.length]);
+    const n = playerNames.length
+    const rounds = useMemo(
+        () => buildRounds(n, dealerAndCards, playerCalls, playerTricks, playerScores),
+        [n, dealerAndCards, playerCalls, playerTricks, playerScores])
+    const current = currentRound(rounds)
+    const slot = nextSlot(rounds)
+    const scores = useMemo(() => totals(rounds, n), [rounds, n])
+    const rankOf = ranks(scores)
+    const broken = rounds.filter((r) => r.issues.calls || r.issues.tricks)
+    const name = (player: number) => playerNames[player]?.username ?? `Player ${player + 1}`
+    // the server takes a round's first call only once the round before it has one
+    const lastCalledRound = playerCalls?.length ?? 0
+    const firstRoundUntouched = lastCalledRound === 0
 
-    const refuse = (message?: string) => toast({
-        title: 'That does not follow the rules',
-        description: message,
-        status: 'error',
-        duration: 3000,
-        isClosable: true,
+    // open on the current round, and centre on it again when the round changes
+    useLayoutEffect(() => {
+        const grid = gridRef.current
+        const key = current?.roundNo ?? rounds.length
+        if (loading || !grid || shownRound.current === key || rounds.length === 0) return
+        shownRound.current = key
+        const row = grid.children[Math.min(key, rounds.length) - 1] as HTMLElement | undefined
+        if (row) grid.scrollTop = row.offsetTop - grid.clientHeight * 0.6
     })
-    // the dialog's stepper hands over its value as text, so make it a number before it is used
-    // both resolve to true when the value was saved. A refusal or a failed request is shown here and gives false,
-    // so the dialog stays open with its cell and the player can try again.
+
+    const closePicker = useCallback(() => setEditing(null), [])
+
     const save = async (
         send: (roundNo: number, player: string, value: number) => Promise<RuleResult>,
-        value: number | string, cell: cellCoords | undefined
+        cell: CellRef, value: number
     ): Promise<boolean> => {
-        if (!cell) return false
+        setSaving(true)
         try {
-            const verdict = await send(cell.roundNo, cell.player, Number(value))
-            if (!verdict.ok) refuse(verdict.message)
+            const verdict = await send(cell.roundNo, `player${cell.player + 1}`, value)
+            if (!verdict.ok) toast({
+                title: 'That does not follow the rules', description: verdict.message, status: 'error',
+                duration: 3000, isClosable: true
+            })
             return verdict.ok
         } catch (error) {
             console.error(error)
-            toast({title: 'Could not save that', description: 'Check the connection and try again.', status: 'error', duration: 4000, isClosable: true})
+            toast({
+                title: 'Could not save that', description: 'Check the connection and try again.', status: 'error',
+                duration: 4000, isClosable: true
+            })
             return false
+        } finally {
+            setSaving(false)
         }
-    }
-    const submitCall = (value: number | string, cell: cellCoords | undefined) => save(addCall, value, cell)
-    const submitTrick = (value: number | string, cell: cellCoords | undefined) => save(addTrick, value, cell)
-    const cellRulesFor = (cell: cellCoords | undefined): cellRules => {
-        const callsRow = playerCalls?.find((c) => c.roundno === cell?.roundNo)
-        const tricksRow = playerTricks?.find((t) => t.roundno === cell?.roundNo)
-        const player = cell?.player ?? ''
-        return {
-            // 10 only stands in while the dialog is closed (no cell selected); the data hook skips its check without a round
-            cards: roundInfo(cell?.roundNo ?? 0)?.cards ?? 10,
-            otherCalls: othersOf(callsRow, player, playerNames.length),
-            otherTricks: othersOf(tricksRow, player, playerNames.length),
-            currentTrick: (tricksRow as Record<string, Cell> | undefined)?.[player],
-        }
-    }
-    // rounds that are already entered but break a rule (for example after a number was corrected)
-    const brokenRounds = (playerCalls ?? []).map((callsRow) => {
-        const tricksRow = playerTricks?.find((t) => t.roundno === callsRow.roundno)
-        const keys = playerKeys(playerNames.length)
-        const cell = (row: object | undefined, key: string) => (row as Record<string, Cell> | undefined)?.[key]
-        return {
-            roundNo: callsRow.roundno,
-            issues: roundIssues(roundInfo(callsRow.roundno)?.cards,
-                keys.map((k) => cell(callsRow, k)), keys.map((k) => cell(tricksRow, k)))
-        }
-    }).filter((r) => r.issues.calls || r.issues.tricks)
-    const onClickCell = (cell: cellCoords) => {
-        setSelectedCell(cell)
-        onOpen()
     }
 
+    const pick = async (kind: Kind, value: number) => {
+        if (!editing) return
+        const cell = editing
+        const previous = rounds[cell.roundNo - 1]?.cells[cell.player][kind]
+        if (previous === value) return closePicker()
+        closePicker()
+        if (navigator.vibrate) navigator.vibrate(8)
+        const saved = await save(kind === 'call' ? addCall : addTrick, cell, value)
+        if (saved && typeof previous === 'number') setCorrections((list) => [...list, {...cell, kind, previous}])
+    }
+
+    const undo = async () => {
+        const last = corrections[corrections.length - 1]
+        if (!last || saving) return
+        closePicker()
+        const saved = await save(last.kind === 'call' ? addCall : addTrick, last, last.previous)
+        if (saved) setCorrections((list) => list.slice(0, -1))
+    }
+
+    const chooseDealer = (value: string) => {
+        if (value) addDealer({firstToDeal: Number(value)} as dealerPostRequest).catch(console.error)
+    }
+
+    const openCell = (round: SheetRound, player: number) => {
+        if (saving || round.roundNo > lastCalledRound + 1) return
+        setEditing({roundNo: round.roundNo, player})
+    }
+
+    const title = !current
+        ? {main: 'Game over', sub: `${rounds.length} rounds played`}
+        : {
+            main: `Round ${current.roundNo} · ${current.cards} card${current.cards === 1 ? '' : 's'}`,
+            sub: current.dealer === null
+                ? 'Choose who deals first'
+                : <>{name(current.dealer)} deals · <em>{phaseOf(current) === 'call' ? 'calls' : 'tricks'}: {slot ? name(slot.player) : ''} next</em></>
+        }
+    const editingRound = editing ? rounds[editing.roundNo - 1] : undefined
+    const firstBroken = broken[0]
+
     return (
-        <Box className={'pageSection'}>
-            <header>Game screen</header>
-            <div className={"tableContainer"}>
-                <div className={'gameActionBar'}>
-                    <Link to={'/setup'}><IconButton variant={'main'} aria-label='go back' minW={{base: '44px', md: 10}}
-                                                    icon={<ArrowBackIcon/>}>Back</IconButton></Link>
-                    <Menu closeOnSelect={false}>
-                        <MenuButton as={IconButton} variant={'main'} aria-label='choose columns' icon={<ViewIcon/>}
-                                    minW={{base: '44px', md: 10}}/>
-                        {/* above the table's pinned header cells (z-index 2 and 3 on phones), or the lower rows cannot be tapped */}
-                        <MenuList minW={'11rem'} zIndex={20} sx={{zIndex: 20}}>
-                            <MenuOptionGroup title='Show columns' type='checkbox' value={shownColumns}
-                                             onChange={onShownColumnsChange}>
-                                <MenuItemOption value='cards' minH='44px'>Cards</MenuItemOption>
-                                <MenuItemOption value='dealer' minH='44px'>Dealer</MenuItemOption>
-                            </MenuOptionGroup>
-                        </MenuList>
-                    </Menu>
-                    <Link to={'/autoplay'}><Button variant={'custom'}>Autoplay</Button></Link>
-                    <Link to={'/endGame'}><Button variant={'main'}>End Game</Button></Link>
-                </div>
-                <Text className={'helperText'}>On smaller screens, swipe horizontally to browse the score table.</Text>
-                {/* one note however many rounds are wrong, so it cannot push the table off a phone screen */}
-                <AnimatePresence initial={false}>
-                    {brokenRounds.length > 0 && (
-                        <RuleNote key='broken-rounds' tone='error'>
-                            {brokenRounds.length === 1
-                                ? <>{[brokenRounds[0].issues.calls, brokenRounds[0].issues.tricks].filter(Boolean).join(' ')} Tap a number in the round with the red edge to fix it.</>
-                                : <>{brokenRounds.length} rounds break a rule (the ones with a red edge). Tap a number in one of them to fix it.</>}
-                        </RuleNote>
-                    )}
-                </AnimatePresence>
-                <SkeletonLoader isLoaded={!loading}>
-                    <Box className={'tableScroll'} ref={tableBox}>
-                        <GameTable
-                            addDealer={(dealer: dealerPostRequest) => addDealer(dealer).catch(console.error)}
-                            playerNames={playerNames}
-                            playerCalls={playerCalls}
-                            playerTricks={playerTricks}
-                            playerScores={playerScores}
-                            dealersAndCards={dealerAndCards}
-                            selectedCell={selectedCell}
-                            onClickCell={onClickCell}
-                            showCards={!hiddenColumns.includes('cards')}
-                            showDealer={!hiddenColumns.includes('dealer')}
-                            brokenRounds={brokenRounds.map((r) => r.roundNo)}
-                        />
-                    </Box>
-                </SkeletonLoader>
-                <CallsAndTricksModal isOpen={isOpen} onClose={onClose} addCall={submitCall}
-                                     addTrick={submitTrick} selectedCell={selectedCell}
-                                     setSelectedCell={setSelectedCell}
-                                     rules={cellRulesFor(selectedCell)}/>
+        <div className='gsScreen' ref={screenRef} style={{'--n': n} as React.CSSProperties}>
+            <div className='gsBar'>
+                <Link to='/setup' className='gsIb' aria-label='go back'><Icon d='M15 5l-7 7 7 7'/></Link>
+                <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
+                <Link to='/autoplay' className='gsIb' aria-label='autoplay'><Icon d='M7 4l13 8-13 8z'/></Link>
+                <button className='gsIb' aria-label='undo last correction' title='Undo the last correction'
+                        disabled={corrections.length === 0 || saving} onClick={undo}>
+                    <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
+                </button>
+                <Link to='/endGame' className='gsIb' aria-label='end game'><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
             </div>
-        </Box>
+            <SkeletonLoader isLoaded={!loading}>
+                {n > 0 && firstRoundUntouched && (
+                    <div className='gsDealer'>
+                        <Select size='sm' variant='filled' aria-label='Who deals first' placeholder='Who deals first'
+                                value={rounds[0]?.dealer == null ? '' : String(playerNames[rounds[0].dealer]?.id ?? rounds[0].dealer + 1)}
+                                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => chooseDealer(e.target.value)}>
+                            {playerNames.map((user, i) => <option key={user.id ?? i} value={user.id}>{user.username}</option>)}
+                        </Select>
+                    </div>
+                )}
+                <div className='gsHead'>
+                    <span className='gsKey'><i>call</i><i>won</i></span>
+                    {playerNames.map((user, p) => (
+                        <div className='gsPl' key={user.id ?? p}>
+                            <span className='gsAv' style={{background: avatarColor(p)}}>{user.username.charAt(0).toUpperCase()}</span>
+                            <span title={user.username}>{user.username}</span>
+                        </div>
+                    ))}
+                </div>
+                {firstBroken && (
+                    <div className='gsWarn' role='alert'>
+                        Round {firstBroken.roundNo}: {[firstBroken.issues.calls, firstBroken.issues.tricks].filter(Boolean).join(' ')}
+                        {broken.length > 1 && ` ${broken.length - 1} more round${broken.length > 2 ? 's' : ''} break a rule.`}
+                    </div>
+                )}
+                <div className='gsGrid' ref={gridRef} onWheel={closePicker} onTouchMove={closePicker}>
+                    {rounds.map((round) => (
+                        <div key={round.roundNo}
+                             className={`gsRow ${round.roundNo === current?.roundNo ? 'cur' : ''} ${round.issues.calls || round.issues.tricks ? 'bad' : ''}`}>
+                            <div className='gsRn'>{round.cards}<small>R{round.roundNo}</small></div>
+                            {round.cells.map((cell, p) => {
+                                const isCurrent = round.roundNo === current?.roundNo
+                                const isNext = slot?.roundNo === round.roundNo && slot.player === p
+                                let cls: string, inner: React.ReactNode = null
+                                if (cell.points !== null) {
+                                    cls = cell.call === cell.won ? 'hit' : 'miss'
+                                    inner = <><b>{cell.points}</b><span className='gsPair'>{cell.call}/{cell.won}</span></>
+                                } else if (cell.call !== null) {
+                                    cls = 'called'
+                                    inner = <span className='gsSolo'>{cell.call}</span>
+                                } else cls = isCurrent ? 'wait' : 'later'
+                                const state = cell.points !== null ? `called ${cell.call}, won ${cell.won}, ${cell.points} points`
+                                    : cell.call !== null ? `called ${cell.call}` : 'empty'
+                                return (
+                                    <button key={p} data-cell ref={(el) => { cellEls.current[`${round.roundNo}-${p}`] = el }}
+                                            className={`gsCell ${cls} ${isNext ? 'next' : ''} ${round.dealer === p ? 'dl' : ''} ${editing?.roundNo === round.roundNo && editing.player === p ? 'editing' : ''}`}
+                                            aria-label={`${name(p)}, round ${round.roundNo}, ${state}${round.dealer === p ? ', dealer' : ''}`}
+                                            onClick={() => openCell(round, p)}>{inner}</button>
+                                )
+                            })}
+                        </div>
+                    ))}
+                </div>
+                <div className='gsFoot'>
+                    <span className='gsRn'><small>Total</small></span>
+                    {scores.map((score, p) => (
+                        <div key={p} className={`gsTot ${rankOf[p] === 1 && score ? 'first' : ''}`}>
+                            {score}<small>#{rankOf[p]}</small>
+                        </div>
+                    ))}
+                </div>
+                {editing && editingRound && (
+                    <NumberPicker round={editingRound} player={editing.player} playerName={name(editing.player)}
+                                  avatarColor={avatarColor(editing.player)}
+                                  anchor={cellEls.current[`${editing.roundNo}-${editing.player}`]}
+                                  container={screenRef.current} onPick={pick} onClose={closePicker}/>
+                )}
+            </SkeletonLoader>
+        </div>
     )
 }
