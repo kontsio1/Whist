@@ -48,6 +48,11 @@
 .scr .resume .li { min-height: 38px; }
 .scr .resume .num { color: #fff; }
 .scr .resume .btn { background: #fff; color: var(--teal); margin-top: 10px; }
+/* on a short screen the card shrinks and only the standings scroll: Resume stays pinned at the bottom of the card */
+.scr .homeScroll { display: flex; flex-direction: column; }
+.scr .homeScroll .resume { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
+.scr .resume .standings { min-height: 0; overflow-y: auto; }
+.scr .resume small, .scr .resume h3, .scr .resume .btn { flex: 0 0 auto; }
 .scr .links { display: flex; gap: 8px; margin-top: 10px; }
 .scr .rank { width: 12px; flex: 0 0 auto; }
 

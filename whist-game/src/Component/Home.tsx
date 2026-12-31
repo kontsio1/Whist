@@ -15,14 +15,16 @@ const ResumeCard = ({game}: { game: SavedGame }) => (
     <div className={'resume'}>
         <small>{game.finished ? 'Game finished' : 'Game in progress'}</small>
         <h3>{game.finished ? winnerText(game) : `Round ${game.round} of ${game.totalRounds} · ${cardsText(game.cards)}`}</h3>
-        {game.order.map(p => (
-            <div className={'li'} key={p}>
-                <span className={'rank'}>{game.ranks[p]}</span>
-                <SeatAvatar name={game.names[p]} seat={p} border={'2px solid #fff'}/>
-                <span className={'nm'}>{game.names[p]}</span>
-                <span className={'num'}>{game.totals[p]}</span>
-            </div>
-        ))}
+        <div className={'standings'}>
+            {game.order.map(p => (
+                <div className={'li'} key={p}>
+                    <span className={'rank'}>{game.ranks[p]}</span>
+                    <SeatAvatar name={game.names[p]} seat={p} border={'2px solid #fff'}/>
+                    <span className={'nm'}>{game.names[p]}</span>
+                    <span className={'num'}>{game.totals[p]}</span>
+                </div>
+            ))}
+        </div>
         <Link className={'btn'} to={game.finished ? '/endGame' : '/game'}>
             <span>{game.finished ? 'See the result' : 'Resume game'}</span>
         </Link>
@@ -47,7 +49,7 @@ export const Home = () => {
                 <h2>Whiiist</h2>
                 <p className={'sub'}>Keep score, not paper</p>
             </div>
-            <div className={'scroll'}>
+            <div className={'scroll homeScroll'}>
                 {state.status === 'loading' && (
                     <div aria-busy role={'status'} aria-label={'Looking for a saved game'}>
                         <Skeleton height={'200px'} borderRadius={'22px'}/>
