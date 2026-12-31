@@ -12,7 +12,9 @@
 }
 .pnfSign > span { display: inline-block; }
 .pnfSuit { color: var(--nf-suit); text-shadow: var(--nf-glow2); animation: pnfDrop 4s infinite; }
-.pnfPool { width: 220px; height: 26px; margin: 18px auto 0; border-radius: 50%; background: var(--nf-pool); }
+.pnfPool { display: none; width: 220px; height: 26px; margin: 18px auto 0; border-radius: 50%; background: var(--nf-pool); }
+/* the pool of light is only in dark */
+:root[data-theme="dark"] .pnfPool { display: block; }
 .pnfSay { margin: 0; font-size: 15px; line-height: 1.5; max-width: 290px; }
 .pnfBtn {
   box-sizing: border-box; width: 100%; max-width: 300px; min-height: 52px; display: grid; place-items: center;
