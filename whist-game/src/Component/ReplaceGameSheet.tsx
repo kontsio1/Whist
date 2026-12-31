@@ -21,10 +21,10 @@ export const ReplaceGameSheet = ({game, onBack, onStart, open, title, text, back
     const backRef = useRef<HTMLButtonElement>(null)
     return (
         <Modal isOpen={open ?? game !== null} onClose={onBack} initialFocusRef={backRef} isCentered={false}>
-            <ModalOverlay bg={'rgba(16,11,0,.55)'}/>
+            <ModalOverlay bg={'var(--scrim)'}/>
             <ModalContent className={'sheetBox'} role={'alertdialog'} aria-labelledby={'replaceTitle'} aria-describedby={'replaceText'}
                           sx={{position: 'fixed', top: 'auto', bottom: 0, left: 0, right: 0, m: '0 auto', w: '100%', maxW: '30rem',
-                              borderRadius: '22px 22px 0 0', boxShadow: 'none', p: '16px'}}>
+                              borderRadius: '22px 22px 0 0', boxShadow: '0 0 0 1px var(--edge)', p: '16px'}}>
                 <h2 id={'replaceTitle'}>{title ?? 'Start a new game?'}</h2>
                 <p id={'replaceText'} className={'sub'}>{text ?? (game ? abandonWarning(game) : '')}</p>
                 <button ref={backRef} className={'btn pri'} onClick={onBack}>{backLabel ?? 'Back to my game'}</button>

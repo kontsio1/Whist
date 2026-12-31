@@ -132,7 +132,7 @@ export const NumbersView = ({data, pos, entry, shown, onPick, busy}: NumbersView
             </div>
             {!isCall && shown !== undefined && (
                 <div className={`apPreview${hit ? ' hit' : ''}`}>
-                    <span style={{color: hit ? 'var(--ap-green)' : 'var(--ap-muted)'}}><Icon name={hit ? 'check' : 'info'}/></span>
+                    <span style={{color: hit ? 'var(--win)' : 'var(--muted)'}}><Icon name={hit ? 'check' : 'info'}/></span>
                     <div>
                         <b>{hit ? 'Exact call' : 'Missed the call'}</b>
                         <small>Called {entry.called ?? '-'}, won {shown}{hit ? ', +10 bonus' : ''}</small>

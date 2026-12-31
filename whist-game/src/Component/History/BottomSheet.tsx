@@ -15,10 +15,10 @@ interface BottomSheetProps {
 /** A sheet from the bottom of the screen on a dark scrim (the one ReplaceGameSheet uses): Escape and a tap outside close it. */
 export const BottomSheet = ({title, onClose, initialFocusRef, dark, alert, children}: BottomSheetProps) => (
     <Modal isOpen onClose={onClose} initialFocusRef={initialFocusRef} isCentered={false}>
-        <ModalOverlay bg={'rgba(16,11,0,.55)'}/>
+        <ModalOverlay bg={'var(--scrim)'}/>
         <ModalContent className={`sheetBox ${dark ? 'dark' : ''}`} role={alert ? 'alertdialog' : 'dialog'} aria-label={title}
                       sx={{position: 'fixed', top: 'auto', bottom: 0, left: 0, right: 0, m: '0 auto', w: '100%', maxW: '30rem',
-                          maxH: 'calc(100dvh - 12px)', overflowY: 'auto', borderRadius: '22px 22px 0 0', boxShadow: 'none', p: '16px'}}>
+                          maxH: 'calc(100dvh - 12px)', overflowY: 'auto', borderRadius: '22px 22px 0 0', boxShadow: '0 0 0 1px var(--edge)', p: '16px'}}>
             {children}
         </ModalContent>
     </Modal>

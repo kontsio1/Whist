@@ -19,7 +19,7 @@ const ResumeCard = ({game}: { game: SavedGame }) => (
             {game.order.map(p => (
                 <div className={'li'} key={p}>
                     <span className={'rank'}>{game.ranks[p]}</span>
-                    <SeatAvatar name={game.names[p]} seat={p} border={'2px solid #fff'}/>
+                    <SeatAvatar name={game.names[p]} seat={p} border={'2px solid var(--on-fill)'}/>
                     <span className={'nm'}>{game.names[p]}</span>
                     <span className={'num'}>{game.totals[p]}</span>
                 </div>

@@ -51,7 +51,7 @@ const GameCard = ({game}: { game: GameSummary }) => {
                 {result && <span>{result.points}</span>}
             </div>
             <div className={'who'}>
-                <span className={'stack'}>{game.players.map(p => <SeatAvatar key={p.seat} name={p.name} seat={p.seat - 1} border={'2px solid #fff'}/>)}</span>
+                <span className={'stack'}>{game.players.map(p => <SeatAvatar key={p.seat} name={p.name} seat={p.seat - 1} border={'2px solid var(--surface)'}/>)}</span>
                 <span className={'names'}>{game.players.map(p => p.name).join(', ')}</span>
             </div>
         </Link>
