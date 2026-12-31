@@ -11,7 +11,7 @@ const script = (() => {
 })()
 
 const runWith = (saved: string | null, deviceDark: boolean) => {
-    document.head.innerHTML = '<meta name="theme-color" content="#000000">'
+    document.head.innerHTML = '<meta name="theme-color" content="#f7fafc">'
     document.documentElement.removeAttribute('data-theme')
     document.documentElement.style.colorScheme = ''
     window.localStorage.clear()
@@ -29,7 +29,7 @@ const runWith = (saved: string | null, deviceDark: boolean) => {
 describe('the pre-paint theme script', () => {
     it('follows the device on a first visit', () => {
         expect(runWith(null, true)).toEqual({theme: 'dark', scheme: 'dark', browserColor: '#0d0b12'})
-        expect(runWith(null, false)).toEqual({theme: 'light', scheme: 'light', browserColor: '#000000'})
+        expect(runWith(null, false)).toEqual({theme: 'light', scheme: 'light', browserColor: '#f7fafc'})
     })
 
     it('uses the saved pick over the device', () => {

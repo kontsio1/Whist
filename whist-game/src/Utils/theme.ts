@@ -5,7 +5,7 @@ export type Theme = 'light' | 'dark'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 /** The browser colour (address bar on a phone) per theme; light keeps the colour the app always had. */
-const BROWSER_COLOR: Record<Theme, string> = {light: '#000000', dark: '#0d0b12'}
+const BROWSER_COLOR: Record<Theme, string> = {light: '#f7fafc', dark: '#0d0b12'}
 
 /** What is shown: the person's pick, or the device's setting while they have not picked. */
 export const resolveTheme = (choice: ThemeChoice, deviceIsDark: boolean): Theme =>
