@@ -5,6 +5,8 @@ import {GameData} from "../Autoplay/autoplayFlow";
 import {useReducedMotion} from "../Autoplay/useReducedMotion";
 import {useRematch} from "./useRematch";
 import {joinNames, ordinal, Standing, winnerResult} from "./winnerResult";
+import {SHARE_COPY} from "./Share/shareCopy";
+import {ShareIcon, ShareSheet} from "./Share/ShareSheet";
 import "./Winner.css";
 import {SettingsMenu} from "../SettingsMenu";
 
@@ -45,6 +47,7 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
     const reduce = useReducedMotion()
     const result = useMemo(() => winnerResult(data), [data])
     const {rematch, busy, failed, confirming} = useRematch(data, onRematched)
+    const [sharing, setSharing] = useState(false)
     const {standings, winners, tied, margin, rounds} = result
     const podium = standings.slice(0, 3)
     // second place on the left, first in the middle, third on the right; players level for first stand side by side
@@ -101,12 +104,14 @@ export const WinnerScreen = ({data, onRematched}: Props) => {
                 <button type="button" className="wnBtn pri" onClick={rematch} disabled={busy}>
                     {busy ? t('setup.starting') : confirming ? t('win.rematchAnyway') : t('win.rematch')}
                 </button>
+                <button type="button" className="wnBtn shr" onClick={() => setSharing(true)}><ShareIcon/>{SHARE_COPY.button}</button>
                 <div className="wnDuo">
                     <Link className="wnBtn sec" to="/setup">{t('win.newPlayers')}</Link>
                     <Link className="wnBtn alt" to={`/stats/${data.gameId}`}>{t('nav.stats')}</Link>
                 </div>
                 <Link className="wnBtn plain" to={`/game/${data.gameId}`}>{t('win.scoresheet')}</Link>
             </div>
+            {sharing && <ShareSheet data={data} onClose={() => setSharing(false)}/>}
         </main>
     )
 }
