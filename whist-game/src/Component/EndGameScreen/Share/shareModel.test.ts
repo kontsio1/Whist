@@ -75,7 +75,7 @@ it('shortens a long list of sharing players on the card but not in the text', ()
     expect(m.winners).toHaveLength(4)
     expect(m.draw).toBe(true)
     expect(headline(m)).toBe('It\u2019s a draw')
-    expect(awardLines(m)[0].names).toBe('Ann & 3 others')
+    expect(awardLines(m)[0].names).toBe('Ann +3')
     expect(shareText(m)).toContain('Winner: Ann, Ben, Cat and Dan, 26 pts')
 })
 

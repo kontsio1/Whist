@@ -81,9 +81,9 @@ export const headline = (m: ShareModel): string => {
 export const subline = (m: ShareModel): string =>
     `${m.tied ? C.leadTied(m.winners[0].total) : C.lead(m.margin)} \u00b7 ${C.rounds(m.rounds)}`
 
-/** "Ann", "Ann & Ben" or "Ann & 2 others" (for the cards, where space is short). */
+/** "Ann", "Ann & Ben" or "Ann +2" (for the cards, where space is short). */
 export const shortNames = (m: ShareModel, players: number[]): string =>
-    players.length <= 2 ? players.map(p => m.names[p]).join(C.amp) : `${m.names[players[0]]}${C.amp}${C.others(players.length - 1)}`
+    players.length <= 2 ? players.map(p => m.names[p]).join(C.amp) : C.more(m.names[players[0]], players.length - 1)
 
 /** The place a climb started from: "last" when it was the bottom of a table of three or more. */
 const fromPlace = (m: ShareModel, from: number) => from === m.names.length && from > 2 ? C.last : ordinal(from)

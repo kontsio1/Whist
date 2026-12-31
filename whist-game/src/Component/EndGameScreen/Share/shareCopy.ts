@@ -33,7 +33,7 @@ export const SHARE_COPY = {
     footer: (rounds: number, date: string) => `${rounds} round${rounds === 1 ? '' : 's'} \u00b7 ${date}`,
     and: ' and ',
     amp: ' & ',
-    others: (n: number) => `${n} others`,
+    more: (first: string, n: number) => `${first} +${n}`, // "Ann +2": the card has no room for the others' names
     // awards
     awardWinner: 'The winner',
     awardSharpest: 'Sharpest',
