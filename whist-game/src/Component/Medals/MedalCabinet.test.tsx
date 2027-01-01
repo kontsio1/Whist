@@ -1,14 +1,10 @@
-import {fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {fireEvent, render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import {MedalCabinet} from "./MedalCabinet";
-import {MedalsScreen} from "./MedalsScreen";
 import {GameRows} from "../../Utils/gamesApi";
-import {loadCareerGames} from "../../Utils/careerData";
 import {el} from "../../i18n/el";
 import {en} from "../../i18n/en";
 
-jest.mock("../../Utils/careerData")
-const mockLoad = loadCareerGames as jest.Mock
 
 // a finished 2-player game: Ann (id 1) calls and wins 4 in every round, Ben (id 2) misses every call by one
 const game = (gameId: number, rounds = 1, status: GameRows['status'] = 'finished'): GameRows => ({
@@ -78,27 +74,4 @@ test('Greek names every medal and rule, with the same keys as English', () => {
         expect((el as Record<string, any>)[`medal.${id}.rule`]).toBeTruthy()
         expect((en as Record<string, any>)[`medal.${id}`]).toBeTruthy()
     })
-})
-
-test('the medals page loads the games, lists the players most games first and switches player', async () => {
-    mockLoad.mockResolvedValue([game(1), game(2)])
-    render(<MemoryRouter><MedalsScreen/></MemoryRouter>)
-    expect(await screen.findByRole('button', {name: 'Champion, Bronze, 2 of 5 for the next tier'})).toBeTruthy() // Ann: two wins
-    fireEvent.click(screen.getByRole('button', {name: 'Ben'}))
-    expect(screen.getByRole('button', {name: 'Champion, Locked, 0 of 1 for the next tier'})).toBeTruthy()
-    expect(screen.getByRole('button', {name: 'Ben'}).getAttribute('aria-pressed')).toBe('true')
-})
-
-test('the medals page says so when the games cannot be loaded, and retries', async () => {
-    mockLoad.mockRejectedValueOnce(new Error('down')).mockResolvedValue([game(1)])
-    render(<MemoryRouter><MedalsScreen/></MemoryRouter>)
-    expect(await screen.findByText('The medals could not be loaded.', {}, {timeout: 6000})).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', {name: 'Try again'}))
-    await waitFor(() => expect(screen.getAllByRole('button', {name: /Champion/}).length).toBeGreaterThan(0), {timeout: 6000})
-}, 15000)
-
-test('the medals page with no finished game shows the empty text', async () => {
-    mockLoad.mockResolvedValue([game(1, 1, 'abandoned')])
-    render(<MemoryRouter><MedalsScreen/></MemoryRouter>)
-    expect(await screen.findByText(/No games yet/, {}, {timeout: 6000})).toBeTruthy()
 })

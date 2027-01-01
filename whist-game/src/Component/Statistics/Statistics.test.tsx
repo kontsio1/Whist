@@ -85,11 +85,14 @@ describe('Statistics landing', () => {
         await screen.findByText('3 games played', {selector: '.hTitle span'})
     })
 
-    test('the medal cabinet area is there, with nine empty medals until the medals arrive', async () => {
-        const {container} = renderAt('/statistics')
+    test('the medal cabinet area shows the real medals of the first player and switches player', async () => {
+        renderAt('/statistics')
         const cabinet = await screen.findByRole('region', {name: 'Medal cabinet'})
-        expect(cabinet.querySelectorAll('.hubMedalRow i')).toHaveLength(9)
-        expect(container.querySelectorAll('.hubMedalRow i')).toHaveLength(9)
+        expect(within(cabinet).getByText('Closest next medal')).toBeTruthy()
+        expect(within(cabinet).getAllByRole('button', {name: /, (Locked|Bronze|Silver|Gold)/})).toHaveLength(9)
+        fireEvent.click(within(cabinet).getByRole('button', {name: 'Cat'}))
+        expect(within(cabinet).getByRole('button', {name: 'Cat'}).getAttribute('aria-pressed')).toBe('true')
+        expect(within(cabinet).getByRole('button', {name: /^Champion, Locked/})).toBeTruthy() // Cat won nothing
     })
 
     test('nothing yet: both sides say so', async () => {
@@ -133,6 +136,15 @@ describe('All time', () => {
         fireEvent.click(first)
         expect(where()).toBe('/players/2')
         await screen.findByText('Ben', {selector: '.hTitle b'})
+    })
+
+    test('can rank by medals: the points of the medals each player holds', async () => {
+        renderAt('/all-time')
+        fireEvent.click(await screen.findByRole('button', {name: 'Medals'}))
+        const rows = screen.getAllByRole('link', {name: /, Medals \d+$/})
+        expect(rows).toHaveLength(6) // podium and list
+        const points = rows.slice(3).map(r => Number(r.getAttribute('aria-label')!.split(' ').pop()))
+        expect(points).toEqual([...points].sort((a, b) => b - a))
     })
 
     test('can rank by average score or by exact %', async () => {
@@ -224,7 +236,9 @@ describe('Player career', () => {
         expect(within(panel()).getByRole('link', {name: /Worst game: 16 points/}).getAttribute('href')).toBe('/history/3')
         expect(within(panel()).getByText('Longest win streak').parentElement!.textContent).toContain('2 games')
         expect(within(panel()).getByText('Longest exact run').parentElement!.textContent).toContain('3 rounds')
-        expect(within(panel()).getByRole('region', {name: 'Medals'})).toBeTruthy()
+        const medals = within(panel()).getByRole('region', {name: 'Medals'})
+        expect(within(medals).getAllByRole('button', {name: /, (Locked|Bronze|Silver|Gold)/})).toHaveLength(9) // Ann's own cabinet, no picker
+        expect(within(medals).queryByRole('group', {name: 'Choose a player'})).toBeNull()
         expect(within(panel()).getByRole('heading', {name: 'Playing style'})).toBeTruthy()
         // the radar reads the pooled measures of Ann: 63% on target
         expect(within(panel()).getByRole('img', {name: /On target: 63%/})).toBeTruthy()

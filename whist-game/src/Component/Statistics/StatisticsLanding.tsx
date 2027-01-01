@@ -7,7 +7,7 @@ import {displayName, joinList, t, useT} from "../../i18n";
 import {HistoryBar, LoadState} from "../History/parts";
 import {SeatAvatar} from "../screenParts";
 import {useMinLoop} from "../Loaders/Loading";
-import {MedalCabinet} from "./MedalCabinet";
+import {MedalsArea} from "./MedalsArea";
 import {useCareerGames} from "./useCareerGames";
 import "./statistics.css";
 
@@ -90,7 +90,7 @@ export const StatisticsLanding = () => {
                     {side === 'game'
                         ? game ? <ThisGame game={game}/> : <div className={'card hubPanel hubEmpty'}><b>{t('hub.noGame')}</b>{t('hub.noGameText')}</div>
                         : <AllTimePanel games={state.games}/>}
-                    <MedalCabinet/>
+                    <MedalsArea games={state.games} title={t('hub.medals')}/>
                 </div>
             )}
         </main>

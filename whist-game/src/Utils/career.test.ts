@@ -1,3 +1,4 @@
+import {medalPoints, medalProgress} from "./medals";
 import {allTime, careerOf, finishedGames, knownPlayers, percent, playedGames, rate, seatTotals} from "./career";
 import {ALL, G1, G2, G3, G4, G5, makeGame} from "./careerFixture";
 import {playingStyle} from "./playingStyle";
@@ -148,6 +149,14 @@ test('All time by wins: a tie for first is a win for each, ties share the rank a
     const rows = allTime(ALL)
     expect(rows.map(r => [r.name, r.wins, r.rank])).toEqual([['Ben', 2, 1], ['Ann', 2, 1], ['Cat', 0, 3]])
     expect(rows.map(r => [r.games, r.average, r.best])).toEqual([[2, 29, 34], [3, 22.7, 34], [2, 12, 14]])
+})
+
+test('All time by medals: the points are bronze 1, silver 2, gold 3 over the medals of each player, and ties share the rank', () => {
+    const rows = allTime(ALL, 'medals')
+    expect(rows.map(r => r.medals)).toEqual(rows.map(r => medalPoints(medalProgress(r.id, ALL))))
+    expect(rows.map(r => r.medals)).toEqual([...rows.map(r => r.medals)].sort((a, b) => b - a))
+    rows.forEach((r, i) => expect(r.rank).toBe(i > 0 && rows[i - 1].medals === r.medals ? rows[i - 1].rank : i + 1))
+    expect(rows.some(r => r.medals > 0)).toBe(true)
 })
 
 test('All time by average score and by exact %', () => {

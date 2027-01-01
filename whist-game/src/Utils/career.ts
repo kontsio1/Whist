@@ -4,6 +4,7 @@
 // Only FINISHED games count, for every figure. A game is won by whoever has the highest total; a tie for first is a
 // win for each (as the server's own player statistics do). The place is 1 plus the players who scored more, so a tie
 // shares it. Exact % is over every round played (a call and the tricks both known), not the average of game percentages.
+import {medalPoints, medalProgress} from "./medals";
 import {buildRounds, longestStreak, RoundResult, RoundRow} from "./gameStats";
 import {GameRows} from "./gamesApi";
 import {PlayingStyle, playingStyleOver} from "./playingStyle";
@@ -167,19 +168,21 @@ export const rate = (t: Tally): number | null => share(t.hits, t.count)
 // ---------------------------------------------------------------- the All time ranking
 
 export interface AllTimeRow {
-    id: number, name: string, games: number, wins: number, average: number, exact: number | null, best: number, rank: number
+    id: number, name: string, games: number, wins: number, average: number, exact: number | null, best: number,
+    medals: number, // the medal points: bronze 1, silver 2, gold 3 (Utils/medals)
+    rank: number
 }
-export type RankBy = 'wins' | 'average' | 'exact'
-export const RANKS: RankBy[] = ['wins', 'average', 'exact']
+export type RankBy = 'wins' | 'average' | 'exact' | 'medals'
+export const RANKS: RankBy[] = ['wins', 'average', 'exact', 'medals']
 
-const valueOf = (row: Omit<AllTimeRow, 'rank'>, by: RankBy) => by === 'wins' ? row.wins : by === 'average' ? row.average : row.exact ?? -1
+const valueOf = (row: Omit<AllTimeRow, 'rank'>, by: RankBy) => by === 'wins' ? row.wins : by === 'average' ? row.average : by === 'medals' ? row.medals : row.exact ?? -1
 
 /** Everybody with a finished game, best first on `by` (ties: wins, then average, then exact, then name). Equal values
  *  share a rank (1, 1, 3). */
 export const allTime = (all: GameRows[], by: RankBy = 'wins'): AllTimeRow[] => {
     const rows = knownPlayers(all).flatMap(p => {
         const c = careerOf(p.id, all)
-        return c.totals.games === 0 ? [] : [{id: p.id, name: p.name, games: c.totals.games, wins: c.totals.wins, average: c.totals.average!, exact: c.totals.exact, best: c.totals.best!}]
+        return c.totals.games === 0 ? [] : [{id: p.id, name: p.name, games: c.totals.games, wins: c.totals.wins, average: c.totals.average!, exact: c.totals.exact, best: c.totals.best!, medals: medalPoints(medalProgress(p.id, all))}]
     })
     rows.sort((a, b) => valueOf(b, by) - valueOf(a, by) || b.wins - a.wins || b.average - a.average || (b.exact ?? -1) - (a.exact ?? -1) || a.name.localeCompare(b.name) || a.id - b.id)
     const ranked: AllTimeRow[] = []

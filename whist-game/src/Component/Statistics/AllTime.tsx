@@ -8,10 +8,10 @@ import {useMinLoop} from "../Loaders/Loading";
 import {useCareerGames} from "./useCareerGames";
 import "./statistics.css";
 
-const LABEL: Record<RankBy, Key> = {wins: 'allTime.wins', average: 'allTime.average', exact: 'allTime.exact'}
+const LABEL: Record<RankBy, Key> = {wins: 'allTime.wins', average: 'allTime.average', exact: 'allTime.exact', medals: 'allTime.medals'}
 
 const valueText = (row: AllTimeRow, by: RankBy) =>
-    by === 'wins' ? String(row.wins) : by === 'average' ? formatNumber(row.average) : row.exact === null ? '–' : `${percent(row.exact)}%`
+    by === 'wins' ? String(row.wins) : by === 'medals' ? String(row.medals) : by === 'average' ? formatNumber(row.average) : row.exact === null ? '–' : `${percent(row.exact)}%`
 
 const PODIUM_HEIGHT = [92, 68, 52]
 
@@ -33,7 +33,7 @@ export const AllTime = () => {
             {ready && rows.length === 0 && <div className={'hEmpty'}><b>{t('hub.noFinished')}</b>{t('hub.noFinishedText')}</div>}
             {ready && rows.length > 0 && (
                 <div className={'scroll'}>
-                    <div className={'hubSwitch hubSwitch3'} role={'group'} aria-label={t('allTime.rankBy')}>
+                    <div className={'hubSwitch hubSwitch4'} role={'group'} aria-label={t('allTime.rankBy')}>
                         {RANKS.map(r => <button key={r} type={'button'} aria-pressed={by === r} onClick={() => setBy(r)}>{t(LABEL[r])}</button>)}
                     </div>
                     <div className={'hubPodium'}>

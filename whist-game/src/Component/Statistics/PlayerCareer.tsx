@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
-import {getPlayerSummary, PlayerSummary} from "../../Utils/gamesApi";
+import {GameRows, getPlayerSummary, PlayerSummary} from "../../Utils/gamesApi";
 import {Career, careerOf, knownPlayers, percent, PlayedGame, rate, Tally} from "../../Utils/career";
 import {problemOf} from "../../Utils/useGameId";
 import {displayName, formatNumber, joinList, Key, ordinal, t, useT} from "../../i18n";
@@ -9,7 +9,7 @@ import {AnonymiseSheet, DeletePlayerSheets} from "../History/ConfirmSheets";
 import {SeatAvatar} from "../screenParts";
 import {useMinLoop} from "../Loaders/Loading";
 import {PlayingStyle} from "../EndGameScreen/PlayingStyle";
-import {MedalCabinet} from "./MedalCabinet";
+import {MedalsArea} from "./MedalsArea";
 import {useCareerGames} from "./useCareerGames";
 import "./statistics.css";
 
@@ -165,7 +165,7 @@ const RivalsTab = ({career}: { career: Career }) => {
 
 // ---------------------------------------------------------------- Records
 
-const RecordsTab = ({career, index, names, styles}: { career: Career, index: number, names: string[], styles: Career['records']['style'][] }) => {
+const RecordsTab = ({career, index, names, styles, games, playerId}: { career: Career, index: number, names: string[], styles: Career['records']['style'][], games: GameRows[], playerId: number }) => {
     const {best, worst, winStreak, exactRun} = career.records
     const game = (label: string, pick: { gameId: number, score: number } | null) => (
         <div className={'cRec'}><span>{label}</span>
@@ -179,7 +179,7 @@ const RecordsTab = ({career, index, names, styles}: { career: Career, index: num
                 <div className={'cRec'}><span>{t('career.winStreak')}</span><b>{t('unit.games', {count: winStreak})}</b></div>
                 <div className={'cRec'}><span>{t('career.exactRun')}</span><b>{t('unit.rounds', {count: exactRun})}</b></div>
             </Box>
-            <MedalCabinet title={t('career.medals')}/>
+            <MedalsArea games={games} playerId={playerId} title={t('career.medals')}/>
             <div className={'cStyle'}>
                 <PlayingStyle names={names} playerRounds={names.map(() => [])} selected={index} styles={styles}/>
                 <div className={'cNote'}>{t('career.styleHint')}</div>
@@ -279,7 +279,7 @@ export const PlayerCareer = () => {
                             {tab === 'form' && <FormTab career={career}/>}
                             {tab === 'calls' && <CallsTab career={career}/>}
                             {tab === 'rivals' && <RivalsTab career={career}/>}
-                            {tab === 'records' && <RecordsTab career={career} index={index} names={people.map(x => displayName(x.name))} styles={styles}/>}
+                            {tab === 'records' && <RecordsTab career={career} index={index} names={people.map(x => displayName(x.name))} styles={styles} games={games!} playerId={id!}/>}
                         </div>
                     </>
                 )}

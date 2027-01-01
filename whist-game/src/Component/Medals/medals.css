@@ -61,11 +61,13 @@
   .cabItem, .cabItem .meter i, .medal.t3::after, .medal.big, .conf { animation: none; }
 }
 
-/* the medals page: a player picker above the cabinet */
-.medalsPage .pick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
-.medalsPage .pick button {
+/* the medal area of a screen: a title and, on the landing, a player picker above the cabinet */
+.medalsArea { margin-bottom: 10px; }
+.medalsArea .medalsTitle { font-family: var(--head); font-size: 15px; margin: 4px 0 8px; }
+.medalsArea .pick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.medalsArea .pick button {
   flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 22px;
   border: 2px solid transparent; font-size: 13px; background: var(--surface-2);
 }
-.medalsPage .pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--sel-bg); font-weight: 700; }
-.medalsPage .pick button span:last-child { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.medalsArea .pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--sel-bg); font-weight: 700; }
+.medalsArea .pick button span:last-child { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
