@@ -3,7 +3,7 @@ import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import {getPlayerSummary, PlayerSummary} from "../../Utils/gamesApi";
 import {Career, careerOf, knownPlayers, percent, PlayedGame, rate, Tally} from "../../Utils/career";
 import {problemOf} from "../../Utils/useGameId";
-import {displayName, formatNumber, joinList, ordinal, t, useT} from "../../i18n";
+import {displayName, formatNumber, joinList, Key, ordinal, t, useT} from "../../i18n";
 import {HistoryBar, LoadState} from "../History/parts";
 import {AnonymiseSheet, DeletePlayerSheets} from "../History/ConfirmSheets";
 import {SeatAvatar} from "../screenParts";
@@ -14,7 +14,7 @@ import {useCareerGames} from "./useCareerGames";
 import "./statistics.css";
 
 type Tab = 'form' | 'calls' | 'rivals' | 'records'
-const TABS: { id: Tab, label: Parameters<typeof t>[0] }[] = [
+const TABS: { id: Tab, label: Key }[] = [
     {id: 'form', label: 'career.tabForm'}, {id: 'calls', label: 'career.tabCalls'},
     {id: 'rivals', label: 'career.tabRivals'}, {id: 'records', label: 'career.tabRecords'},
 ]
@@ -27,7 +27,7 @@ const Line = ({label, count, tally}: { label: React.ReactNode, count?: number, t
     const v = rate(tally)
     return (
         <div className={'cLine'} role={'img'} aria-label={`${typeof label === 'string' ? label : ''} ${pct(v)}`.trim()}>
-            <span>{label}{count !== undefined && <small> {t('career.times' as never)}</small>}</span>
+            <span>{label}{count !== undefined && <small> ×{count}</small>}</span>
             <span className={'hubMeter'} aria-hidden><i style={{width: `${v ?? 0}%`}}/></span>
             <b>{pct(v)}</b>
         </div>
@@ -191,7 +191,7 @@ const RecordsTab = ({career, index, names, styles}: { career: Career, index: num
 // ---------------------------------------------------------------- the page
 
 /** Picks a tab with the arrow keys, Home and End, as a tab list does. */
-const useArrowKeys = (count: number, current: number, set: (i: number) => void) => (e: React.KeyboardEvent) => {
+const arrowKeys = (count: number, current: number, set: (i: number) => void) => (e: React.KeyboardEvent) => {
     const next = e.key === 'ArrowRight' ? (current + 1) % count : e.key === 'ArrowLeft' ? (current + count - 1) % count
         : e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : -1
     if (next >= 0) { e.preventDefault(); set(next) }
@@ -249,7 +249,7 @@ export const PlayerCareer = () => {
     const index = Math.max(0, people.findIndex(x => x.id === p.id))
     const tabIndex = TABS.findIndex(x => x.id === tab)
     const chooseTab = (i: number) => { setTab(TABS[i].id); tabRefs.current[i]?.focus() }
-    const onKeys = useArrowKeys(TABS.length, tabIndex, chooseTab)
+    const onKeys = arrowKeys(TABS.length, tabIndex, chooseTab)
 
     return (
         <main className={'scr hist hub'}>

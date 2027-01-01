@@ -199,6 +199,7 @@ describe('Player career', () => {
             'Dealing 75%', 'Not dealing 50%',
             'Of 8 rounds: won fewer than called 13%, exact 63%, won more than called 25%',
         ])
+        expect(within(panel()).getByText('×4')).toBeTruthy() // Ann called 1 in four rounds
     })
 
     test('Rivals: nemesis, easiest rival and the head to head by games finished ahead', async () => {
