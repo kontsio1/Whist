@@ -647,7 +647,7 @@ export const el: Record<Key, Entry> = {
     'medal.lionheart': 'Λεοντόκαρδος', 'medal.lionheart.rule': 'Δηλώσεις 4 ή περισσότερων που πέτυχες',
     'medal.zen': 'Ζεν δάσκαλος', 'medal.zen.rule': 'Δηλώσεις 0 που πέτυχες',
     'medal.comeback': 'Επιστροφή', 'medal.comeback.rule': 'Νίκες αφού ήσουν τελευταίος στη μέση',
-    'medal.highRoller': 'Μεγαλοπαίκτης', 'medal.highRoller.rule': 'Καλύτερο σκορ σε ένα παιχνίδι',
+    'medal.highRoller': 'Τζογαδόρος', 'medal.highRoller.rule': 'Καλύτερο σκορ σε ένα παιχνίδι',
     'medal.soClose': 'Παρά τρίχα', 'medal.soClose.rule': 'Δηλώσεις που αστόχησαν κατά ακριβώς μία',
     'medal.spoon': 'Ξύλινο κουτάλι', 'medal.spoon.rule': 'Παιχνίδια που τελείωσες τελευταίος',
     'medal.regular': 'Θαμώνας', 'medal.regular.rule': 'Παιχνίδια που έπαιξες',

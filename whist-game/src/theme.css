@@ -93,7 +93,7 @@
   --medal-0: #9aa0a8; --medal-0b: #d5d9de;  /* locked */
   --ribbon-1: #c2255c; --ribbon-2: #fffdf8; --ribbon-3: #046865;
   --progress: #b7791f;                       /* the bar to the next tier (same family as --amber) */
-  --medal-scrim: rgba(16, 11, 0, .8);
+  --medal-scrim: rgba(16, 11, 0, .88);
 
   /* a bar's track, a heat map's empty square, the seat of the winner screen's podium */
   --bar-start: #bfe3d6;
