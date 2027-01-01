@@ -76,17 +76,6 @@ export const saveEntry = async (gameId: number, kind: EntryKind, roundNo: number
     await api.post(`/games/${gameId}/${kind}`, {roundNo, [`player${seat}`]: value}, REQUEST)
 }
 
-export interface PlayerStats {
-    accuracy: number
-    precision: (number | null)[]
-    recall: (number | null)[]
-    F1Score: (number | null)[]
-}
-
-/** The confusion-matrix numbers of one player in one game, or null when the player has no completed round. */
-export const getPlayerStats = async (gameId: number, playerId: number): Promise<PlayerStats | null> =>
-    (await api.get<{ confusion: PlayerStats | null }>(`/games/${gameId}/players/${playerId}/stats`, REQUEST)).data.confusion
-
 // ---- the game as the screens read it: one row per round, one column per player ----
 
 /** A game in the row shape the table, autoplay, winner and statistics screens work on (`player1` is seat 1). */
