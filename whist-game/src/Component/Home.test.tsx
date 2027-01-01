@@ -2,7 +2,7 @@ import {ChakraProvider} from "@chakra-ui/react";
 import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes, useLocation} from "react-router-dom";
 import {readFileSync} from "fs";
-import {Home, PICK_MS} from "./Home";
+import {CANVAS_H, CANVAS_W, fitScale, Home, PICK_MS, wrapLines} from "./Home";
 import {useSavedGame} from "../Utils/useSavedGame";
 import {startRematch} from "../Utils/menu";
 
@@ -201,16 +201,149 @@ test('while loading the deck animation stands in for the cards; an unreachable s
     expect((card('New game') as HTMLButtonElement).disabled).toBe(false)
 })
 
-test('the small cards flip in turn (place 0, 1, 2) and the CSS timings are the ticket\'s', () => {
+const css = () => readFileSync(`${__dirname}/screens.css`, 'utf8')
+
+test('the cards are dealt in turn (the big one first, then the small ones in place) and the CSS timings are the ticket\'s', () => {
     ready(game)
     renderHome()
     const places = Array.from(document.querySelectorAll<HTMLElement>('.pc.small')).map(c => c.style.getPropertyValue('--i'))
     expect(places).toEqual(['0', '1', '2'])
-    const css = readFileSync(`${__dirname}/screens.css`, 'utf8')
-    expect(css).toContain('animation: drop .65s')
-    expect(css).toContain('animation: flip .5s ease-in-out backwards; animation-delay: calc(.5s + var(--i) * .17s)')
-    expect(css).toContain('animation: pick .75s')
+    const turns = Array.from(document.querySelectorAll<HTMLElement>('.pc')).map(c => c.style.getPropertyValue('--k'))
+    expect(turns).toEqual(['0', '1', '2', '3'])
+    expect(css()).toContain('animation: flip .5s ease-in-out backwards; animation-delay: calc(.42s + var(--k) * .11s)')
+    expect(css()).toContain('animation: pick .75s')
     expect(PICK_MS).toBe(750)
+})
+
+test('the deck deals the menu: the cards it deals are the ones shown, and there is no second entrance (no drop, no own flip)', () => {
+    ready(game)
+    renderHome()
+    expect(css()).toContain('animation: deal .42s')
+    expect(css()).not.toContain('@keyframes drop')
+    expect(css()).not.toMatch(/\.small \.in \{[^}]*--i/)
+    // every dealt card starts at the big card's place, the small ones from where the row's centre is
+    expect(css()).toMatch(/\.pc\.small \{ --fx: calc\(\(\(var\(--n\) - 1\) \/ 2 - var\(--i\)\) \* 92px\); --fy: -207\.5px/)
+    expect(document.querySelectorAll('.pc')).toHaveLength(4)
+    expect(document.querySelector<HTMLElement>('.row')!.style.getPropertyValue('--n')).toBe('3')
+})
+
+test.each([[null, ['0', '1', '2']], [{...game, finished: true}, ['0', '1', '2', '3']]])(
+    'with fewer cards only those are dealt (%#): the turns are those of the cards shown', (g, turns) => {
+        ready(g)
+        renderHome()
+        expect(document.querySelector<HTMLElement>('.row')!.style.getPropertyValue('--n')).toBe(String(turns.length - 1))
+        expect(Array.from(document.querySelectorAll<HTMLElement>('.pc')).map(c => c.style.getPropertyValue('--k'))).toEqual(turns)
+    })
+
+test('while loading the deck waits in the big card\'s slot, and the cards are dealt from it when the load ends (a quick load deals from a still deck)', () => {
+    mockUse.mockReturnValue({state: {status: 'loading'}, reload})
+    const {unmount} = renderHome()
+    const slot = document.querySelector('.stage > .slot.big')!
+    expect(slot.querySelector('[role="status"]')).toBeTruthy()
+    expect(document.querySelectorAll('.pc')).toHaveLength(0)
+    unmount()
+    // a load shorter than 200 ms never shows the deck: the cards are there at once, at the deck's place, each waiting for its turn
+    ready(game)
+    renderHome()
+    expect(document.querySelectorAll('.pc')).toHaveLength(4)
+    expect(css()).toMatch(/\.menuScr \.pc \{ animation: deal [^}]*backwards; animation-delay: calc\(var\(--k\) \* \.11s\)/)
+})
+
+test('with reduced motion the cards appear in place: nothing is dealt or flipped', () => {
+    ready(game)
+    renderHome()
+    expect(document.querySelector('.menuScr')!.classList.contains('still')).toBe(true)
+    expect(css()).toMatch(/\.menuScr\.still \.pc, \.menuScr\.still \.in[^}]*animation: none/)
+    expect(css()).toMatch(/prefers-reduced-motion: reduce\) \{[^}]*\.scr \*[^}]*animation: none !important/)
+})
+
+test('with motion on the screen is not marked still', () => {
+    motion(false)
+    ready(game)
+    renderHome()
+    expect(document.querySelector('.menuScr')!.classList.contains('still')).toBe(false)
+})
+
+// ---- fix 1: one 320 x 568 canvas, scaled to fit, so a card never changes shape ----
+const SIZES = [[320, 568], [390, 844], [768, 1024], [740, 360]]
+const rule = (selector: string) => {
+    const m = css().match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`))
+    expect(m).toBeTruthy()
+    return m![1]
+}
+const px = (declarations: string, prop: string) => Number(new RegExp(`(?:^|[ ;])${prop}: (\\d+)px`).exec(declarations)![1])
+
+test.each(SIZES)('at %i x %i every card is 5:7, drawn from one canvas scaled by min(width / 320, height / 568)', (w, h) => {
+    const k = fitScale(w, h)
+    expect(k).toBeCloseTo(Math.min(w / 320, h / 568), 10)
+    expect(CANVAS_W * k).toBeLessThanOrEqual(w + 1e-9)
+    expect(CANVAS_H * k).toBeLessThanOrEqual(h + 1e-9)
+    const big = rule('.menuScr .slot.big'), small = rule('.menuScr .slot.small')
+    for (const box of [big, small]) {
+        const ratio = (px(box, 'width') * k) / (px(box, 'height') * k)
+        expect(Math.abs(ratio - 5 / 7)).toBeLessThan(.003) // 200 x 280 and 82 x 115
+    }
+    expect(px(rule('.menuScr .canvas'), 'width')).toBe(CANVAS_W)
+    expect(px(rule('.menuScr .canvas'), 'height')).toBe(CANVAS_H)
+})
+
+test('the landscape phone scales the canvas to about 0.63', () => { expect(fitScale(740, 360)).toBeCloseTo(.634, 2) })
+
+test('the home screen scales its canvas with the screen, the settings button is outside it, and the felt fills the screen', () => {
+    ready(game)
+    renderHome()
+    const canvas = document.querySelector<HTMLElement>('.menuScr > .canvas')!
+    expect(canvas.style.transform).toBe('translate(-50%, -50%) scale(1)') // no layout in the test DOM: the scale stays 1
+    expect(canvas.contains(document.querySelector('.smCorner'))).toBe(false)
+    for (const text of ['Players', 'Rules', 'Call it. Take it. Score it.']) expect(canvas.textContent).toContain(text)
+    expect(rule('.scr.menuScr')).toContain('max-width: none')
+})
+
+test('the canvas follows the size of the screen', () => {
+    ready(game)
+    const size = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390)
+    const high = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(844)
+    renderHome()
+    expect(document.querySelector<HTMLElement>('.canvas')!.style.transform).toBe(`translate(-50%, -50%) scale(${390 / 320})`)
+    size.mockRestore(); high.mockRestore()
+})
+
+test('long card text is wrapped at spaces, and the status line, error and lead text sit inside the canvas', () => {
+    expect(wrapLines('Συνέχεια παιχνιδιού', 14)).toEqual(['Συνέχεια', 'παιχνιδιού'])
+    expect(wrapLines('Ben leads with 52', 26)).toEqual(['Ben leads with 52'])
+    expect(wrapLines('', 10)).toEqual([])
+    expect(rule('.menuScr .notes')).toContain('min-height: 0')
+})
+
+// ---- fix 3: the chosen card grows by its real size, drawn as vectors ----
+test('the chosen card grows by width, height and position, not scale(), and its drawing is vector', () => {
+    const pick = css().match(/@keyframes pick \{([\s\S]*?)\n\}/)![1]
+    expect(pick).not.toContain('scale(')
+    for (const prop of ['width', 'height', 'left', 'top']) expect(pick).toContain(`${prop}:`)
+    expect(pick).toContain('width: 360%') // the same 3.6 times as before
+    ready(game)
+    renderHome()
+    document.querySelectorAll('.pc').forEach(c => {
+        expect(c.querySelector('.face svg')!.getAttribute('viewBox')).toBe('0 0 100 140')
+        expect(c.querySelector('.face svg')!.getAttribute('aria-hidden')).toBe('true')
+    })
+    expect(document.querySelector('.pc.big .face svg')!.textContent).toContain('Resume')
+})
+
+test('a tap takes the chosen card out of the layout to its slot and aims it at the stage, in canvas pixels', () => {
+    jest.useFakeTimers()
+    motion(false)
+    ready(game)
+    renderHome()
+    const rect = (left: number, top: number, width: number, height: number) => ({left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ''}) as DOMRect
+    const stage = document.querySelector('.stage')!, slot = card('History').parentElement!
+    jest.spyOn(stage, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 200, 400))
+    jest.spyOn(slot, 'getBoundingClientRect').mockReturnValue(rect(10, 300, 80, 100))
+    fireEvent.click(card('History'))
+    expect(card('History').style.getPropertyValue('--dx')).toBe('50px') // (100 - 50) / 1
+    expect(card('History').style.getPropertyValue('--dy')).toBe('-150px') // (200 - 350) / 1
+    expect(slot.className).toContain('slot') // the slot stays in the row and holds its place
+    act(() => { jest.advanceTimersByTime(PICK_MS) })
 })
 
 test('the reduced-motion rule reaches the glint, which is a pseudo-element', () => {
