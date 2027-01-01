@@ -10,25 +10,32 @@ export type PlayingStyle = Record<Measure, number | null>
 
 const share = (part: number, whole: number) => whole === 0 ? null : part / whole * 100
 
-/** A player's five measures. `players` is the number of players at the table (the fair share in Boldness). */
-export const playingStyle = (rounds: RoundResult[], players: number): PlayingStyle => {
-    const n = rounds.length
-    const big = rounds.filter(r => r.call >= 2)
-    // rounds that follow a missed one (the very next finished round)
-    const afterMiss = rounds.filter((r, i) => i > 0 && !rounds[i - 1].hit)
-    const sized = rounds.filter(r => r.cards !== undefined) // the hand size is needed for the fair share
-    const cards = sized.reduce((sum, r) => sum + (r.cards ?? 0), 0)
-    const called = sized.reduce((sum, r) => sum + r.call, 0)
-    const off = rounds.reduce((sum, r) => sum + Math.abs(r.call - r.tricks), 0)
-    const boldness = share(called * players, 2 * cards) // 50 = an equal share of the tricks
+/** The five measures over one or more games of one player. Every game is judged on its own (the round after a miss
+ *  must be in the same game, the fair share depends on that game's table size), then the counts are pooled. */
+export const playingStyleOver = (games: { rounds: RoundResult[], players: number }[]): PlayingStyle => {
+    let n = 0, hits = 0, bigN = 0, bigHits = 0, afterN = 0, afterHits = 0, cards = 0, fair = 0, off = 0
+    for (const {rounds, players} of games) {
+        rounds.forEach((r, i) => {
+            n++
+            off += Math.abs(r.call - r.tricks)
+            if (r.hit) hits++
+            if (r.call >= 2) { bigN++; if (r.hit) bigHits++ }
+            if (i > 0 && !rounds[i - 1].hit) { afterN++; if (r.hit) afterHits++ } // follows a missed round (the very next finished one)
+            if (r.cards !== undefined) { cards += r.cards; fair += r.call * players } // the hand size is needed for the fair share
+        })
+    }
+    const boldness = share(fair, 2 * cards) // 50 = an equal share of the tricks
     return {
-        onTarget: share(rounds.filter(r => r.hit).length, n),
+        onTarget: share(hits, n),
         boldness: boldness === null ? null : Math.min(100, boldness),
-        bigCalls: share(big.filter(r => r.hit).length, big.length),
-        bounceBack: share(afterMiss.filter(r => r.hit).length, afterMiss.length),
+        bigCalls: share(bigHits, bigN),
+        bounceBack: share(afterHits, afterN),
         closeness: n === 0 ? null : Math.max(0, 100 - off / n * 100),
     }
 }
+
+/** A player's five measures in one game. `players` is the number of players at the table (the fair share in Boldness). */
+export const playingStyle = (rounds: RoundResult[], players: number): PlayingStyle => playingStyleOver([{rounds, players}])
 
 /** The table: each measure averaged over the players that have a number for it. */
 export const tableStyle = (styles: PlayingStyle[]): PlayingStyle => {
