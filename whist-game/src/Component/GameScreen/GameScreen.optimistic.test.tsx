@@ -1,12 +1,15 @@
 import {ChakraProvider} from "@chakra-ui/react";
+import React from "react";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import api from "../../api";
+import {showError} from "../../Utils/errorToast";
 import {GameScreen} from "./GameScreen";
 
 // The game table with the real useGameData and a server stand-in whose saves finish only when the test says so:
 // every pick shows at once, saves go in order, a failure puts the picks back. No loading animation on a pick.
 jest.mock("../../api", () => ({__esModule: true, default: {get: jest.fn(), post: jest.fn()}}))
+jest.mock("../../Utils/errorToast", () => ({showError: jest.fn()}))
 const mockApi = api as unknown as { get: jest.Mock, post: jest.Mock }
 
 // 3 players; round 1 (1 card) is finished, round 2 (2 cards, Ben deals) has Cy and Ann called, Ben (last) has not
@@ -24,7 +27,7 @@ const detail = () => ({
     })),
 })
 
-interface Save { url: string, body: Record<string, number>, done: () => void, fail: () => void }
+interface Save { url: string, body: Record<string, number>, done: () => void, fail: () => void, lost: () => void }
 let saves: Save[]
 const settle = (i: number) => act(async () => { saves[i].done() })
 const posted = () => mockApi.post.mock.calls.map(([url, body]) => `${(url as string).split('/').pop()} r${body.roundNo} ${Object.entries(body).filter(([k]) => k !== 'roundNo').map(([k, v]) => `${k}=${v}`)}`)
@@ -49,7 +52,7 @@ beforeEach(() => {
             const seat = Number(Object.keys(body).find((k) => k.startsWith('player'))!.slice(6))
             server[body.roundNo - 1][seat - 1][url.endsWith('/call') ? 'calls' : 'tricks'] = body[`player${seat}`]
         }
-        saves.push({url, body, done: () => { entry(); resolve({}) }, fail: () => reject(new Error('Network Error'))})
+        saves.push({url, body, done: () => { entry(); resolve({}) }, fail: () => reject(new Error('Network Error')), lost: () => { entry(); reject(new Error('timeout')) }})
     }))
     jest.spyOn(console, 'error').mockImplementation(() => {})
     jest.spyOn(console, 'warn').mockImplementation(() => {})
@@ -57,13 +60,15 @@ beforeEach(() => {
 afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks() })
 
 const flush = (ms = 0) => act(async () => { jest.advanceTimersByTime(ms) })
-const open = async () => {
-    render(<ChakraProvider><MemoryRouter initialEntries={['/game/7']}><Routes>
+const open = async (strict = false) => {
+    const Wrap = strict ? React.StrictMode : React.Fragment
+    const view = render(<Wrap><ChakraProvider><MemoryRouter initialEntries={['/game/7']}><Routes>
         <Route path='/game/:gameId' element={<GameScreen/>}/><Route path='/' element={<div>home page</div>}/>
         <Route path='/autoplay/:gameId' element={<div>autoplay page</div>}/>
-    </Routes></MemoryRouter></ChakraProvider>)
+    </Routes></MemoryRouter></ChakraProvider></Wrap>)
     await flush(0); await flush(200); await flush(5000) // the load's own loop
     await screen.findByRole('button', {name: /^Ben, round 2,/})
+    return view
 }
 const cell = (name: RegExp) => screen.getByRole('button', {name})
 const num = (label: string) => screen.getByRole('button', {name: label})
@@ -245,4 +250,76 @@ test('with nothing pending a link goes at once', async () => {
     await open()
     fireEvent.click(screen.getByRole('link', {name: 'Menu'}))
     await waitFor(() => expect(screen.getByText('home page')).toBeTruthy())
+})
+
+const fourPicks = () => {
+    pick(/^Ben, round 2,/, 'Call 0')
+    pick(/^Cy, round 2,/, 'Won 1')
+    pick(/^Ann, round 2,/, 'Won 0')
+    pick(/^Ben, round 2,/, 'Won 1')
+}
+
+test('under React.StrictMode the server\'s figure still replaces the table\'s', async () => {
+    await open(true)
+    fourPicks()
+    const realGet = mockApi.get.getMockImplementation()!
+    mockApi.get.mockImplementation(async (url: string) => {
+        const res = await realGet(url) as { data: ReturnType<typeof detail> }
+        res.data.rounds[1].entries[1].score = 77
+        return res
+    })
+    for (let i = 0; i < 4; i++) { await flush(); await settle(i) }
+    await flush()
+    expect(totals()[1]).toBe('89#1')
+})
+
+test('a picker left open when a save fails is closed, and the failed change keeps its Retry', async () => {
+    await open()
+    pick(/^Ben, round 2,/, 'Call 0')
+    fireEvent.click(cell(/^Ann, round 3,/))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    await flush()
+    await act(async () => { saves[0].fail() })
+    await flush()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', {name: 'Retry'})).toBeTruthy()
+    expect(saves).toHaveLength(1)
+})
+
+test('after a failure the table shows what the server really holds: a save whose answer was lost', async () => {
+    await open()
+    pick(/^Ben, round 2,/, 'Call 0')
+    await flush()
+    await act(async () => { saves[0].lost() })                              // the server took it, the answer never came
+    await flush()
+    expect(cell(/^Ben, round 2, called 0/)).toBeTruthy()
+    expect(screen.getByText(/Could not save that/)).toBeTruthy()
+})
+
+test('a pick made while the server is being read is not wiped by that answer', async () => {
+    await open()
+    pick(/^Ben, round 2,/, 'Call 0')
+    let answer!: () => void
+    mockApi.get.mockImplementationOnce(() => { const snap = detail(); return new Promise((res) => { answer = () => res({data: snap}) }) })
+    await flush()
+    await settle(0)                                                         // the queue is empty: the re-read starts
+    await flush()
+    pick(/^Cy, round 2,/, 'Won 1')                                          // a new pick while it is out
+    await act(async () => { answer() })                                     // the stale answer (without it) arrives
+    await flush()
+    expect(cell(/^Cy, round 2, called 1, won 1/)).toBeTruthy()
+    await settle(1)
+    await flush()
+    expect(cell(/^Cy, round 2, called 1, won 1/)).toBeTruthy()
+    expect(server[1][2].tricks).toBe(1)
+})
+
+test('leaving the screen with a save pending lets it finish; a later failure is toasted', async () => {
+    const view = await open()
+    pick(/^Ben, round 2,/, 'Call 0')
+    view.unmount()
+    await flush()
+    await act(async () => { saves[0].fail() })
+    await flush()
+    expect(showError).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'The last change could not be saved and was not kept.')
 })

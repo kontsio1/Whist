@@ -21,7 +21,7 @@ export const useGameData = (gameId: number | null) => {
     const failedRef = useRef<(Pick & { id: number }) | null>(null)
     const nextId = useRef(1)
     const unmounted = useRef(false)
-    useEffect(() => () => { unmounted.current = true }, [])
+    useEffect(() => { unmounted.current = false; return () => { unmounted.current = true } }, []) // StrictMode mounts twice
 
     const show = useCallback((next: GameRows | undefined) => {
         shown.current = next
@@ -31,6 +31,9 @@ export const useGameData = (gameId: number | null) => {
     useEffect(() => {
         if (gameId === null) return
         let cancelled = false
+        queue.current = []
+        failedRef.current = null
+        setFailed(null)
         setLoading(true)
         loadGameRows(gameId).then(r => {
             if (cancelled) return
@@ -62,6 +65,14 @@ export const useGameData = (gameId: number | null) => {
                     failedRef.current = job
                     if (confirmed.current) show(confirmed.current)
                     setFailed(job)
+                    // the answer may have been lost on its way back: show what the server really holds, when it can be read
+                    try {
+                        const server = await loadGameRows(gameId as number)
+                        if (queue.current.length === 0 && failedRef.current === job && !unmounted.current) {
+                            confirmed.current = server
+                            if (JSON.stringify(shown.current) !== JSON.stringify(server)) show(server)
+                        }
+                    } catch (e) { console.error(e) }
                     return false
                 }
                 queue.current.shift()
@@ -126,10 +137,10 @@ export const useGameData = (gameId: number | null) => {
 
     // resolves true once nothing is waiting to be saved, false when a save failed
     const flush = useCallback(async (): Promise<boolean> => {
-        while (draining.current) if (!(await draining.current)) return false
+        while (queue.current.length > 0 && draining.current) if (!(await draining.current)) return false
         return failedRef.current === null
     }, [])
-    const pending = useCallback(() => draining.current !== null || queue.current.length > 0, [])
+    const pending = useCallback(() => queue.current.length > 0, [])
 
     // seats are the players' positions at the table; the id is the seat, as the table has always numbered them
     const playerNames: user[] = (rows?.names ?? []).map((username, i) => ({id: i + 1, username}))

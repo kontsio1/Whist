@@ -84,6 +84,7 @@ export const GameScreen = () => {
     // a failed save takes the corrections of that pick and of every pick after it with it: those values were never saved
     useEffect(() => {
         if (!failedPick) return
+        closePicker()
         failedCorrection.current = corrections.find((c) => c.id === failedPick.id) ?? null
         setCorrections((list) => list.filter((c) => c.id < failedPick.id))
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,6 +101,7 @@ export const GameScreen = () => {
 
     const pick = (kind: Kind, value: number) => {
         if (!editing) return
+        if (saveFailed) return closePicker() // the failed change waits for its Retry
         const cell = editing
         const previous = rounds[cell.roundNo - 1]?.cells[cell.player][kind]
         closePicker()
