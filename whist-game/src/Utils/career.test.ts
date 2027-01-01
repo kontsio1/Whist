@@ -80,6 +80,20 @@ test('Rivals: games finished ahead, a tie is neither, nemesis and easiest rival'
     expect(cat.list.every(r => r.ahead === 0)).toBe(true)
 })
 
+test('no nemesis for a player who beats every rival, no easiest rival for one who loses to every rival', () => {
+    const win = makeGame(70, 'finished', [1, 2, 3], [[2, 1, [2, 0, 0], [2, 0, 0]]]) // Ann 14, Ben 10, Cat 10
+    const a = careerOf(ANN, [win]).rivals
+    expect(a.nemesis).toBeNull()
+    expect(a.easiest).not.toBeNull()
+    const b = careerOf(BEN, [win]).rivals // Ben lost to Ann, tied Cat
+    expect(b.easiest).toBeNull()
+    expect(b.nemesis?.playerId).toBe(ANN)
+    const lose = makeGame(71, 'finished', [1, 2, 3], [[2, 1, [1, 0, 0], [0, 1, 1]]]) // Ann 0, Ben 2, Cat 2
+    const c = careerOf(ANN, [lose]).rivals
+    expect(c.easiest).toBeNull()
+    expect(c.nemesis).not.toBeNull()
+})
+
 test('a single rival is the nemesis when they lead, the easiest rival otherwise; nobody shared, nobody', () => {
     expect(careerOf(BEN, [G1]).rivals).toMatchObject({nemesis: null, easiest: {playerId: ANN}}) // Ben beat Ann
     expect(careerOf(ANN, [G1]).rivals).toMatchObject({nemesis: {playerId: BEN}, easiest: null})

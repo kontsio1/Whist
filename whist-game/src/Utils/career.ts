@@ -113,9 +113,10 @@ export const careerOf = (playerId: number, all: GameRows[]): Career => {
     }
     const list = Array.from(byRival.values()).sort((a, b) => b.games - a.games || a.name.localeCompare(b.name) || a.playerId - b.playerId)
     const hardest = [...list].sort((a, b) => aheadShare(a) - aheadShare(b) || b.games - a.games || a.playerId - b.playerId)
-    // with one rival only, that rival is the nemesis when they lead, the easiest rival otherwise
-    const nemesis = hardest[0] && (list.length > 1 || aheadShare(hardest[0]) <= 0.5) ? hardest[0] : null
-    const easiest = hardest.length > 0 && (list.length > 1 || !nemesis) ? hardest[hardest.length - 1] : null
+    // a nemesis is a rival the player finished ahead of half the games or less; an easiest rival one they beat more often
+    // than not. Whoever beats everybody has no nemesis, whoever loses to everybody no easiest rival (one rival is both cases)
+    const nemesis = hardest.length > 0 && aheadShare(hardest[0]) <= 0.5 ? hardest[0] : null
+    const easiest = hardest.length > 0 && aheadShare(hardest[hardest.length - 1]) > 0.5 ? hardest[hardest.length - 1] : null
 
     const byCall = Array.from({length: BIG_CALL + 1}, (_, call) => ({
         call, plus: call === BIG_CALL,

@@ -14,8 +14,10 @@ import "./statistics.css";
 type Side = 'game' | 'all'
 
 /** The game the landing calls "this game": the one in progress, or else the newest (the last one played or stopped). */
-export const currentGame = (games: GameRows[]): GameRows | null =>
-    games.find(g => g.status === 'in_progress') ?? games.reduce<GameRows | null>((newest, g) => !newest || g.gameId > newest.gameId ? g : newest, null)
+export const currentGame = (games: GameRows[]): GameRows | null => {
+    const newest = (list: GameRows[]) => list.reduce<GameRows | null>((n, g) => !n || g.gameId > n.gameId ? g : n, null)
+    return newest(games.filter(g => g.status === 'in_progress')) ?? newest(games)
+}
 
 /** A row of the standings: avatar, name, a bar as long as the points are to the leader's, the value. */
 const BarRow = ({name, seat, width, value}: { name: string, seat: number, width: number, value: string }) => (
