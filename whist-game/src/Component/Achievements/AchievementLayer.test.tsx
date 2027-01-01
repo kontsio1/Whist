@@ -125,3 +125,21 @@ test('the rule reads right for one: "1 call of 4 or more made"', () => {
     render(<AchievementLayer events={[{...ev('lionheart'), threshold: 1}]}/>)
     expect(card()).toHaveTextContent('Bronze · 1 call of 4 or more made')
 })
+
+test('the announcement is not repeated, or cleared, when the picker opens and closes during a card', () => {
+    const events = [ev('zen', 'Maria', 1)]
+    const {rerender} = render(<AchievementLayer events={events}/>)
+    const said = live()
+    expect(said).toContain('Maria earned')
+    rerender(<AchievementLayer events={events} paused/>)
+    expect(live()).toBe(said)
+    rerender(<AchievementLayer events={events}/>)
+    expect(live()).toBe(said)
+})
+
+test('onShown is told when a card starts to show', () => {
+    const onShown = jest.fn()
+    render(<AchievementLayer events={[ev('zen')]} onShown={onShown}/>)
+    expect(onShown).toHaveBeenCalledTimes(1)
+    expect(onShown.mock.calls[0][0].medal).toBe('zen')
+})

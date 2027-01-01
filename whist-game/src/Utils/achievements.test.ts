@@ -65,3 +65,9 @@ test('decidedRounds keeps only the rounds with every call and tricks number', ()
     expect(d.calls.map((r) => r.roundno)).toEqual([1])
     expect(d.tricks.map((r) => r.roundno)).toEqual([1])
 })
+
+test('only the game that is a new object is looked at: the same games before and after give nothing, whatever they hold', () => {
+    const games = [game(5, 'finished', [[1, 1, 0, 1]]), game(1, 'in_progress', [])]
+    expect(newMedals(games, [...games])).toEqual([])
+    expect(newMedals(games, [games[0], game(1, 'in_progress', [[4, 4, 1, 0]])]).map((e) => e.medal)).toEqual(['lionheart'])
+})

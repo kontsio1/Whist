@@ -23,12 +23,14 @@ interface Props {
     events: MedalEvent[]
     /** True while the number picker is open: the card waits and is not drawn. */
     paused?: boolean
+    /** Called when a card starts to show (once per start). */
+    onShown?: (event: MedalEvent) => void
 }
 
 // The card reveal: a card flies in face down, turns over to the medal, the player and the rule, confetti falls, and
 // it leaves after about four seconds. Only one card at a time. It takes no taps and no focus, so the table underneath
 // stays usable; with reduced motion the card is just there, still, for the same time.
-export const AchievementLayer = ({events, paused = false}: Props) => {
+export const AchievementLayer = ({events, paused = false, onShown}: Props) => {
     const {t} = useT()
     const reduce = useReducedMotion()
     const [queue, setQueue] = useState<MedalEvent[]>([])
@@ -61,8 +63,15 @@ export const AchievementLayer = ({events, paused = false}: Props) => {
     }, [head?.key, paused, reduce]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const line = (e: MedalEvent) => t('ach.announce', {name: e.name, medal: t(`ach.medal.${e.medal}`), tier: t(`ach.tier.${e.tier}`), rule: t(`ach.rule.${e.medal}`, {count: e.threshold})})
-    const text = head && !paused ? line(head) : ''
-    useEffect(() => { setSaid(text) }, [text])
+    // said once per card: a pause (the picker) neither clears it nor repeats it
+    const spoken = useRef<string | null>(null)
+    useEffect(() => {
+        if (!head) { spoken.current = null; setSaid(''); return }
+        if (paused || spoken.current === head.key) return
+        spoken.current = head.key
+        setSaid(line(head))
+    }, [head?.key, paused]) // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (head && !paused) onShown?.(head) }, [head?.key, paused]) // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <>

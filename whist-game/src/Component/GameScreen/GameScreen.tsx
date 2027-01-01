@@ -12,7 +12,7 @@ import {
 } from "./gameSheet";
 import {NumberPicker} from "./NumberPicker";
 import {AchievementLayer} from "../Achievements/AchievementLayer";
-import {useGameMedals} from "../Achievements/useAchievements";
+import {remember, useGameMedals} from "../Achievements/useAchievements";
 import "./GameScreen.css";
 
 const AVATAR_COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
@@ -267,7 +267,7 @@ export const GameScreen = () => {
                 )}
             </>}
             <div className='gsSr' role='status' aria-live='polite'>{announce}</div>
-            <AchievementLayer events={medals} paused={editing !== null}/>
+            <AchievementLayer events={medals} paused={editing !== null} onShown={(e) => remember(e.gameId, [e.key])}/>
         </div>
     )
 }

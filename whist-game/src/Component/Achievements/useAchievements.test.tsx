@@ -1,7 +1,7 @@
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
 import {AchievementLayer} from "./AchievementLayer";
-import {markPlayed, useEndMedals} from "./useAchievements";
+import {markPlayed, remember, useEndMedals} from "./useAchievements";
 import {loadCareerGames} from "../../Utils/careerData";
 import {GameRows} from "../../Utils/gamesApi";
 
@@ -47,4 +47,23 @@ test('nothing comes for a game that was not played here (history, a link), one t
     render(<End id={9}/>)
     await new Promise((r) => setTimeout(r, 20))
     expect(screen.queryByTestId('achievement')).toBeNull()
+})
+
+test('a medal from play that no card showed comes on the end screen; one that was shown or held on opening does not', async () => {
+    // Ann called 4 and made it: bronze Lionheart during play
+    const game: GameRows = {...finished('finished'), calls: [{roundno: 1, player1: 4, player2: 0}] as never, tricks: [{roundno: 1, player1: 4, player2: 0}] as never}
+    const run = async () => {
+        window.localStorage.clear()
+        ;(loadCareerGames as jest.Mock).mockResolvedValue([game])
+        const Probe = () => <p>{useEndMedals(9, true).map((e) => e.medal).join(',')}</p>
+        const view = render(<Probe/>)
+        await new Promise((r) => setTimeout(r, 20))
+        const text = view.container.textContent ?? ''
+        view.unmount()
+        return text
+    }
+    markPlayed(9)
+    expect(await run()).toContain('lionheart')                              // the player left before its card came
+    remember(9, ['9:10:lionheart:1'])
+    expect(await run()).not.toContain('lionheart')                          // its card was shown
 })

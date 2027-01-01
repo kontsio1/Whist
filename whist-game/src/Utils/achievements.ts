@@ -26,6 +26,22 @@ export const MEDAL_MOMENT: Record<MedalId, 'game' | 'end'> = {
 
 const complete = (row: Record<string, unknown> | undefined, seats: number[]) => !!row && seats.every((s) => typeof row[`player${s}`] === 'number')
 
+const decided = new WeakMap<GameRows, GameRows>() // games are not changed after they are built, so this is kept per object
+const decidedOf = (game: GameRows) => {
+    let d = decided.get(game)
+    if (!d) decided.set(game, d = decidedRounds(game))
+    return d
+}
+// the tiers a player held in a list of games (a game screen asks with the same `before` list on every pick)
+const tiersBefore = new WeakMap<GameRows[], Map<number, Map<MedalId, number>>>()
+const tiersOf = (before: GameRows[], playerId: number) => {
+    let byPlayer = tiersBefore.get(before)
+    if (!byPlayer) tiersBefore.set(before, byPlayer = new Map())
+    let tiers = byPlayer.get(playerId)
+    if (!tiers) byPlayer.set(playerId, tiers = new Map(medalProgress(playerId, before.map(decidedOf), {live: true}).map((m) => [m.id, m.tier])))
+    return tiers
+}
+
 /** The game as far as it is decided: a round counts once every player has a call and a tricks number (all the tricks are in). */
 export const decidedRounds = (game: GameRows): GameRows => {
     const seats = game.playerIds.map((_, i) => i + 1)
@@ -39,14 +55,15 @@ export const decidedRounds = (game: GameRows): GameRows => {
  *  of each medal). Rounds not yet decided do not count, so a medal comes once a round is complete, and goes again when
  *  a correction or a failed save takes the round back. The game being played counts as it stands (`live`). */
 export const newMedals = (before: GameRows[], after: GameRows[]): MedalEvent[] => {
-    const was = new Map(before.map((g) => [g.gameId, JSON.stringify(g)]))
-    const changed = after.filter((g) => was.get(g.gameId) !== JSON.stringify(g))
+    // the games are told apart by object: only the game being played is a new object on a pick
+    const was = new Map(before.map((g) => [g.gameId, g]))
+    const changed = after.filter((g) => was.get(g.gameId) !== g)
     if (changed.length === 0) return []
-    const b = before.map(decidedRounds), a = after.map(decidedRounds)
+    const a = after.map(decidedOf)
     const events: MedalEvent[] = []
     for (const game of changed) {
         game.playerIds.forEach((playerId, seat) => {
-            const old = new Map(medalProgress(playerId, b, {live: true}).map((m) => [m.id, m.tier]))
+            const old = tiersOf(before, playerId)
             for (const m of medalProgress(playerId, a, {live: true})) {
                 if (m.tier <= (old.get(m.id) ?? 0) || m.tier === 0) continue
                 const tier = m.tier as 1 | 2 | 3
