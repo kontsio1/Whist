@@ -126,6 +126,7 @@ export const el: Record<Key, Entry> = {
     'game.endGame': 'τέλος παιχνιδιού',
     'game.saveFailed': 'Δεν αποθηκεύτηκε.',
     'game.retry': 'Επανάληψη',
+    'game.saveLost': 'Η τελευταία αλλαγή δεν αποθηκεύτηκε και δεν κρατήθηκε.',
     'game.keyCall': 'δηλ.',
     'game.keyWon': 'πήρε',
     'game.brokenRound': 'Γύρος {round}: {issues}',

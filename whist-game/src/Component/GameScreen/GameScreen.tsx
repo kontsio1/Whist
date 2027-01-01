@@ -1,6 +1,6 @@
 import {useToast} from "@chakra-ui/react";
 import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
-import {Link} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import {Loading, useMinLoop} from "../Loaders/Loading";
 import {useT} from "../../i18n";
 import {showError} from "../../Utils/errorToast";
@@ -23,6 +23,7 @@ interface CellRef {
 
 // a correction that can be taken back: the number the cell held before (the server cannot clear a number)
 interface Correction extends CellRef {
+    id: number // the pick that made it (see useGameData)
     kind: Kind
     previous: number
 }
@@ -34,28 +35,25 @@ const Icon = ({d, extra}: { d: string, extra?: string }) => (
 
 export const GameScreen = () => {
     const toast = useToast()
+    const navigate = useNavigate()
     const {t} = useT()
     const gameId = useGameId()
     const {
-        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload, addCall, addTrick
+        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload, addCall, addTrick,
+        saveFailed, failedPick, retry: retrySave, flush, pending
     } = useGameData(gameId)
     const [editing, setEditing] = useState<CellRef | null>(null)
-    const [saving, setSaving] = useState(false)
-    // the animation covers the screen from the first save until its loop has ended (see useMinLoop); nothing behind it can be used meanwhile
-    const overlayOn = useMinLoop(saving)
+    // only the screen's own first load shows the animation (held for its whole loop); a pick never does
     const holdLoad = useMinLoop(loading)
-    const busy = saving || overlayOn
-    // a refusal from the server (the dealer's blocked call) and a failed save are shown once the overlay has gone
-    const [refusal, setRefusal] = useState<string | null>(null)
-    const returnFocus = useRef<() => HTMLElement | null>(() => null)
-    // after a failed save the warning shows and `retry` repeats that write
-    const [saveFailed, setSaveFailed] = useState(false)
-    const retryRef = useRef<(() => Promise<boolean>) | null>(null)
     const [corrections, setCorrections] = useState<Correction[]>([])
+    // what the polite live region says: the cell that was just changed, once
+    const [announce, setAnnounce] = useState('')
     const screenRef = useRef<HTMLDivElement>(null)
     const gridRef = useRef<HTMLDivElement>(null)
     const cellEls = useRef<Record<string, HTMLButtonElement | null>>({})
     const shownRound = useRef<number | null>(null)
+    // the correction of the pick that failed, so that Retry can put it back
+    const failedCorrection = useRef<Correction | null>(null)
 
     const n = playerNames.length
     const rounds = useMemo(
@@ -83,79 +81,78 @@ export const GameScreen = () => {
 
     const closePicker = useCallback(() => setEditing(null), [])
 
+    // a failed save takes the corrections of that pick and of every pick after it with it: those values were never saved
     useEffect(() => {
-        if (overlayOn || refusal === null) return
-        showError(toast, t('game.toastTitle'), refusal)
-        setRefusal(null)
-    }, [overlayOn, refusal, toast, t])
+        if (!failedPick) return
+        failedCorrection.current = corrections.find((c) => c.id === failedPick.id) ?? null
+        setCorrections((list) => list.filter((c) => c.id < failedPick.id))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [failedPick])
 
-    // when the overlay goes, focus returns to where it was (the cell that was edited, or the undo button) unless the user has moved it
-    const wasOn = useRef(false)
+    const showRefusal = (verdict: RuleResult) => showError(toast, t('game.toastTitle'), verdict.message ?? '')
+
+    // the changed cell is read out once, from its own label once the table has it (the focus does not move)
+    const [changed, setChanged] = useState<{ key: string, n: number } | null>(null)
     useEffect(() => {
-        if (wasOn.current && !overlayOn) {
-            const active = document.activeElement
-            if (!active || active === document.body) returnFocus.current()?.focus()
-        }
-        wasOn.current = overlayOn
-    }, [overlayOn])
+        if (changed) setAnnounce(cellEls.current[changed.key]?.getAttribute('aria-label') ?? '')
+    }, [changed])
+    const say = (cell: CellRef) => setChanged((c) => ({key: `${cell.roundNo}-${cell.player}`, n: (c?.n ?? 0) + 1}))
 
-    const save = async (
-        send: (roundNo: number, player: string, value: number) => Promise<RuleResult>,
-        cell: CellRef, value: number
-    ): Promise<boolean> => {
-        setSaving(true)
-        try {
-            const verdict = await send(cell.roundNo, `player${cell.player + 1}`, value)
-            if (!verdict.ok) setRefusal(verdict.message ?? '')
-            setSaveFailed(false)
-            retryRef.current = null
-            return verdict.ok
-        } catch (error) {
-            console.error(error)
-            setSaveFailed(true)
-            return false
-        } finally {
-            setSaving(false)
-        }
-    }
-
-    const pick = async (kind: Kind, value: number) => {
+    const pick = (kind: Kind, value: number) => {
         if (!editing) return
         const cell = editing
         const previous = rounds[cell.roundNo - 1]?.cells[cell.player][kind]
-        if (previous === value) return closePicker()
         closePicker()
-        returnFocus.current = () => cellEls.current[`${cell.roundNo}-${cell.player}`]
+        if (previous === value) return
         if (navigator.vibrate) navigator.vibrate(8)
-        const attempt = async () => {
-            const saved = await save(kind === 'call' ? addCall : addTrick, cell, value)
-            if (saved && typeof previous === 'number') setCorrections((list) => [...list, {...cell, kind, previous}])
-            return saved
-        }
-        retryRef.current = attempt
-        await attempt()
+        // the table shows the number at once; the save goes on in the background (see useGameData)
+        const verdict = (kind === 'call' ? addCall : addTrick)(cell.roundNo, `player${cell.player + 1}`, value)
+        if (!verdict.ok) return showRefusal(verdict)
+        say(cell)
+        if (typeof previous === 'number') setCorrections((list) => [...list, {...cell, kind, previous, id: verdict.id ?? 0}])
     }
 
-    const undo = async () => {
+    const undo = () => {
         const last = corrections[corrections.length - 1]
-        if (!last || busy || saveFailed) return
+        if (!last || saveFailed) return
         closePicker()
-        const from = document.activeElement as HTMLElement | null
-        returnFocus.current = () => from && from.isConnected && !(from as HTMLButtonElement).disabled ? from : cellEls.current[`${last.roundNo}-${last.player}`]
-        const attempt = async () => {
-            const saved = await save(last.kind === 'call' ? addCall : addTrick, last, last.previous)
-            if (saved) setCorrections((list) => list.slice(0, -1))
-            return saved
-        }
-        retryRef.current = attempt
-        await attempt()
+        // undo is a pick like any other: it queues the number the cell held before
+        const verdict = (last.kind === 'call' ? addCall : addTrick)(last.roundNo, `player${last.player + 1}`, last.previous)
+        if (!verdict.ok) return showRefusal(verdict)
+        say(last)
+        setCorrections((list) => list.slice(0, -1))
     }
 
-    const retry = () => { if (!busy) retryRef.current?.() }
+    // repeats the save that failed and nothing else
+    const retry = () => {
+        const verdict = retrySave()
+        if (!verdict.ok) return showRefusal(verdict)
+        const was = failedCorrection.current
+        failedCorrection.current = null
+        if (was) setCorrections((list) => [...list, {...was, id: verdict.id ?? 0}])
+    }
+
+    // Leaving with saves pending: the links wait for the queue to finish and go on once it has; if a save fails the player
+    // stays here, where the warning and Retry are. Closing the tab asks first, and a failure after the screen has gone is toasted.
+    const leave = (to: string) => (event: React.MouseEvent) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || !pending()) return
+        event.preventDefault()
+        flush().then((ok) => { if (ok) navigate(to) })
+    }
+    const lostWarning = useRef(() => {})
+    lostWarning.current = () => showError(toast, t('game.toastTitle'), t('game.saveLost'))
+    useEffect(() => {
+        const ask = (event: BeforeUnloadEvent) => { if (pending()) { event.preventDefault(); event.returnValue = '' } }
+        window.addEventListener('beforeunload', ask)
+        return () => {
+            window.removeEventListener('beforeunload', ask)
+            if (pending()) flush().then((ok) => { if (!ok) lostWarning.current() })
+        }
+    }, [pending, flush])
 
     const openCell = (round: SheetRound, player: number) => {
         // a failed save stays on screen with its Retry until it goes through, so no other cell is opened meanwhile
-        if (busy || saveFailed || round.roundNo > lastCalledRound + 1) return
+        if (saveFailed || round.roundNo > lastCalledRound + 1) return
         setEditing({roundNo: round.roundNo, player})
     }
 
@@ -188,20 +185,20 @@ export const GameScreen = () => {
     }
 
     return (
-        <div className='gsScreen' ref={screenRef} aria-busy={busy} style={{'--n': n} as React.CSSProperties}>
+        <div className='gsScreen' ref={screenRef} style={{'--n': n} as React.CSSProperties}>
             <div className='gsBar'>
-                <Link to='/' className='gsIb' aria-label={t('game.menu')}><Icon d='M4 7h16M4 12h16M4 17h16'/></Link>
+                <Link to='/' className='gsIb' aria-label={t('game.menu')} onClick={leave('/')}><Icon d='M4 7h16M4 12h16M4 17h16'/></Link>
                 <div className='gsTitle'><b>{title.main}</b><span>{title.sub}</span></div>
-                <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label={t('game.autoplay')}><Icon d='M7 4l13 8-13 8z'/></Link>
+                <Link to={`/autoplay/${gameId}`} className='gsIb' aria-label={t('game.autoplay')} onClick={leave(`/autoplay/${gameId}`)}><Icon d='M7 4l13 8-13 8z'/></Link>
                 <button className='gsIb' aria-label={t('game.undo')} title={t('game.undoTitle')}
-                        disabled={corrections.length === 0 || busy || saveFailed} onClick={undo}>
+                        disabled={corrections.length === 0 || saveFailed} onClick={undo}>
                     <Icon d='M9 14 4 9l5-5' extra='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/>
                 </button>
-                <Link to={`/endGame/${gameId}`} className='gsIb' aria-label={t('game.endGame')}><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
+                <Link to={`/endGame/${gameId}`} className='gsIb' aria-label={t('game.endGame')} onClick={leave(`/endGame/${gameId}`)}><Icon d='M5 21V4h11l-1.5 4L16 12H5'/></Link>
             </div>
-            {saveFailed && !overlayOn && (
+            {saveFailed && (
                 <div className='gsSave' role='alert'>
-                    {t('game.saveFailed')} <button className='gsRetry' onClick={retry} disabled={busy}>{t('game.retry')}</button>
+                    {t('game.saveFailed')} <button className='gsRetry' onClick={retry}>{t('game.retry')}</button>
                 </div>
             )}
             {loading || holdLoad ? <Loading/> : <>
@@ -264,7 +261,7 @@ export const GameScreen = () => {
                                   container={screenRef.current} onPick={pick} onClose={closePicker}/>
                 )}
             </>}
-            {overlayOn && <Loading overlay/>}
+            <div className='gsSr' role='status' aria-live='polite'>{announce}</div>
         </div>
     )
 }

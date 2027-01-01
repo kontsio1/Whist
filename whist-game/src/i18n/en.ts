@@ -121,6 +121,7 @@ export const en = messages({
     'game.endGame': 'end game',
     'game.saveFailed': 'Could not save that.',
     'game.retry': 'Retry',
+    'game.saveLost': 'The last change could not be saved and was not kept.',
     'game.keyCall': 'call',
     'game.keyWon': 'won',
     'game.brokenRound': 'Round {round}: {issues}',

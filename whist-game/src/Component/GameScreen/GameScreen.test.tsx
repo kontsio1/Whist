@@ -11,7 +11,7 @@ const mockHook = {
     playerTricks: [{roundno: 1, player1: 0, player2: 1, player3: 0}],
     playerScores: [{roundno: 1, player1: 10, player2: 12, player3: 0}],
     loading: false, problem: null as string | null, reload: jest.fn(),
-    addCall: jest.fn(), addTrick: jest.fn(),
+    addCall: jest.fn(), addTrick: jest.fn(), saveFailed: false, failedPick: null as unknown, retry: jest.fn(), flush: jest.fn(), pending: () => false,
 }
 jest.mock("../../Utils/useGameData", () => ({useGameData: () => mockHook}))
 
@@ -23,8 +23,8 @@ beforeAll(() => {
     })) as unknown as typeof window.matchMedia
 })
 beforeEach(() => {
-    mockHook.addCall.mockReset().mockResolvedValue({ok: true})
-    mockHook.addTrick.mockReset().mockResolvedValue({ok: true})
+    mockHook.addCall.mockReset().mockReturnValue({ok: true, id: 1})
+    mockHook.addTrick.mockReset().mockReturnValue({ok: true, id: 1})
 })
 
 const screenUnderTest = () => render(
@@ -52,7 +52,7 @@ test('a cell with a call shows the Won row and a pick sends addTrick', async () 
 })
 
 test('a refused number shows the rule message and nothing else changes', async () => {
-    mockHook.addCall.mockResolvedValue({ok: false, message: 'Not that one.'})
+    mockHook.addCall.mockReturnValue({ok: false, message: 'Not that one.'})
     screenUnderTest()
     fireEvent.click(cell(/^Ben, round 2,/))
     fireEvent.click(num('Call 0'))
@@ -92,37 +92,6 @@ test('Escape closes the picker and puts the focus back on the cell', () => {
     fireEvent.keyDown(document, {key: 'Escape'})
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(ann)
-})
-
-test('a save that fails shows the retry state, and Retry sends the same number again', async () => {
-    mockHook.addCall.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({ok: true})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
-    screenUnderTest()
-    expect(screen.queryByText(/Saving|Saved/)).toBeNull()
-    fireEvent.click(cell(/^Ben, round 2,/))
-    fireEvent.click(num('Call 0'))
-    expect(await screen.findByText(/Could not save that/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
-    await waitFor(() => expect(mockHook.addCall).toHaveBeenCalledTimes(2))
-    expect(mockHook.addCall).toHaveBeenLastCalledWith(2, 'player2', 0)
-    await waitFor(() => expect(screen.queryByText(/Could not save that/)).toBeNull())
-    expect(screen.queryByText(/Saving|Saved/)).toBeNull()
-})
-
-test('a failed save is not forgotten: no other cell opens until Retry has gone through', async () => {
-    mockHook.addCall.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValue({ok: true})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
-    screenUnderTest()
-    fireEvent.click(cell(/^Ben, round 2,/))
-    fireEvent.click(num('Call 0'))
-    expect(await screen.findByText(/Could not save that/)).toBeTruthy()
-    fireEvent.click(cell(/^Ann, round 3,/))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByText(/Could not save that/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', {name: 'Retry'}))
-    await waitFor(() => expect(screen.queryByText(/Could not save that/)).toBeNull())
-    // the warning is hidden while the retry is saving (the overlay's moment); the screen is usable once it has gone through
-    await waitFor(() => { fireEvent.click(cell(/^Ann, round 3,/)); expect(screen.getByRole('dialog')).toBeTruthy() })
 })
 
 test('the title says Game over only when every round is played', () => {

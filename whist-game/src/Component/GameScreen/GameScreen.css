@@ -91,3 +91,6 @@
 .gsPopRow.won .gsNum.on { background: var(--mint); color: var(--on-mint); }
 .gsWhy { font-size: 11px; color: var(--pop-lav); margin-top: 7px; }
 @media (prefers-reduced-motion: reduce) { .gsPop { animation: none; } }
+
+/* read out by screen readers only: the cell that was just changed */
+.gsSr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
