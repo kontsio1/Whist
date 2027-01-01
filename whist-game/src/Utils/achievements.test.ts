@@ -56,8 +56,8 @@ test('end-of-game medals come only when the game is finished, and are split from
     const live = newMedals([], [game(1, 'in_progress', rounds)])
     expect(endMedals(live)).toEqual([])
     const done = newMedals([], [game(1, 'finished', rounds)])
-    expect(endMedals(done).map((e) => `${e.name} ${e.medal}`).sort()).toEqual(['Ann champion', 'Ben woodenSpoon'])
-    expect(gameMedals(done).every((e) => !['champion', 'woodenSpoon', 'regular', 'comeback'].includes(e.medal))).toBe(true)
+    expect(endMedals(done).map((e) => `${e.name} ${e.medal}`).sort()).toEqual(['Ann champion', 'Ben spoon'])
+    expect(gameMedals(done).every((e) => !['champion', 'spoon', 'regular', 'comeback'].includes(e.medal))).toBe(true)
 })
 
 test('decidedRounds keeps only the rounds with every call and tricks number', () => {
@@ -70,4 +70,12 @@ test('only the game that is a new object is looked at: the same games before and
     const games = [game(5, 'finished', [[1, 1, 0, 1]]), game(1, 'in_progress', [])]
     expect(newMedals(games, [...games])).toEqual([])
     expect(newMedals(games, [games[0], game(1, 'in_progress', [[4, 4, 1, 0]])]).map((e) => e.medal)).toEqual(['lionheart'])
+})
+
+test('Comeback kid comes at the end: last after half of the rounds, then the win', () => {
+    const rounds: R[] = [[1, 0, 0, 1], [3, 3, 0, 0]]                      // Ann is last after round 1 and wins the game
+    expect(endMedals(newMedals([], [game(1, 'in_progress', rounds)])).map((e) => e.medal)).toEqual([])
+    const end = endMedals(newMedals([], [game(1, 'finished', rounds)]))
+    expect(end.map((e) => `${e.name} ${e.medal}`).sort()).toEqual(['Ann champion', 'Ann comeback', 'Ben spoon'])
+    expect(end.find((e) => e.medal === 'comeback')).toMatchObject({tier: 1, threshold: 1})
 })

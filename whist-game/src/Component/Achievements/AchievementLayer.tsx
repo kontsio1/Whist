@@ -1,17 +1,14 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useT} from "../../i18n";
 import {MedalEvent} from "../../Utils/achievements";
-import {MedalId} from "../../Utils/medals";
+import {MEDALS} from "../../Utils/medals";
 import {useReducedMotion} from "../Autoplay/useReducedMotion";
 import "./Achievements.css";
 
 export const SHOW_MS = 4000 // the card stays this long (flight and flip included), then leaves
 export const LEAVE_MS = 380
 
-const ICON: Record<MedalId, string> = {
-    champion: '\u{1F3C6}', sharpshooter: '\u{1F3AF}', lionheart: '\u{1F981}', zen: '\u{1F9D8}', comeback: '\u{1F680}',
-    highRoller: '\u{1F4B0}', soClose: '\u{1F62C}', woodenSpoon: '\u{1F944}', regular: '\u{1F4C5}',
-}
+const ICON: Record<string, string> = Object.fromEntries(MEDALS.map((m) => [m.id, m.icon]))
 const SEAT_COLOURS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
 const BITS = Array.from({length: 24}, (_, i) => {
     const angle = i / 24 * 2 * Math.PI, radius = 170 * (.5 + (i * 37 % 10) / 14)
@@ -62,7 +59,7 @@ export const AchievementLayer = ({events, paused = false, onShown}: Props) => {
         return () => { clearTimeout(out); clearTimeout(gone) }
     }, [head?.key, paused, reduce]) // eslint-disable-line react-hooks/exhaustive-deps
 
-    const line = (e: MedalEvent) => t('ach.announce', {name: e.name, medal: t(`ach.medal.${e.medal}`), tier: t(`ach.tier.${e.tier}`), rule: t(`ach.rule.${e.medal}`, {count: e.threshold})})
+    const line = (e: MedalEvent) => t('ach.announce', {name: e.name, medal: t(`medal.${e.medal}`), tier: t(`ach.tier.${e.tier}`), rule: t(`ach.rule.${e.medal}`, {count: e.threshold})})
     // said once per card: a pause (the picker) neither clears it nor repeats it
     const spoken = useRef<string | null>(null)
     useEffect(() => {
@@ -83,7 +80,7 @@ export const AchievementLayer = ({events, paused = false, onShown}: Props) => {
                         <div className='achFlip'>
                             <div className='achFace'>
                                 <span className={`achMedal t${head.tier}`}>{ICON[head.medal]}</span>
-                                <b className='achName'>{t(`ach.medal.${head.medal}`)}</b>
+                                <b className='achName'>{t(`medal.${head.medal}`)}</b>
                                 <span className='achWho'>
                                     <span className='achAv' style={{background: SEAT_COLOURS[head.seat % 6]}}>{Array.from(head.name)[0]?.toUpperCase() ?? '?'}</span>
                                     <b>{head.name}</b>

@@ -6,8 +6,6 @@ import {loadCareerGames} from "../../Utils/careerData";
 import {GameRows} from "../../Utils/gamesApi";
 
 jest.mock("../../Utils/careerData", () => ({loadCareerGames: jest.fn()}))
-// the per-game fallback of loadHistory must not reach a real server
-jest.mock("../../Utils/gamesApi", () => ({...jest.requireActual("../../Utils/gamesApi"), getGames: jest.fn().mockRejectedValue(new Error('down'))}))
 
 // every answer here is an already-settled promise: a few turns of the microtask queue let the whole chain finish, with no clock
 const settle = () => act(async () => { for (let i = 0; i < 25; i++) await Promise.resolve() })

@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {endMedals, gameMedals, MedalEvent, newMedals} from "../../Utils/achievements";
-import {loadHistory} from "./loadHistory";
+import {loadCareerGames} from "../../Utils/careerData";
 import {GameRows} from "../../Utils/gamesApi";
 
 const PLAYED_KEY = 'whist.achievements.played' // session: the games played on this device since the tab opened
@@ -39,7 +39,7 @@ export const useGameMedals = (rows: GameRows | undefined): MedalEvent[] => {
         if (gameId === undefined || !playing) return
         markPlayed(gameId)
         let cancelled = false
-        loadHistory().then((games) => { if (!cancelled) setHistory({gameId, games: games.filter((g) => g.gameId !== gameId)}) })
+        loadCareerGames().then((games) => { if (!cancelled) setHistory({gameId, games: games.filter((g) => g.gameId !== gameId)}) })
             .catch((error) => console.error(error)) // no history, no popups; the table is not affected
         return () => { cancelled = true }
     }, [gameId, playing])
@@ -64,7 +64,7 @@ export const useEndMedals = (gameId: number | null, finished: boolean): MedalEve
     useEffect(() => {
         if (gameId === null || !finished || !read(PLAYED_KEY, session).includes(gameId) || read(SHOWN_KEY, local).includes(gameId)) return
         let cancelled = false
-        loadHistory().then((games) => {
+        loadCareerGames().then((games) => {
             if (cancelled) return
             const game = games.find((g) => g.gameId === gameId)
             if (!game || game.status !== 'finished') return

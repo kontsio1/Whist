@@ -20,7 +20,7 @@ export interface MedalEvent {
 
 /** When a medal is known: while a game is played (as its rounds are completed), or only once the game has finished. */
 export const MEDAL_MOMENT: Record<MedalId, 'game' | 'end'> = {
-    champion: 'end', comeback: 'end', woodenSpoon: 'end', regular: 'end',
+    champion: 'end', comeback: 'end', spoon: 'end', regular: 'end',
     sharpshooter: 'game', lionheart: 'game', zen: 'game', highRoller: 'game', soClose: 'game',
 }
 
@@ -69,7 +69,7 @@ export const newMedals = (before: GameRows[], after: GameRows[]): MedalEvent[] =
                 const tier = m.tier as 1 | 2 | 3
                 events.push({
                     key: `${game.gameId}:${playerId}:${m.id}:${tier}`, gameId: game.gameId, playerId, seat, name: game.names[seat] ?? '',
-                    medal: m.id, tier, threshold: MEDALS.find((d) => d.id === m.id)?.thresholds[tier - 1] ?? 0
+                    medal: m.id, tier, threshold: MEDALS.find((d) => d.id === m.id)?.targets[tier - 1] ?? 0
                 })
             }
         })
