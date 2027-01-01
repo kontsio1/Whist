@@ -76,7 +76,7 @@ const Radar = ({player, rival, mine, theirs, mineColor, theirColor}: {
 
 const Bar = ({value, color, name, delay, rival}: { value: number | null, color: string, name: string, delay: number, rival?: boolean }) => (
     <div className={`ps-bar${rival ? ' rival' : ''}`} role={'img'} aria-label={`${name}: ${value === null ? t('style.none') : pct(value)}`}>
-        <div aria-hidden>{value !== null && <i style={{width: `${Math.max(shown(value) ?? 0, 1)}%`, background: color, animationDelay: `${delay}ms`}}/>}</div>
+        <div aria-hidden>{value !== null && <i style={{width: `${shown(value)}%`, background: color, animationDelay: `${delay}ms`}}/>}</div>
         <b aria-hidden>{pct(value)}</b>
     </div>
 )
