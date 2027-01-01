@@ -609,7 +609,7 @@ export const en = messages({
     'career.h2hNote': 'Games where they finished ahead. A tie counts for neither.',
     'career.noRivals': 'Nobody else has finished a game with them yet.',
     'career.h2hRow': '{name}: ahead in {ahead} of {games} games, behind in {behind}, tied in {tied}',
-    'career.tied': '{count} tied',
+    'career.tied': {one: '{count} tied', other: '{count} tied'},
     'career.records': 'Records',
     'career.bestGame': 'Best game',
     'career.worstGame': 'Worst game',

@@ -35,7 +35,7 @@
 .hub .hubPodium .av { width: 44px; height: 44px; font-size: 18px; }
 .hub .hubRank .hubPos { width: 18px; text-align: center; font-family: var(--head); color: var(--muted-2); }
 .hub .hubRank .hubVal { font-family: var(--head); color: var(--accent); font-size: 17px; }
-.hub .hubRank .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hub .hubRank .nm { flex: 1; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; } /* the longer Greek line wraps instead of losing the average */
 
 /* the player career page */
 .hub .cPick { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
