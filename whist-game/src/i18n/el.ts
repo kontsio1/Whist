@@ -7,8 +7,7 @@ import type {Key} from "./en";
 //   calls = Δηλώσεις        tricks = Μπάζες        round = Γύρος        dealer = Μάνα
 //   score = Σκορ            winner = Νικητής       rematch = Ρεβάνς     resume = Συνέχεια παιχνιδιού
 //   past games = Παλιά παιχνίδια
-//   autoplay = Καθοδηγούμενη λειτουργία   accuracy = Ακρίβεια   consistency = Συνέπεια
-//   sensitivity = Ευαισθησία
+//   autoplay = Καθοδηγούμενη λειτουργία
 
 export const el: Record<Key, Entry> = {
     'app.title': 'Whist',
@@ -309,9 +308,6 @@ export const el: Record<Key, Entry> = {
     'race.summary': 'Γύρος {round}: {list}',
     'race.tip': 'Γύρος {round}',
     'race.tipCards': 'Γύρος {round} ({cards})',
-    'radar.accuracy': 'ακρίβεια',
-    'radar.precision': 'συνέπεια',
-    'radar.recall': 'ευαισθησία',
     // ---- Autoplay (guided mode) ----
     'ap.stepDeal': 'Μοίρασμα',
     'ap.stepCall': 'Δηλώνει: {name}',

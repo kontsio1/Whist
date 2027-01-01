@@ -304,9 +304,6 @@ export const en = messages({
     'race.summary': 'Round {round}: {list}',
     'race.tip': 'Round {round}',
     'race.tipCards': 'Round {round} ({cards})',
-    'radar.accuracy': 'accuracy',
-    'radar.precision': 'precision',
-    'radar.recall': 'recall',
     // ---- Autoplay (guided mode) ----
     'ap.stepDeal': 'Deal',
     'ap.stepCall': '{name} calls',
