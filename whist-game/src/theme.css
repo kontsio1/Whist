@@ -95,6 +95,7 @@
   --c1: #046865; --c2: #694873; --c3: #2e9c7f; --c4: #8a6fd0; --c5: #b7791f; --c6: #2b6cb0;
   --on-c1: #ffffff; --on-c2: #ffffff; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #100b00; --on-c6: #ffffff;
   --anon: #94a3b8;
+  --table: #6b7280;             /* the table average in Playing style (grey; white initial on top) */
   /* page not found ("Neon night": D "Daylight glow" in light, C "Spotlight" in dark) */
   --nf-bg: linear-gradient(#fffdf8, #efe7ff); --nf-text: #2b1233; --nf-accent: #046865; --nf-digit: #046865; --nf-suit: #694873;
   --nf-glow: 0 0 14px #97d8c4, 0 0 34px #97d8c4; --nf-glow2: 0 0 14px #dcccff, 0 0 34px #a070ff;
@@ -173,6 +174,7 @@
   --c1: #6fd6c6; --c2: #cbaae0; --c3: #45c79a; --c4: #a693f5; --c5: #f2bd63; --c6: #74b4f0;
   --on-c1: #100b00; --on-c2: #100b00; --on-c3: #100b00; --on-c4: #100b00; --on-c5: #100b00; --on-c6: #100b00;
   --anon: #6b6480;
+  --table: #7a7289;
   --nf-bg: #0d0b12; --nf-text: #e9e4f2; --nf-accent: #dcccff; --nf-digit: #ffffff; --nf-suit: #ff7aa8;
   --nf-glow: 0 0 6px #fff, 0 0 22px #b48cff, 0 0 50px #694873; --nf-glow2: 0 0 8px #ff7aa8, 0 0 30px #c2255c;
   --nf-btn-bg: transparent; --nf-btn-text: #dcccff; --nf-btn-shadow: 0 0 14px #b48cff99; --nf-pool: radial-gradient(#b48cff66, transparent 70%);

@@ -2,18 +2,14 @@ import {Box, Button, Flex, Heading, IconButton, Tab, TabList, TabPanel, TabPanel
 import React from "react";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import {rankPlayers, summarize} from "../../Utils/gameStats";
-import {Card, GameTab, Section} from "./GameTab";
+import {Card, GameTab} from "./GameTab";
 import {PlayersTab} from "./PlayersTab";
-import {SkillShape} from "./SkillShape";
 import {useT} from "../../i18n";
 import {useGameId} from "../../Utils/useGameId";
 import {useStatsData} from "./useStatsData";
 import {Loading, useMinLoop} from "../Loaders/Loading";
 import {MenuIcon} from "../screenParts";
 import "./stats.css";
-
-// Open decision: keep the original radar as a "Skill shape" card at the end of the Players tab (true), or drop it (false).
-const SHOW_SKILL_SHAPE = true
 
 const tabStyle = {
     minH: '44px', borderRadius: '11px', fontWeight: 'bold', fontSize: '14px', color: 'var(--muted-2)',
@@ -70,13 +66,7 @@ export const Stats = () => {
                 <TabPanels>
                     <TabPanel px={0} pt={0}><GameTab names={names} playerRounds={playerRounds}/></TabPanel>
                     <TabPanel px={0} pt={3}>
-                        <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={select}>
-                            {SHOW_SKILL_SHAPE && summarize(playerRounds[current]).played > 0 && (
-                                <Section level={'h3'} title={t('stats.skill')} hint={t('stats.skillHint')}>
-                                    <Card><SkillShape gameId={data.gameId} playerId={data.playerIds[current]}/></Card>
-                                </Section>
-                            )}
-                        </PlayersTab>
+                        <PlayersTab names={names} playerRounds={playerRounds} selected={current} onSelect={select}/>
                     </TabPanel>
                 </TabPanels>
             </Tabs>

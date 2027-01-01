@@ -1,11 +1,12 @@
-import {Box, chakra, Flex, Heading, Text} from "@chakra-ui/react";
-import React, {useEffect, useMemo, useRef} from "react";
+import {Box, Flex, Heading, Text} from "@chakra-ui/react";
+import React, {useMemo} from "react";
 import {ordinal, RoundResult, summarize, rankPlayers} from "../../Utils/gameStats";
 import {Card, Section} from "./GameTab";
 import {signed, tendencyLabel} from "./statsCopy";
 import {t} from "../../i18n";
-import {AccuracyRing, Avatar, CalledWonGrid, RateBars, TendencyGauge} from "./Visuals/Insights/Charts";
+import {AccuracyRing, CalledWonGrid, RateBars, TendencyGauge} from "./Visuals/Insights/Charts";
 import {colorOf} from "./Visuals/Insights/playerColors";
+import {PlayerPicker, PlayingStyle} from "./PlayingStyle";
 import "./stats.css";
 
 interface PlayersTabProps {
@@ -13,7 +14,6 @@ interface PlayersTabProps {
     playerRounds: RoundResult[][]
     selected: number
     onSelect: (player: number) => void
-    children?: React.ReactNode // extra cards at the end (the optional "Skill shape")
 }
 
 const Tile = ({value, label, delay}: { value: number, label: string, delay: number }) => (
@@ -24,17 +24,11 @@ const Tile = ({value, label, delay}: { value: number, label: string, delay: numb
     </Flex>
 )
 
-/** "Players" tab: pick a player, then see their accuracy, streaks, calls and best and worst rounds. */
-export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: PlayersTabProps) => {
+/** "Players" tab: pick a player, then see their playing style, accuracy, streaks, calls and best and worst rounds. */
+export const PlayersTab = ({names, playerRounds, selected, onSelect}: PlayersTabProps) => {
     const summaries = useMemo(() => playerRounds.map(summarize), [playerRounds])
     const {ranks} = useMemo(() => rankPlayers(summaries.map(s => s.total)), [summaries])
     const rounds = playerRounds[selected]
-    const chipsRef = useRef<HTMLDivElement>(null)
-    useEffect(() => { // keep the chosen player's chip visible in the sideways-scrolling row
-        const row = chipsRef.current
-        const chip = row?.children[selected] as HTMLElement | undefined
-        if (row && chip && row.scrollTo) row.scrollTo({left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2})
-    }, [selected])
     const s = summaries[selected]
     const name = names[selected]
     const tied = ranks.filter(r => r === ranks[selected]).length > 1
@@ -42,19 +36,7 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
 
     return (
         <Box className={'stats-fade'}>
-            <Flex ref={chipsRef} className={'stats-scroller'} gap={2} overflowX={'auto'} position={'relative'} py={'2px'} role={'group'} aria-label={t('stats.choose')}>
-                {names.map((n, p) => (
-                    <chakra.button key={p} type={'button'} display={'flex'} alignItems={'center'} gap={2} flexShrink={0}
-                                   minH={'44px'} maxW={'12rem'} pl={'6px'} pr={'14px'} borderRadius={'full'} fontWeight={'bold'}
-                                   fontSize={'14px'} border={'2px solid'} aria-pressed={p === selected}
-                                   borderColor={p === selected ? 'var(--accent)' : 'var(--line)'} bg={p === selected ? 'var(--sel-bg)' : 'var(--surface)'}
-                                   onClick={() => onSelect(p)} _active={{transform: 'scale(.96)'}}
-                                   _focusVisible={{outline: '3px solid var(--accent-2)', outlineOffset: '2px'}}>
-                        <Avatar player={p} name={n}/>
-                        <Text noOfLines={1} minW={0}>{n}</Text>
-                    </chakra.button>
-                ))}
-            </Flex>
+            <PlayerPicker names={names} selected={selected} onSelect={onSelect}/>
 
             {s.played === 0 ? (
                 <Card mt={4} textAlign={'center'}>
@@ -63,6 +45,8 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                 </Card>
             ) : (
                 <>
+                    <PlayingStyle names={names} playerRounds={playerRounds} selected={selected}/>
+
                     <Flex align={'center'} gap={4} mt={4} key={selected}>
                         <AccuracyRing value={s.accuracy} caption={t('stats.exactCaption')}/>
                         <Box minW={0}>
@@ -112,7 +96,6 @@ export const PlayersTab = ({names, playerRounds, selected, onSelect, children}: 
                     </Section>
                 </>
             )}
-            {children}
         </Box>
     )
 }

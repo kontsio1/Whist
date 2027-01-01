@@ -1,5 +1,5 @@
 import {ChakraProvider} from "@chakra-ui/react";
-import {act, fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes, useLocation, useNavigate} from "react-router-dom";
 import {buildRounds} from "../../Utils/gameStats";
 import {Stats} from "./Stats";
@@ -9,8 +9,7 @@ const mk = (calls: number[], tricks: number[]) => buildRounds('player1',
     calls.map((p, i) => ({roundno: i + 1, player1: p})), tricks.map((p, i) => ({roundno: i + 1, player1: p})))
 const mockData = {status: 'ready' as const, gameId: 4, playerIds: [11, 12], dealerRows: [], names, playerRounds: [mk([1, 2], [1, 2]), mk([0, 1], [1, 1])]}
 const mockReload = jest.fn()
-// the radar and the score race pull in d3, which is ESM-only and not what is under test here
-jest.mock("./SkillShape", () => ({SkillShape: () => null}))
+// the score race pulls in d3, which is ESM-only and not what is under test here
 jest.mock("./Visuals/Insights/ScoreRace", () => ({ScoreRace: () => null}))
 jest.mock("./useStatsData", () => ({useStatsData: () => ({data: mockData, reload: mockReload})}))
 
@@ -30,7 +29,7 @@ const renderAt = (path: string) => render(
 test('choosing a player changes the address without reloading the data, and the address picks the player', () => {
     renderAt('/stats/4')
     fireEvent.click(screen.getByRole('tab', {name: 'Players'}))
-    fireEvent.click(screen.getByRole('button', {name: /Ben/}))
+    fireEvent.click(within(screen.getByRole('group', {name: 'Choose a player'})).getByRole('button', {name: /Ben/}))
     expect(screen.getByTestId('where').textContent).toBe('/stats/4/Ben')
     expect(screen.getByRole('heading', {name: 'Ben'})).toBeTruthy()
     expect(mockReload).not.toHaveBeenCalled() // same route element: nothing reloaded or remounted
