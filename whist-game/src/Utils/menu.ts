@@ -8,10 +8,6 @@ import {rematchDealerSeat} from "./pastGames";
 /** A game is in progress when the newest game is neither finished nor abandoned. */
 export const inProgress = (game: SavedGame | null): game is SavedGame => game !== null && !game.finished && !game.abandoned
 
-/** The Ace: Resume while a game is in progress; otherwise Rematch of the newest game, or nothing to rematch yet. */
-export type Ace = 'resume' | 'rematch' | 'none'
-export const aceFor = (game: SavedGame | null): Ace => inProgress(game) ? 'resume' : game ? 'rematch' : 'none'
-
 /** The line under the cards: the round and who leads, "No game in progress", or "No game yet" on a fresh server. */
 export const statusText = (game: SavedGame | null): string => {
     if (!game) return t('menu.noGameYet')

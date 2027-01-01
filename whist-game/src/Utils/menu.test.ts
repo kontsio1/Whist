@@ -1,4 +1,4 @@
-import {aceFor, inProgress, startRematch, statusText} from "./menu";
+import {inProgress, startRematch, statusText} from "./menu";
 import {createGame, getGame} from "./gamesApi";
 import {SavedGame} from "./savedGame";
 
@@ -9,19 +9,12 @@ const game: SavedGame = {
     round: 7, totalRounds: 25, cards: 7, finished: false, leaders: ['Ben'], topTotal: 52,
 }
 
-describe('the Ace', () => {
-    test('is Resume while a game is in progress', () => {
+describe('a game in progress', () => {
+    test('is the newest game neither finished nor abandoned', () => {
         expect(inProgress(game)).toBe(true)
-        expect(aceFor(game)).toBe('resume')
-    })
-    test('is Rematch when the newest game is finished or abandoned', () => {
-        expect(aceFor({...game, finished: true})).toBe('rematch')
-        expect(aceFor({...game, abandoned: true})).toBe('rematch')
+        expect(inProgress({...game, finished: true})).toBe(false)
         expect(inProgress({...game, abandoned: true})).toBe(false)
-    })
-    test('has nothing to deal when the server holds no game', () => {
         expect(inProgress(null)).toBe(false)
-        expect(aceFor(null)).toBe('none')
     })
 })
 
