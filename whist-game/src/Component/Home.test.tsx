@@ -1,6 +1,7 @@
 import {ChakraProvider} from "@chakra-ui/react";
 import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes, useLocation} from "react-router-dom";
+import {readFileSync} from "fs";
 import {Home, PICK_MS} from "./Home";
 import {useSavedGame} from "../Utils/useSavedGame";
 import {startRematch} from "../Utils/menu";
@@ -198,4 +199,16 @@ test('while loading the deck animation stands in for the cards; an unreachable s
     fireEvent.click(screen.getByRole('button', {name: 'Try again'}))
     expect(reload).toHaveBeenCalled()
     expect((card('New game') as HTMLButtonElement).disabled).toBe(false)
+})
+
+test('the small cards flip in turn (place 0, 1, 2) and the CSS timings are the ticket\'s', () => {
+    ready(game)
+    renderHome()
+    const places = Array.from(document.querySelectorAll<HTMLElement>('.pc.small')).map(c => c.style.getPropertyValue('--i'))
+    expect(places).toEqual(['0', '1', '2'])
+    const css = readFileSync(`${__dirname}/screens.css`, 'utf8')
+    expect(css).toContain('animation: drop .65s')
+    expect(css).toContain('animation: flip .5s ease-in-out backwards; animation-delay: calc(.5s + var(--i) * .17s)')
+    expect(css).toContain('animation: pick .75s')
+    expect(PICK_MS).toBe(750)
 })

@@ -104,8 +104,8 @@ export const Home = () => {
         ? {key: 'resume', rank: 'A', suit: '♠', label: t('menu.resume'), hint: [t('menu.round', {round: game!.round, total: game!.totalRounds}), leadText(game!)].filter(Boolean), action: open(`/game/${game!.id}`)}
         : {key: 'new', rank: 'A', suit: '♠', label: t('home.newGame'), hint: [t('menu.newHint')], action: onNew}
 
-    const card = (key: string, rank: string, suit: string, label: string, action: () => void, index: number, disabled = false) =>
-        <Card key={key} rank={rank} suit={suit} label={label} tilt={(index - 1) * 3} index={index} chosen={chosen === key} disabled={disabled}
+    const card = (key: string, rank: string, suit: string, label: string, action: () => void, index: number, count: number, disabled = false) =>
+        <Card key={key} rank={rank} suit={suit} label={label} tilt={(index - (count - 1) / 2) * 3} index={index} chosen={chosen === key} disabled={disabled}
               onPick={el => play(key, el, action, running && key === 'new')}/>
     // the row: New game beside a game in progress, Rematch beside none (and none at all with no earlier game)
     const small = [
@@ -127,7 +127,7 @@ export const Home = () => {
                     <Card big rank={big.rank} suit={big.suit} label={big.label} hint={big.hint} chosen={chosen === big.key}
                           onPick={el => play(big.key, el, big.action)}/>
                     <div className={'row'}>
-                        {small.map(([key, rank, suit, label, action, disabled], i) => card(key, rank, suit, label, action, i, disabled))}
+                        {small.map(([key, rank, suit, label, action, disabled], i) => card(key, rank, suit, label, action, i, small.length, disabled))}
                     </div>
                 </div>}
                 {!loading && state.status === 'error' && (
