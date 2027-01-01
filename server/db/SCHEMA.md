@@ -63,6 +63,7 @@ Own file: `historyRoutes.js` (mounted by one line in `app.js`) and `historyRepo.
 | endpoint | what |
 |---|---|
 | `GET /player-stats` | Every player: `{id, name, anonymised, gamesPlayed, finishedGames, wins, averageScore, best, worst}`, most games first. |
+| `GET /career-games` | Read-only (`careerRoutes.js`): every game, any status, in the order played (`started_at`, then id), each in the shape of `GET /games/:id` (all rounds, an entry for every seat, nulls where nothing is entered). Three queries whatever the size. The Statistics hub, career pages and medals count from it; only finished games count there. |
 | `GET /players/:id/stats` | The same for one player (`playerId` instead of `id`). Wins, average, best and worst count **finished games only**, from the raw rows; `gamesPlayed` counts every game the player sat in. A tie for first is a win for each. `averageScore` has one decimal; `best`/`worst` are `{gameId, score}` (newest game on a tie); all null without a finished game. |
 | `DELETE /games/:id` | Deletes the game, its rounds, entries and seats in one transaction. 409 for the game in progress (abandon it first), 404 unknown. |
 | `POST /players/:id/anonymise` | Renames the player `Former player <id>` (also the name kept for each of their games); every game and score stays and the old name is free again. 409 when already anonymised. Returns `{id, name, gamesKept}`. |

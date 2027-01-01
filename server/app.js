@@ -43,6 +43,9 @@ app.get('/games/:id/players/:playerId/stats', games.getPlayerGameStats)
 // Player pages, deleting, anonymising and editing a round (own file)
 app.use(require('./historyRoutes'))
 
+// Every game with all its rounds, read-only, for the Statistics hub (own file)
+app.use(require('./careerRoutes'))
+
 app.use(handleWrongPath)
 
 app.use(handleBadRequestBody)
