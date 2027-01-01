@@ -41,56 +41,66 @@
 .scr .brand { flex: 0 0 auto; padding: 22px 14px 4px; text-align: center; }
 .scr .brand h2 { font-size: 30px; color: var(--accent); }
 /* ---- Main menu: "Big ace" on a teal felt table (approved design "Whist - Main menu"): one large ace and three small cards.
-   The felt is the teal band of the theme in both themes; the card faces are light in both. ---- */
-.scr.menuScr { background: radial-gradient(circle at 50% 30%, var(--hero-1), var(--hero-2) 55%, var(--hero-3)); color: var(--on-fill); }
-.scr.menuScr .brand h2 { color: var(--on-fill); letter-spacing: 3px; }
-.menuScr .sub { color: var(--hero-soft); }
-.menuScr .scroll { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
-.menuScr .stage { flex: 1 0 auto; min-height: 290px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0; }
-.menuScr .row { flex: 0 0 auto; display: flex; justify-content: center; gap: 10px; width: 100%; height: clamp(104px, 19dvh, 132px); }
-.menuScr .pc { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; padding: 0; border-radius: 13px; color: var(--card-ink); text-align: center;
+   The felt is the teal band of the theme in both themes; the card faces are light in both.
+   Home screen fixes: the felt fills the screen, and the table is laid out once on a fixed 320 x 568 canvas that is scaled
+   (by min(width / 320, height / 568), in Home.tsx) and centred, so every card keeps its 5:7 shape. The settings button and
+   its sheet are outside the canvas and keep their size. ---- */
+.scr.menuScr { max-width: none; margin: 0; display: block; background: radial-gradient(circle at 50% 30%, var(--hero-1), var(--hero-2) 55%, var(--hero-3)); color: var(--on-fill); }
+.menuScr .canvas { position: absolute; left: 50%; top: 50%; width: 320px; height: 568px; display: flex; flex-direction: column; }
+.menuScr .brand { padding: 6px 14px 0; }
+.menuScr .brand h2 { color: var(--on-fill); letter-spacing: 3px; line-height: 1.05; }
+.menuScr .sub { color: var(--hero-soft); margin-top: 2px; line-height: 1.2; }
+.menuScr .stage { flex: 0 0 auto; height: 407px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 2px; }
+.menuScr .row { flex: 0 0 auto; display: flex; justify-content: center; gap: 10px; width: 100%; height: 115px; }
+/* a slot keeps the card's place in the layout while the card (absolute in it) is taken out to grow */
+.menuScr .slot { position: relative; flex: none; }
+.menuScr .slot.big { width: 200px; height: 280px; }
+.menuScr .slot.small { width: 82px; height: 115px; }
+.menuScr .pc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 0; color: var(--card-ink); text-align: center;
   transform: rotate(var(--r)); transition: transform .25s; perspective: 900px; }
-.menuScr .pc.big { flex: 1 1 150px; width: min(190px, calc(100% - 80px)); animation: drop .65s cubic-bezier(.2, .9, .25, 1) backwards; }
-.menuScr .pc.small { flex: 0 1 calc((100% - 20px) / 3); }
 .menuScr .in { position: absolute; inset: 0; transform-style: preserve-3d; }
-.menuScr .big .in { animation: float 3.6s ease-in-out .65s infinite; }
-.menuScr .small .in { animation: flip .5s ease-in-out backwards; animation-delay: calc(.5s + var(--i) * .17s); }
-.menuScr .face, .menuScr .back { position: absolute; inset: 0; border-radius: 13px; backface-visibility: hidden; box-shadow: 0 8px 18px rgba(0, 0, 0, .45); overflow: hidden; }
-.menuScr .face { background: var(--card-face); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; }
-.menuScr .back { transform: rotateY(180deg); border: 5px solid var(--card-face); background: repeating-linear-gradient(45deg, var(--card-back-1) 0 7px, var(--card-back-2) 7px 14px); }
+.menuScr .face, .menuScr .back { position: absolute; inset: 0; border-radius: 9% / 6.4%; backface-visibility: hidden; }
+.menuScr .face { filter: drop-shadow(0 8px 9px rgba(0, 0, 0, .45)); }
+.menuScr .face svg { display: block; width: 100%; height: 100%; }
+.menuScr .back { transform: rotateY(180deg); border: 5px solid var(--card-face); box-sizing: border-box; box-shadow: 0 8px 18px rgba(0, 0, 0, .45);
+  background: repeating-linear-gradient(45deg, var(--card-back-1) 0 7px, var(--card-back-2) 7px 14px); }
+.menuScr .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the deal: the deck has squared up at the big card's place (--fx, --fy, --fs put each card there, a card's size), and each card in its turn
+   (--k) flies to its place, then flips face up. With fewer cards only those are dealt. It is also how a quick load looks: a still deck that is dealt. */
+.menuScr .pc.big { --fx: 0px; --fy: 0px; --fs: .26; }
+.menuScr .pc.small { --fx: calc(((var(--n) - 1) / 2 - var(--i)) * 92px); --fy: -207.5px; --fs: .634; }
+.menuScr .row { --n: 3; }
+.menuScr .pc { animation: deal .42s cubic-bezier(.2, .9, .25, 1) backwards; animation-delay: calc(var(--k) * .11s); }
+.menuScr .in { animation: flip .5s ease-in-out backwards; animation-delay: calc(.42s + var(--k) * .11s); }
+.menuScr .big .in { animation: flip .5s ease-in-out calc(.42s + var(--k) * .11s) backwards, float 3.6s ease-in-out calc(.92s + var(--k) * .11s) infinite; }
 .menuScr .big .face::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%; transform: rotate(14deg);
-  background: linear-gradient(90deg, transparent, var(--card-glint), transparent); animation: glint 3.5s ease-in-out .65s infinite; pointer-events: none; }
+  background: linear-gradient(90deg, transparent, var(--card-glint), transparent); animation: glint 3.5s ease-in-out 1s infinite; pointer-events: none; }
+.menuScr .big .face { overflow: hidden; }
+.menuScr.still .pc, .menuScr.still .in, .menuScr.still .face::after { animation: none; }
 .menuScr .pc:focus-visible { transform: rotate(var(--r)) translateY(-10px); z-index: 2; }
 @media (hover: hover) { .menuScr:not(.leaving) .pc:not(:disabled):hover { transform: rotate(var(--r)) translateY(-10px); z-index: 2; } }
 .menuScr .pc:disabled { transform: rotate(var(--r)); }
-.menuScr .pc:disabled:not(.chosen) .face { opacity: .55; box-shadow: none; }
-.menuScr .pc b { font-family: var(--head); font-size: 11px; max-width: 100%; overflow-wrap: anywhere; }
-.menuScr .pc i { font-style: normal; font-size: 30px; line-height: 1; }
-.menuScr .pc em { position: absolute; left: 8px; top: 6px; font: 700 12px/1.05 Georgia, serif; font-style: normal; }
-.menuScr .pc small { font-size: 11px; line-height: 1.25; color: var(--card-ink); opacity: .75; padding: 0 6px; overflow-wrap: anywhere; }
-.menuScr .big i { font-size: 74px; }
-.menuScr .big b { font-size: 19px; }
-.menuScr .big em { font-size: 15px; left: 9px; }
-.menuScr .red em, .menuScr .red i { color: var(--card-red); }
-.menuScr .status { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--felt-well); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
-.menuScr .again { text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 6px; }
-.menuScr .menuFoot { flex-direction: row; }
-.menuScr .menuFoot .btn { flex: 1 1 0; min-width: 0; background: var(--felt-glass); border: 1.5px solid var(--felt-edge); color: var(--on-fill); }
-/* a card is chosen: the others fall off the table, it goes to the centre of the stage (--dx, --dy, set when it is tapped) and grows */
-.menuScr.leaving .scroll { overflow: visible; }
+.menuScr .pc:disabled:not(.chosen) .face { opacity: .55; filter: none; }
+.menuScr .notes { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 14px; }
+.menuScr .status { margin: 0; padding: 4px 10px; border-radius: 12px; background: var(--felt-well); font-size: 12px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.menuScr .again { text-decoration: underline; font-weight: 800; min-height: 0; padding: 2px 6px; }
+.menuScr .menuFoot { flex-direction: row; padding: 4px 14px 8px; }
+.menuScr .menuFoot .btn { flex: 1 1 0; min-width: 0; min-height: 42px; background: var(--felt-glass); border: 1.5px solid var(--felt-edge); color: var(--on-fill); }
+/* a card is chosen: the others fall off the table, it leaves its slot and grows by its real width and height (not scale(), which would stretch a small
+   picture) to the centre of the stage (--dx, --dy, set when it is tapped); % are of its slot. Its drawing is vector, so it is redrawn sharp at every size. */
 .menuScr.leaving .pc { pointer-events: none; }
 .menuScr.leaving .pc:not(.chosen) { animation: fall .42s ease-in forwards; --spin: 30deg; }
-.menuScr.leaving .pc:not(.chosen):nth-child(even) { --spin: -30deg; }
+.menuScr.leaving .slot:nth-child(even) .pc:not(.chosen) { --spin: -30deg; }
 .menuScr.leaving .pc.chosen { z-index: 50; animation: pick .75s ease-in-out forwards; }
-@keyframes drop { from { transform: translateY(-140%) rotate(-25deg); } }
+@keyframes deal { from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)) rotate(0deg); } }
 @keyframes float { 50% { transform: translateY(-7px) rotate(.8deg); } }
 @keyframes glint { 0%, 55% { left: -60%; } 90%, 100% { left: 140%; } }
 @keyframes flip { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
 @keyframes fall { to { transform: translateY(520px) rotate(calc(var(--r) + var(--spin))); opacity: 0; } }
 @keyframes pick {
-  from { transform: translate(0, 0) rotate(var(--r)) scale(1); }
-  55% { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(0deg) scale(1.25); }
-  to { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(0deg) scale(3.6); }
+  from { left: 0; top: 0; width: 100%; height: 100%; transform: rotate(var(--r)); }
+  55% { left: calc(var(--dx, 0px) - 12.5%); top: calc(var(--dy, 0px) - 12.5%); width: 125%; height: 125%; transform: rotate(0deg); }
+  to { left: calc(var(--dx, 0px) - 130%); top: calc(var(--dy, 0px) - 130%); width: 360%; height: 360%; transform: rotate(0deg); }
 }
 
 /* ---- Game setup: the seating list ---- */
