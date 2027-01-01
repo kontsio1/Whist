@@ -657,10 +657,10 @@ export const el: Record<Key, Entry> = {
     'ach.medal.champion': 'Πρωταθλητής', 'ach.medal.sharpshooter': 'Στόχος', 'ach.medal.lionheart': 'Καρδιά λιονταριού',
     'ach.medal.zen': 'Ζεν', 'ach.medal.comeback': 'Ανατροπή', 'ach.medal.highRoller': 'Μεγάλο σκορ',
     'ach.medal.soClose': 'Παρά λίγο', 'ach.medal.woodenSpoon': 'Ξύλινο κουτάλι', 'ach.medal.regular': 'Τακτικός',
-    'ach.rule.champion': '{count} νίκες', 'ach.rule.sharpshooter': '{count} σωστές αναγγελίες στη σειρά',
-    'ach.rule.lionheart': '{count} αναγγελίες 4 ή περισσότερων που βγήκαν', 'ach.rule.zen': '{count} αναγγελίες 0 που βγήκαν',
-    'ach.rule.comeback': '{count} νίκες ενώ ήταν τελευταίος στη μέση', 'ach.rule.highRoller': '{count} πόντοι σε ένα παιχνίδι',
-    'ach.rule.soClose': '{count} αναγγελίες που χάθηκαν για ένα', 'ach.rule.woodenSpoon': '{count} παιχνίδια που τελείωσε τελευταίος',
+    'ach.rule.champion': {one: '{count} νίκη', other: '{count} νίκες'}, 'ach.rule.sharpshooter': '{count} σωστές αναγγελίες στη σειρά',
+    'ach.rule.lionheart': {one: '{count} αναγγελία 4 ή περισσότερων που βγήκε', other: '{count} αναγγελίες 4 ή περισσότερων που βγήκαν'}, 'ach.rule.zen': '{count} αναγγελίες 0 που βγήκαν',
+    'ach.rule.comeback': {one: '{count} νίκη ενώ ήταν τελευταίος στη μέση', other: '{count} νίκες ενώ ήταν τελευταίος στη μέση'}, 'ach.rule.highRoller': '{count} πόντοι σε ένα παιχνίδι',
+    'ach.rule.soClose': '{count} αναγγελίες που χάθηκαν για ένα', 'ach.rule.woodenSpoon': {one: '{count} παιχνίδι που τελείωσε τελευταίος', other: '{count} παιχνίδια που τελείωσε τελευταίος'},
     'ach.rule.regular': '{count} παιχνίδια',
     // @@END
 }

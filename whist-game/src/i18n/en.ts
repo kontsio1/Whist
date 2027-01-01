@@ -653,10 +653,10 @@ export const en = messages({
     'ach.medal.champion': 'Champion', 'ach.medal.sharpshooter': 'Sharpshooter', 'ach.medal.lionheart': 'Lionheart',
     'ach.medal.zen': 'Zen master', 'ach.medal.comeback': 'Comeback kid', 'ach.medal.highRoller': 'High roller',
     'ach.medal.soClose': 'So close', 'ach.medal.woodenSpoon': 'Wooden spoon', 'ach.medal.regular': 'Regular',
-    'ach.rule.champion': '{count} games won', 'ach.rule.sharpshooter': '{count} exact calls in a row',
-    'ach.rule.lionheart': '{count} calls of 4 or more made', 'ach.rule.zen': '{count} calls of 0 made',
-    'ach.rule.comeback': '{count} wins after being last at halfway', 'ach.rule.highRoller': '{count} points in one game',
-    'ach.rule.soClose': '{count} calls missed by exactly one', 'ach.rule.woodenSpoon': '{count} games finished last',
+    'ach.rule.champion': {one: '{count} game won', other: '{count} games won'}, 'ach.rule.sharpshooter': '{count} exact calls in a row',
+    'ach.rule.lionheart': {one: '{count} call of 4 or more made', other: '{count} calls of 4 or more made'}, 'ach.rule.zen': '{count} calls of 0 made',
+    'ach.rule.comeback': {one: '{count} win after being last at halfway', other: '{count} wins after being last at halfway'}, 'ach.rule.highRoller': '{count} points in one game',
+    'ach.rule.soClose': '{count} calls missed by exactly one', 'ach.rule.woodenSpoon': {one: '{count} game finished last', other: '{count} games finished last'},
     'ach.rule.regular': '{count} games played',
     // @@END
 })

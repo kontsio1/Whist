@@ -120,3 +120,8 @@ test('reduced motion: a still card for the same time, with no flight, flip or co
     tick(SHOW_MS - 1); expect(card()).not.toBeNull()
     tick(1); expect(card()).toBeNull()                                    // gone at the same moment, without a leaving animation
 })
+
+test('the rule reads right for one: "1 call of 4 or more made"', () => {
+    render(<AchievementLayer events={[{...ev('lionheart'), threshold: 1}]}/>)
+    expect(card()).toHaveTextContent('Bronze · 1 call of 4 or more made')
+})
