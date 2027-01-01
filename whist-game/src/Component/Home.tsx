@@ -56,28 +56,43 @@ export const wrapLines = (text: string, max: number): string[] => {
 
 /** One line of card text. A line the estimated width of which is over the card is squeezed to fit instead of running off it. */
 const CardText = ({y, size, text, fill, mono}: { y: number, size: number, text: string, fill?: string, mono?: boolean }) => {
-    const width = text.length * size * (mono ? .6 : .52)
+    const width = text.length * size * (mono ? .6 : .55)
     return <text x={50} y={y} textAnchor={'middle'} fontSize={size} fill={fill}
                  style={mono ? {fontFamily: 'var(--head)', fontWeight: 700} : undefined}
                  {...(width > 88 ? {textLength: 88, lengthAdjust: 'spacingAndGlyphs'} : {})}>{text}</text>
 }
 
+/** The lines under a card's name: the largest type (6.6 down to 5.4) that fits `room` lines; at the smallest, the last line that fits ends in an ellipsis. */
+export const fitHint = (hint: string[], room: number): { size: number, lines: string[] } => {
+    for (let size = 6.6; size >= 5.4; size -= .4) {
+        const lines = hint.flatMap(h => wrapLines(h, Math.floor(88 / (size * .55))))
+        if (lines.length <= room) return {size, lines}
+    }
+    const size = 5.4, lines = hint.flatMap(h => wrapLines(h, Math.floor(88 / (size * .55)))).slice(0, Math.max(room, 0))
+    if (lines.length) lines[lines.length - 1] = `${lines[lines.length - 1].replace(/[\s…]+$/, '')}…`
+    return {size, lines}
+}
+
+/** The bottom of the text on a card, in its 100 x 140 box. */
+const TEXT_BOTTOM = 133
+
 /** A card face drawn as vectors in a 100 x 140 box: it is redrawn sharp at any size, so the chosen card can grow without going blurry. */
 const CardArt = ({rank, suit, label, hint = [], big}: { rank: string, suit: string, label: string, hint?: string[], big?: boolean }) => {
     const ink = suit === '♥' || suit === '♦' ? 'var(--card-red)' : 'var(--card-ink)'
     const size = big ? 10 : 11.5, head = wrapLines(label, Math.floor(88 / (size * .6)))
-    const lines = hint.flatMap(h => wrapLines(h, 26)).slice(0, 4)
-    const labelY = big ? 94 : 92
+    const labelY = big ? 90 : 92
+    const hintY = labelY + (head.length - 1) * (size + 2) + 12, STEP = 8
+    const {size: hintSize, lines} = fitHint(hint, Math.floor((TEXT_BOTTOM - hintY) / STEP) + 1)
     return (
         <svg viewBox={'0 0 100 140'} aria-hidden focusable={false}>
             <rect width={100} height={140} rx={9} fill={'var(--card-face)'}/>
             <g fill={ink}>
                 <text x={9} y={big ? 19 : 17} fontSize={big ? 13 : 12} fontWeight={700} style={{fontFamily: 'Georgia, serif'}}>{rank}</text>
                 <path transform={`translate(14 ${big ? 30 : 28}) scale(.11)`} d={SUIT_PATH[suit]}/>
-                <path transform={`translate(50 ${big ? 55 : 52}) scale(${big ? .42 : .3})`} d={SUIT_PATH[suit]}/>
+                <path transform={`translate(50 ${big ? 53 : 52}) scale(${big ? .42 : .3})`} d={SUIT_PATH[suit]}/>
             </g>
             {head.map((l, k) => <CardText key={k} y={labelY + k * (size + 2)} size={size} text={l} fill={'var(--card-ink)'} mono/>)}
-            {lines.map((l, k) => <CardText key={k} y={labelY + (head.length - 1) * (size + 2) + 12 + k * 8.5} size={6.6} text={l} fill={'var(--card-ink)'}/>)}
+            {lines.map((l, k) => <CardText key={k} y={hintY + k * STEP} size={hintSize} text={l} fill={'var(--card-ink)'}/>)}
         </svg>
     )
 }

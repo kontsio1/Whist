@@ -2,7 +2,7 @@ import {ChakraProvider} from "@chakra-ui/react";
 import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes, useLocation} from "react-router-dom";
 import {readFileSync} from "fs";
-import {CANVAS_H, CANVAS_W, fitScale, Home, PICK_MS, wrapLines} from "./Home";
+import {CANVAS_H, CANVAS_W, fitScale, Home, PICK_MS, fitHint, wrapLines} from "./Home";
 import {useSavedGame} from "../Utils/useSavedGame";
 import {startRematch} from "../Utils/menu";
 
@@ -313,6 +313,27 @@ test('long card text is wrapped at spaces, and the status line, error and lead t
     expect(wrapLines('Ben leads with 52', 26)).toEqual(['Ben leads with 52'])
     expect(wrapLines('', 10)).toEqual([])
     expect(rule('.menuScr .notes')).toContain('min-height: 0')
+})
+
+test('a long Greek leader\'s hint never runs past the bottom of the big card: smaller type first, then an ellipsis', () => {
+    const hint = ['Γύρος 2 από 25', 'Προηγείται: Αλεξάνδρα-Κωνσταντίνα με 12']
+    const fit = fitHint(hint, 3)
+    expect(fit.lines.length).toBeLessThanOrEqual(3)
+    expect(fit.lines.join(' ')).toContain('12')
+    const tight = fitHint(['Ένα πολύ μεγάλο κείμενο που δεν χωράει ποτέ σε δύο γραμμές της κάρτας όσο μικρό κι αν γίνει', 'και άλλο ένα'], 2)
+    expect(tight.lines).toHaveLength(2)
+    expect(tight.lines[1].endsWith('…')).toBe(true)
+    expect(fitHint(['Round 7 of 25', 'Ben leads with 52'], 4)).toEqual({size: 6.6, lines: ['Round 7 of 25', 'Ben leads with 52']}) // English is untouched
+    expect(fitHint(['x'], 0).lines).toEqual([])
+})
+
+test('the big card text ends inside the card, Try again keeps a 32 px target, and the card button is rounded like the card', () => {
+    ready({...game, leaders: ['Αλεξάνδρα-Κωνσταντίνα']})
+    renderHome()
+    const ys = Array.from(document.querySelectorAll('.pc.big .face svg text')).map(t => Number(t.getAttribute('y'))).filter(Boolean)
+    expect(Math.max(...ys)).toBeLessThanOrEqual(133)
+    expect(rule('.menuScr .again')).toContain('min-height: 32px')
+    expect(rule('.menuScr .pc')).toContain('border-radius: 9% / 6.4%')
 })
 
 // ---- fix 3: the chosen card grows by its real size, drawn as vectors ----
