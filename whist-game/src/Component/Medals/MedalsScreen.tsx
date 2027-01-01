@@ -36,7 +36,7 @@ export const MedalsScreen = ({load: loadGames = loadCareerGames}: { load?: () =>
     const ready = Array.isArray(games) && !hold
     const players = useMemo(() => Array.isArray(games) ? playersOf(games) : [], [games])
     const who = players.find(p => p.id === chosen) ?? players[0]
-    const earned = ready && who ? medalProgress(who.id, games as GameRows[]).filter(p => p.tier > 0).length : 0
+    const earned = useMemo(() => ready && who ? medalProgress(who.id, games as GameRows[]).filter(p => p.tier > 0).length : 0, [ready, who, games])
     return (
         <main className={'scr hist medalsPage'}>
             <HistoryBar title={t('medals.cabinet')} sub={ready && who ? t('medals.earned', {count: earned, total: 9}) : ''} back={'/'}/>

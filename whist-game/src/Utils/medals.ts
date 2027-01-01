@@ -2,11 +2,13 @@
 // played), so the cabinet, the All time ranking and the achievement popup all count the same way.
 //
 // Readings (each one is tested in medals.test.ts):
-// - Only finished games count. `{live: true}` also counts the game in progress (for the popup); abandoned games never count.
+// - Only finished games count; abandoned games never do. `{live: true}` also feeds the rounds of the game in progress to
+//   the medals that are known round by round (Sharpshooter, Lionheart, Zen master, So close, High roller = best total so far).
+//   Champion, Comeback kid, Wooden spoon and Regular are only known at the end, so they never use an unfinished game.
 // - A round counts once it has both the call and the tricks won (buildRounds), so an unfinished round is ignored.
 // - Game total = the sum of the player's round scores. Winner = the highest total; a tie for first is a win for each of
-//   them. Last = the lowest total, and every player tied on it is last; but when everybody is tied nobody won or lost
-//   (and a game with no finished round has no winner and no last place).
+//   them (so when everybody is tied, all share the win). Last = the lowest total, and every player tied on it is last,
+//   but when everybody is tied nobody is last. A game with no finished round has no winner and no last place.
 // - Sharpshooter: the run of exact calls goes round after round through the player's counted games in the order played
 //   and is not cut at a game's end: the last exact calls of one game and the first of the next make one run.
 // - Comeback kid: "halfway" = after half of the game's rounds, rounded up (an 11-round game: after 6). Last at halfway =
@@ -75,9 +77,10 @@ const tally = (playerId: number, games: GameRows[]): Tally => {
         const rounds = game.playerIds.map((_, seat) =>
             buildRounds(playerKey(seat), game.calls as unknown as RoundRow[], game.tricks as unknown as RoundRow[], game.dealers))
         const totals = rounds.map(rs => sum(rs.map(r => r.score)))
-        t.played++
         t.rounds.push(...rounds[me])
         t.bestScore = Math.max(t.bestScore, totals[me])
+        if (game.status !== 'finished') continue // the game in progress: only the round medals use it
+        t.played++
         if (rounds.every(rs => rs.length === 0)) continue // nothing finished: no winner, no last place
         const top = Math.max(...totals), bottom = Math.min(...totals)
         const won = totals[me] === top
@@ -91,6 +94,7 @@ const tally = (playerId: number, games: GameRows[]): Tally => {
 /** Was the player at the bottom (ties included) after half of the game's rounds, rounded up? */
 const lastAtHalfway = (game: GameRows, rounds: RoundResult[][], me: number): boolean => {
     const numbers = game.dealers.map(d => d.roundno).sort((a, b) => a - b)
+    if (numbers.length === 0) return false
     const half = new Set(numbers.slice(0, Math.ceil(numbers.length / 2)))
     const running = rounds.map(rs => sum(rs.filter(r => half.has(r.round)).map(r => r.score)))
     return running[me] === Math.min(...running)

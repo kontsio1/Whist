@@ -47,8 +47,11 @@ describe('which games count', () => {
         const games = [finished, game(2, 'abandoned', [1, 2], [[[1, 1]], [[1, 0]]]), game(3, 'in_progress', [1, 2], [[[1, 1]], [[1, 0]]])]
         expect(count('regular', 1, games).count).toBe(1)
         expect(count('champion', 1, games).count).toBe(1)
-        expect(count('regular', 1, games, true).count).toBe(2)
-        expect(count('champion', 1, games, true).count).toBe(2)
+        // live adds the rounds of the game in progress to the round medals only, never a win, a spoon or a played game
+        expect(count('regular', 1, games, true).count).toBe(1)
+        expect(count('champion', 1, games, true).count).toBe(1)
+        expect(count('lionheart', 1, [game(3, 'in_progress', [1, 2], [[[4, 4]], [[1, 0]]])], true).count).toBe(1)
+        expect(count('lionheart', 1, [game(3, 'in_progress', [1, 2], [[[4, 4]], [[1, 0]]])]).count).toBe(0)
         expect(medalsEarned(1, games, {live: true})).toEqual([{id: 'champion', tier: 1}])
     })
     it('counts only the rounds that have both the call and the tricks', () => {
@@ -71,6 +74,10 @@ describe('Champion: games won', () => {
         const g = game(1, 'finished', [1, 2, 3], [[[0, 2], [0, 2]], [[1, 1], [1, 0]], [[1, 0], [1, 0]]])
         expect(count('champion', 1, [g]).count).toBe(0) // 8 points against 12 and 0
         expect(count('champion', 2, [g]).count).toBe(1)
+    })
+    it('shares the win when everybody is tied, and gives nobody the spoon', () => {
+        const g = game(1, 'finished', [1, 2, 3], [[[1, 1]], [[1, 1]], [[1, 1]]])
+        ;[1, 2, 3].forEach(id => { expect(count('champion', id, [g]).count).toBe(1); expect(count('spoon', id, [g]).count).toBe(0) })
     })
     it('counts nothing for a finished game without a finished round', () => {
         const g = game(1, 'finished', [1, 2], [[[1]], [[1]]])
@@ -181,7 +188,7 @@ describe('Wooden spoon: games finished last', () => {
     it('does not count an abandoned or unfinished game', () => {
         expect(count('spoon', 1, [{...last, status: 'abandoned'}]).count).toBe(0)
         expect(count('spoon', 1, [{...last, status: 'in_progress'}]).count).toBe(0)
-        expect(count('spoon', 1, [{...last, status: 'in_progress'}], true).count).toBe(1)
+        expect(count('spoon', 1, [{...last, status: 'in_progress'}], true).count).toBe(0) // only known at the end
     })
 })
 
@@ -218,7 +225,7 @@ describe('Comeback kid: won after being last at halfway', () => {
     it('does not count an unfinished game unless live', () => {
         const g = make([out, out, hit, hit, hit, hit], [hit, hit, out, out, out, out], 'in_progress')
         expect(count('comeback', 1, [g]).count).toBe(0)
-        expect(count('comeback', 1, [g], true).count).toBe(1)
+        expect(count('comeback', 1, [g], true).count).toBe(0) // only known at the end
     })
 })
 

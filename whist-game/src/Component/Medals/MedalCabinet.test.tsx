@@ -56,6 +56,14 @@ test('tapping a medal celebrates it: name, rule, count and tiers; Close and Esca
     expect(screen.queryByRole('dialog')).toBeNull()
 })
 
+test('Tab inside the celebration stays on Close', () => {
+    cabinet([game(1)])
+    fireEvent.click(screen.getByRole('button', {name: /^Lionheart/}))
+    const closeBtn = screen.getByRole('button', {name: 'Close'})
+    expect(fireEvent.keyDown(document, {key: 'Tab'})).toBe(false) // default prevented
+    expect(document.activeElement).toBe(closeBtn)
+})
+
 test('a locked medal can be opened too, without confetti', () => {
     cabinet([game(1)])
     fireEvent.click(screen.getByRole('button', {name: /^Zen master, Locked/}))

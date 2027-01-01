@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {formatNumber, Key, t, useT} from "../../i18n";
 import {GameRows} from "../../Utils/gamesApi";
 import {closestNext, MEDALS, medalProgress, MedalProgress} from "../../Utils/medals";
@@ -22,7 +22,11 @@ const Celebration = ({p, player, onClose}: { p: MedalProgress, player?: string, 
     const close = useRef<HTMLButtonElement>(null)
     useEffect(() => {
         close.current?.focus()
-        const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+        // Escape closes; Tab stays on Close, the only control (the page behind is not reachable while the dialog is open)
+        const key = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose()
+            else if (e.key === 'Tab') { e.preventDefault(); close.current?.focus() }
+        }
         document.addEventListener('keydown', key)
         return () => document.removeEventListener('keydown', key)
     }, [onClose])
@@ -52,7 +56,7 @@ export const MedalCabinet = ({playerId, games, playerName}: { playerId: number, 
     const next = closestNext(progress)
     const [open, setOpen] = useState<MedalProgress | null>(null)
     const opener = useRef<HTMLElement | null>(null)
-    const close = () => { setOpen(null); opener.current?.focus() }
+    const close = useCallback(() => { setOpen(null); opener.current?.focus() }, [])
     return (
         <div className={'cabinet'}>
             <div className={'cabNext card'}>

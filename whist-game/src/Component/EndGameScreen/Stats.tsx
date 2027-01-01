@@ -82,11 +82,11 @@ export const Stats = () => {
                 <Heading as={'h1'} textAlign={'center'} fontFamily={'"Lucida Console", "Courier New", monospace'}
                          fontSize={t('stats.title').length > 8 ? {base: 'xl', md: '3xl'} : undefined}>{t('stats.title')}</Heading>
             </Flex>
-            <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box>
+            <Box w={'100%'} maxW={'44rem'} mx={'auto'}>{body}</Box> {/* a phone-sized column, centred on wide screens */}
             <Box textAlign={'center'} mt={3}>
                 {/* TEMPORARY entry: part A's landing and career pages show the cabinet; this keeps it reachable until they land */}
                 <Link to={'/medals'} style={{color: 'var(--accent)', fontWeight: 700}}>{t('medals.cabinet')} ›</Link>
-            </Box> {/* a phone-sized column, centred on wide screens */}
+            </Box>
         </Box>
     )
 }

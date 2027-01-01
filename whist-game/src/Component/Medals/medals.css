@@ -1,4 +1,5 @@
-/* The medal cabinet, from the approved design "Whist - All time and medals". Metals come from the --medal-* variables. */
+/* The medal cabinet, from the approved design "Whist - All time and medals". Metals come from the --medal-* variables.
+   The few literal colours (#fff, black shadows, white glints) sit on the metal or the dark scrim, which are the same in both themes. */
 .cabinet { position: relative; }
 .cabNext { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
 .cabNext small { color: var(--muted); font-size: 12px; line-height: 1.35; }
