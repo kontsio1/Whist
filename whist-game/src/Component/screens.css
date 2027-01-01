@@ -35,7 +35,7 @@
 /* the confirmation sheet, shared by Home and Game setup: a bottom sheet on a dark scrim */
 .sheetBox { background: var(--surface); width: 100%; max-width: 30rem; border-radius: 22px 22px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: sheetUp .2s ease-out; color: var(--text); outline: 1px solid var(--edge); }
 @keyframes sheetUp { from { transform: translateY(30px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .scr *, .sheetBox { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scr *, .scr *::before, .scr *::after, .sheetBox { animation: none !important; transition: none !important; } }
 
 /* ---- Home: start or resume ---- */
 .scr .brand { flex: 0 0 auto; padding: 22px 14px 4px; text-align: center; }

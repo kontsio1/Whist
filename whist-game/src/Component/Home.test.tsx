@@ -212,3 +212,8 @@ test('the small cards flip in turn (place 0, 1, 2) and the CSS timings are the t
     expect(css).toContain('animation: pick .75s')
     expect(PICK_MS).toBe(750)
 })
+
+test('the reduced-motion rule reaches the glint, which is a pseudo-element', () => {
+    const css = readFileSync(`${__dirname}/screens.css`, 'utf8')
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^}]*\.scr \*::after[^}]*animation: none !important/)
+})
