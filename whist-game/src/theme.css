@@ -82,6 +82,9 @@
   --felt-well: rgba(0, 0, 0, .22);
   --felt-glass: rgba(255, 255, 255, .14);
   --felt-edge: rgba(255, 255, 255, .35);
+  --card-back-1: #694873;      /* the back of a card, seen while the small cards are still face down */
+  --card-back-2: #7d5a88;
+  --card-glint: rgba(246, 196, 83, .53); /* the gold light that crosses the big ace */
 
   /* a bar's track, a heat map's empty square, the seat of the winner screen's podium */
   --bar-start: #bfe3d6;

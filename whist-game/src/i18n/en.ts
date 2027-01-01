@@ -27,7 +27,8 @@ export const en = messages({
     // ---- Home ----
     'home.noServer': 'Could not reach the server, so a saved game cannot be shown.',
     'home.newGame': 'New game',
-    'menu.pick': 'Pick a card',
+    'menu.tagline': 'Call it. Take it. Score it.',
+    'menu.newHint': 'Pick your players',
     'menu.resume': 'Resume',
     'menu.rematch': 'Rematch',
     'menu.history': 'History',
