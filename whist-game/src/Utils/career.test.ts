@@ -34,7 +34,8 @@ test('Ann: the six totals', () => {
 })
 
 test('Ben and Cat: totals from their own finished games only', () => {
-    expect(careerOf(BEN, ALL).totals).toEqual({games: 2, wins: 2, winRate: 100, average: 29, exact: expect.closeTo(83.333, 2), best: 34})
+    expect(careerOf(BEN, ALL).totals).toMatchObject({games: 2, wins: 2, winRate: 100, average: 29, best: 34})
+    expect(careerOf(BEN, ALL).totals.exact).toBeCloseTo(83.333, 2)
     expect(careerOf(CAT, ALL).totals).toEqual({games: 2, wins: 0, winRate: 0, average: 12, exact: 40, best: 14})
 })
 

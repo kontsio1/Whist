@@ -12,7 +12,9 @@ import {GoToLatestGame} from "./Component/GoToLatestGame";
 import {PastGames} from "./Component/History/PastGames";
 import {PastGameDetail} from "./Component/History/PastGameDetail";
 import {PlayersScreen} from "./Component/History/PlayersScreen";
-import {PlayerPage} from "./Component/History/PlayerPage";
+import {StatisticsLanding} from "./Component/Statistics/StatisticsLanding";
+import {AllTime} from "./Component/Statistics/AllTime";
+import {PlayerCareer} from "./Component/Statistics/PlayerCareer";
 import {EditRound} from "./Component/History/EditRound";
 
 /** Opens a screen afresh when the game in the address changes (a rematch goes from one game to the next). */
@@ -31,12 +33,14 @@ export const AppRoutes =(props: any)=>{
             <Route path="/autoplay/:gameId" element={<PerGame><AutoplayScreen/></PerGame>} />
             <Route path="/endGame" element={<GoToLatestGame screen="endGame"/>} />
             <Route path="/endGame/:gameId" element={<PerGame><EndGame/></PerGame>} />
+            <Route path="/statistics" element={<StatisticsLanding/>} />
+            <Route path="/all-time" element={<AllTime/>} />
             <Route path="/stats" element={<GoToLatestGame screen="stats"/>} />
             <Route path="/stats/:gameId/:player?" element={<Stats/>} />
             <Route path="/history" element={<PastGames/>} />
             <Route path="/history/:gameId" element={<PastGameDetail/>} />
             <Route path="/players" element={<PlayersScreen/>} />
-            <Route path="/players/:playerId" element={<PlayerPage/>} />
+            <Route path="/players/:playerId" element={<PlayerCareer/>} />
             <Route path="/history/:gameId/rounds/:roundNo/edit" element={<EditRound/>} />
         </Routes>
     )

@@ -83,7 +83,7 @@ test('every card has a name made of words, and the suits and corners are hidden 
     document.querySelectorAll('.pc em, .pc i').forEach(e => expect(e.getAttribute('aria-hidden')).toBe('true'))
 })
 
-test.each([['Resume', '/game/12'], ['History', '/history'], ['Statistics', '/stats']])('the %s card opens its screen', async (name, path) => {
+test.each([['Resume', '/game/12'], ['History', '/history'], ['Statistics', '/statistics']])('the %s card opens its screen', async (name, path) => {
     ready(game)
     renderHome()
     fireEvent.click(card(name))
@@ -166,7 +166,7 @@ test('with reduced motion a tap opens the screen at once, with no playing', () =
     ready(game)
     renderHome()
     fireEvent.click(card('Statistics'))
-    expect(screen.getByTestId('at').textContent).toBe('/stats|null')
+    expect(screen.getByTestId('at').textContent).toBe('/statistics|null')
 })
 
 test('leaving the menu while a card plays cancels the wait', () => {

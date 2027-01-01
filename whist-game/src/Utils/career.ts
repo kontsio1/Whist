@@ -59,7 +59,7 @@ export const knownPlayers = (games: GameRows[]): KnownPlayer[] => {
         game.playerIds.forEach((id, i) => byId.set(id, {id, name: game.names[i], finished: byId.get(id)?.finished ?? 0})) // the latest game's spelling wins
     }
     for (const game of finishedGames(games)) game.playerIds.forEach(id => { byId.get(id)!.finished++ })
-    return [...byId.values()].sort((a, b) => b.finished - a.finished || a.name.localeCompare(b.name) || a.id - b.id)
+    return Array.from(byId.values()).sort((a, b) => b.finished - a.finished || a.name.localeCompare(b.name) || a.id - b.id)
 }
 
 // ---------------------------------------------------------------- the player career page
@@ -111,7 +111,7 @@ export const careerOf = (playerId: number, all: GameRows[]): Career => {
         else rival.tied++
         byRival.set(r.playerId, rival)
     }
-    const list = [...byRival.values()].sort((a, b) => b.games - a.games || a.name.localeCompare(b.name) || a.playerId - b.playerId)
+    const list = Array.from(byRival.values()).sort((a, b) => b.games - a.games || a.name.localeCompare(b.name) || a.playerId - b.playerId)
     const hardest = [...list].sort((a, b) => aheadShare(a) - aheadShare(b) || b.games - a.games || a.playerId - b.playerId)
     // with one rival only, that rival is the nemesis when they lead, the easiest rival otherwise
     const nemesis = hardest[0] && (list.length > 1 || aheadShare(hardest[0]) <= 0.5) ? hardest[0] : null

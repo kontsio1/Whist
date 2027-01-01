@@ -35,7 +35,7 @@ export const PlayerAvatar = ({name, id, anonymised}: { name: string, id: number,
 )
 
 /** What a screen shows while it loads and when the server cannot be reached. */
-export const LoadState = ({state, retry, what}: { state: 'loading' | 'error', retry: () => void, what: 'round' | 'player' | 'players' }) => (
+export const LoadState = ({state, retry, what}: { state: 'loading' | 'error', retry: () => void, what: 'round' | 'player' | 'players' | 'stats' }) => (
     state === 'loading'
         ? <div className={'hEmpty'}><Loading/></div>
         : <div className={'hEmpty'} role={'alert'}><b>{t(`hist.cantLoad.${what}` as Key)}</b>{t('hist.checkConn')}

@@ -1,0 +1,83 @@
+/* The Statistics hub: landing, All time and the player career page, from the approved designs "Whist - Statistics landing",
+   "Whist - All time and medals" and "Whist - Player career". Builds on the start-screen and History styles (screens.css,
+   history.css): the same colours, cards and buttons. Theme variables only. */
+.hub .hubSwitch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 10px; }
+.hub .hubSwitch3 { grid-template-columns: repeat(3, 1fr); }
+.hub .hubSwitch button { min-height: 44px; border-radius: 11px; font-weight: 800; font-size: 14px; color: var(--muted-2); }
+.hub .hubSwitch button[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-fill); }
+.hub .hubSwitch button:focus-visible, .hub .cTabs button:focus-visible, .hub .cPick button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.hub .hubPanel { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; padding: 12px; }
+.hub .hubPanel h2 { font-family: var(--head); font-size: 17px; margin: 0 0 4px; overflow-wrap: anywhere; }
+.hub .hubTag { font-size: 12px; color: var(--muted); }
+.hub .hubDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--loss-fill); margin-right: 6px; animation: hubBlink 1.4s infinite; }
+@keyframes hubBlink { 50% { opacity: .25; } }
+.hub .hubEmpty { text-align: center; color: var(--muted); font-size: 13.5px; padding: 22px 16px; }
+.hub .hubEmpty b { display: block; font-family: var(--head); color: var(--text); font-size: 16px; margin-bottom: 4px; }
+.hub .hubPanel .btn { margin-top: 8px; text-align: center; text-decoration: none; display: grid; place-items: center; }
+.hub .hubRow { display: grid; grid-template-columns: 30px minmax(48px, 84px) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+.hub .hubName, .hub .cLine > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.hub .hubMeter { height: 9px; border-radius: 9px; background: var(--surface-2); overflow: hidden; display: block; }
+.hub .hubMeter i { display: block; height: 100%; border-radius: 9px; background: var(--accent-fill); animation: hubWide .7s backwards; }
+@keyframes hubWide { from { width: 0; } }
+
+.hub .hubMedals { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.hub .hubMedalsHead b { display: block; font-family: var(--head); }
+.hub .hubMedalsHead span { font-size: 12px; color: var(--muted); }
+.hub .hubMedalRow { display: flex; gap: 6px; }
+.hub .hubMedalRow i { flex: 1 1 0; aspect-ratio: 1; max-width: 34px; border-radius: 50%; border: 2px dashed var(--line); }
+
+.hub .hubPodium { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin-bottom: 10px; }
+.hub .hubPodium a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--text); font-size: 13px; }
+.hub .hubPodium a b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub .hubPodium a span:last-child { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; border-radius: 12px 12px 0 0; color: var(--on-fill); font-family: var(--head); font-weight: 700; font-size: 18px; }
+.hub .hubPodium a i { font-style: normal; font-size: 11px; opacity: .9; }
+.hub .hubPodium .av { width: 44px; height: 44px; font-size: 18px; }
+.hub .hubRank .hubPos { width: 18px; text-align: center; font-family: var(--head); color: var(--muted-2); }
+.hub .hubRank .hubVal { font-family: var(--head); color: var(--accent); font-size: 17px; }
+.hub .hubRank .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* the player career page */
+.hub .cPick { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
+.hub .cPick button { flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px; padding: 5px 2px; border-radius: 12px; border: 2px solid transparent; font-size: 12px; min-width: 0; }
+.hub .cPick button span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub .cPick button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); font-weight: 800; }
+.hub .cTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.hub .cTiles div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-align: center; padding: 7px 2px; font-size: 11px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.hub .cTiles b { display: block; font-family: var(--head); font-size: 19px; color: var(--accent); }
+.hub .cTabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 10px; }
+.hub .cTabs button { min-height: 44px; border-radius: 11px; font-size: 12.5px; font-weight: 800; color: var(--muted-2); min-width: 0; overflow-wrap: anywhere; }
+.hub .cTabs button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 11, 0, .15); }
+.hub .cPanel { display: flex; flex-direction: column; gap: 10px; }
+.hub .cBox { padding: 12px; }
+.hub .cBoxHead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.hub .cBoxHead h3 { font-family: var(--head); font-size: 14px; margin: 0; }
+.hub .cBoxHead span, .hub .cNote { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.hub .cLine { display: grid; grid-template-columns: minmax(70px, 96px) minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12.5px; padding: 3px 0; }
+.hub .cLine small { color: var(--muted); }
+.hub .cLine b { text-align: right; }
+.hub .cChart { display: block; width: 100%; height: auto; overflow: visible; }
+.hub .cChart text { fill: var(--muted); font-size: 9px; }
+.hub .cAvg { stroke: var(--muted); fill: none; }
+.hub .cLineChart { stroke: var(--accent); stroke-width: 2.5; fill: none; }
+.hub .cWin { fill: var(--amber); }
+.hub .cDot { fill: var(--accent); }
+.hub .cStack { display: flex; height: 22px; border-radius: 8px; overflow: hidden; margin: 6px 0 4px; background: var(--surface-2); }
+.hub .cStack i { display: block; height: 100%; }
+.hub .cLegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted-2); }
+.hub .cRow { display: grid; grid-template-columns: minmax(0, 1fr) auto 52px; gap: 8px; align-items: center; min-height: 44px; font-size: 13px; color: var(--text); text-decoration: none; border-top: 1px solid var(--line); }
+.hub .cRow:first-of-type { border-top: 0; }
+.hub .cRow span { color: var(--muted); font-size: 12px; }
+.hub .cNum { font-family: var(--head); text-align: right; color: var(--accent); }
+.hub .cPair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hub .cRival { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; text-decoration: none; color: var(--text); padding: 10px 6px; min-width: 0; overflow-wrap: anywhere; }
+.hub .cRival .av { width: 36px; height: 36px; font-size: 15px; }
+.hub .cH2h { display: grid; grid-template-columns: 24px minmax(44px, 72px) minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; font-size: 12.5px; color: var(--text); text-decoration: none; }
+.hub .cH2h .av { width: 24px; height: 24px; font-size: 11px; }
+.hub .cH2h small { font-weight: 400; color: var(--muted); }
+.hub .cRec { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; border-top: 1px solid var(--line); }
+.hub .cRec:first-of-type { border-top: 0; }
+.hub .cRec a { color: var(--accent); font-weight: 800; text-decoration: none; min-height: 44px; display: grid; place-items: center; }
+.hub .cStyle { margin-top: -6px; }
+.hub .cManage { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .hub .hubMeter i, .hub .hubDot { animation: none; } }

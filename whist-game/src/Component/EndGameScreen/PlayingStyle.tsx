@@ -85,13 +85,15 @@ interface PlayingStyleProps {
     names: string[]
     playerRounds: RoundResult[][]
     selected: number
+    /** Each player's measures when they are counted elsewhere (the career page pools many games); else from playerRounds. */
+    styles?: Style[]
 }
 
 /** Playing style: the chosen player against the table average or another player. Everything is visible, nothing to tap
  *  except who to compare with. */
-export const PlayingStyle = ({names, playerRounds, selected}: PlayingStyleProps) => {
+export const PlayingStyle = ({names, playerRounds, selected, styles: given}: PlayingStyleProps) => {
     const [rivalPick, setRivalPick] = useState(TABLE)
-    const styles = useMemo(() => playerRounds.map(rounds => playingStyle(rounds, names.length)), [playerRounds, names.length])
+    const styles = useMemo(() => given ?? playerRounds.map(rounds => playingStyle(rounds, names.length)), [given, playerRounds, names.length])
     const table = useMemo(() => tableStyle(styles), [styles])
     // choosing the compared player as the player shown falls back to the table
     const rival = rivalPick === selected ? TABLE : rivalPick

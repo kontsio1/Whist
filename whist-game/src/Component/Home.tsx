@@ -111,7 +111,7 @@ export const Home = () => {
     const small = [
         ...(running ? [['new', 'K', '♥', t('home.newGame'), onNew, false]] : game ? [['rematch', 'K', '♥', t('menu.rematch'), onRematch, busy]] : []),
         ['history', 'Q', '♣', t('menu.history'), open('/history'), false],
-        ['stats', 'J', '♦', t('nav.stats'), open('/stats'), noGame],
+        ['stats', 'J', '♦', t('nav.stats'), open('/statistics'), noGame],
     ] as [string, string, string, string, () => void, boolean][]
 
     return (
