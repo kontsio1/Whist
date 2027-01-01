@@ -3,7 +3,7 @@ import {
     callsGetRequest, dealerGetRequest, scoresGetRequest, tricksGetRequest
 } from "../../Constants";
 import {
-    Cell, checkCall, checkTrick, forbiddenCall, requiredTricks, roundIssues, RoundIssues
+    Cell, checkCall, checkTrick, entryScore, forbiddenCall, requiredTricks, roundIssues, RoundIssues
 } from "../../Utils/gameRules";
 
 // The game as one list of rounds, built from what the server holds. Plain functions, so they can be unit tested.
@@ -64,7 +64,7 @@ export const buildRounds = (
         const cells = Array.from({length: playerCount}, (_, p): SheetCell => {
             const call = at(callsRow, p), won = at(tricksRow, p)
             // the server's score when there is one, otherwise the same sum: 2 a trick, +10 for an exact call
-            const points = at(scoresRow, p) ?? (call !== null && won !== null ? won * 2 + (call === won ? 10 : 0) : null)
+            const points = at(scoresRow, p) ?? entryScore(call, won)
             return {call, won, points}
         })
         return {

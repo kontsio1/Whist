@@ -109,3 +109,8 @@ export const roundIssues = (cards: number | undefined, calls: Cell[], tricks: Ce
     }
     return issues
 }
+
+// A player's points for a round, worked out the way the server does (server/rules.js entryScore): 2 for every trick
+// won, +10 when the call was exact; null while the call or the tricks are missing.
+export const entryScore = (call: Cell, won: Cell): number | null =>
+    isNumber(call) && isNumber(won) ? won * 2 + (call === won ? 10 : 0) : null
