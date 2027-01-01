@@ -22,14 +22,14 @@ const playersOf = (games: GameRows[]): Who[] => {
 }
 
 /** The medal cabinet as a page of its own (part A mounts the same MedalCabinet in the landing and the career pages). */
-export const MedalsScreen = () => {
+export const MedalsScreen = ({load: loadGames = loadCareerGames}: { load?: () => Promise<GameRows[]> }) => {
     useT()
     const [games, setGames] = useState<GameRows[] | 'loading' | 'error'>('loading')
     const [chosen, setChosen] = useState<number | null>(null)
     const load = useCallback(() => {
         setGames('loading')
-        loadCareerGames().then(setGames, () => setGames('error'))
-    }, [])
+        loadGames().then(setGames, () => setGames('error'))
+    }, [loadGames])
     useEffect(load, [load])
 
     const hold = useMinLoop(games === 'loading')
