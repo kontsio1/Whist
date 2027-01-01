@@ -86,6 +86,15 @@
   --card-back-2: #7d5a88;
   --card-glint: rgba(246, 196, 83, .53); /* the gold light that crosses the big ace */
 
+  /* the medal cabinet: the metals are the same in light and dark (a medal is a metal); the ribbon and the scrim are fixed too */
+  --medal-1: #a3622c; --medal-1b: #f0bd8a;  /* bronze */
+  --medal-2: #8d98a6; --medal-2b: #f4f7fa;  /* silver */
+  --medal-3: #c99517; --medal-3b: #ffeb9b;  /* gold */
+  --medal-0: #9aa0a8; --medal-0b: #d5d9de;  /* locked */
+  --ribbon-1: #c2255c; --ribbon-2: #fffdf8; --ribbon-3: #046865;
+  --progress: #b7791f;                       /* the bar to the next tier (same family as --amber) */
+  --medal-scrim: rgba(16, 11, 0, .8);
+
   /* a bar's track, a heat map's empty square, the seat of the winner screen's podium */
   --bar-start: #bfe3d6;
   --bar-end: #e5d9f7;
