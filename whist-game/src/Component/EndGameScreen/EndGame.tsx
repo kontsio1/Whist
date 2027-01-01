@@ -7,6 +7,8 @@ import {WinnerScreen} from "./WinnerScreen";
 import {Loading, useMinLoop} from "../Loaders/Loading";
 import {winnerResult} from "./winnerResult";
 import {useScoresTimeout} from "./useScoresTimeout";
+import {AchievementLayer} from "../Achievements/AchievementLayer";
+import {useEndMedals} from "../Achievements/useAchievements";
 import "./Winner.css";
 
 const Centered = ({children}: {children: React.ReactNode}) => <main className="winner wnCentered">{children}</main>
@@ -20,6 +22,7 @@ export const EndGame = () => {
     // the table's End Game button can be pressed mid-game: then the player chooses to end it here or go back
     const [endAnyway, setEndAnyway] = useState(false)
     const result = data && winnerResult(data)
+    const medals = useEndMedals(gameId, !!result?.finished && !result.scoresPending)
 
     // the server works the scores out a moment after the last trick: look again until they are there
     const waiting = !!result?.scoresPending
@@ -60,5 +63,5 @@ export const EndGame = () => {
             </Centered>
         )
     }
-    return <WinnerScreen data={data} onRematched={(newGameId) => navigate(`/game/${newGameId}`)}/>
+    return <><WinnerScreen data={data} onRematched={(newGameId) => navigate(`/game/${newGameId}`)}/><AchievementLayer events={medals}/></>
 }

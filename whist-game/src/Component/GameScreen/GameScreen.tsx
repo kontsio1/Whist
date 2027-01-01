@@ -11,6 +11,8 @@ import {
     buildRounds, currentRound, Kind, nextSlot, ranks, SheetRound, totals
 } from "./gameSheet";
 import {NumberPicker} from "./NumberPicker";
+import {AchievementLayer} from "../Achievements/AchievementLayer";
+import {useGameMedals} from "../Achievements/useAchievements";
 import "./GameScreen.css";
 
 const AVATAR_COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)']
@@ -39,10 +41,11 @@ export const GameScreen = () => {
     const {t} = useT()
     const gameId = useGameId()
     const {
-        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload, addCall, addTrick,
+        rows: gameRows, playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload, addCall, addTrick,
         saveFailed, failedPick, retry: retrySave, flush, pending
     } = useGameData(gameId)
     const [editing, setEditing] = useState<CellRef | null>(null)
+    const medals = useGameMedals(gameRows)
     // only the screen's own first load shows the animation (held for its whole loop); a pick never does
     const holdLoad = useMinLoop(loading)
     const [corrections, setCorrections] = useState<Correction[]>([])
@@ -264,6 +267,7 @@ export const GameScreen = () => {
                 )}
             </>}
             <div className='gsSr' role='status' aria-live='polite'>{announce}</div>
+            <AchievementLayer events={medals} paused={editing !== null}/>
         </div>
     )
 }

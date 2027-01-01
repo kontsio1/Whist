@@ -94,6 +94,11 @@
   --ribbon-1: #c2255c; --ribbon-2: #fffdf8; --ribbon-3: #046865;
   --progress: #b7791f;                       /* the bar to the next tier (same family as --amber) */
   --medal-scrim: rgba(16, 11, 0, .88);
+  /* the achievement card: dimmed screen, gold edge, bronze / silver / gold medals, confetti (the same in both themes) */
+  --ach-veil: rgba(16, 11, 0, .53);
+  --ach-gold: #f6c453;
+  --card-muted: #64748b;
+  --confetti-1: #f6c453; --confetti-2: #97d8c4; --confetti-3: #dcccff; --confetti-4: #c2255c;
 
   /* a bar's track, a heat map's empty square, the seat of the winner screen's podium */
   --bar-start: #bfe3d6;

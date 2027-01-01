@@ -152,7 +152,7 @@ export const useGameData = (gameId: number | null) => {
     const roundInfo = (roundNo: number) => dealerAndCards.find((d) => d.roundno === roundNo)
 
     return {
-        playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload,
+        rows, playerNames, playerCalls, playerTricks, playerScores, dealerAndCards, loading, problem, reload,
         roundInfo, addCall, addTrick, saveFailed: failed !== null, failedPick: failed, retry, flush, pending
     }
 }

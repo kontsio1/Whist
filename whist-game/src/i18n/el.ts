@@ -651,5 +651,16 @@ export const el: Record<Key, Entry> = {
     'medal.soClose': 'Παρά τρίχα', 'medal.soClose.rule': 'Δηλώσεις που αστόχησαν κατά ακριβώς μία',
     'medal.spoon': 'Ξύλινο κουτάλι', 'medal.spoon.rule': 'Παιχνίδια που τελείωσες τελευταίος',
     'medal.regular': 'Θαμώνας', 'medal.regular.rule': 'Παιχνίδια που έπαιξες',
+    // ---- Achievements (the card reveal) ----
+    'ach.announce': '{name}: {tier} {medal}, {rule}',
+    'ach.tier.1': 'Χάλκινο', 'ach.tier.2': 'Ασημένιο', 'ach.tier.3': 'Χρυσό',
+    'ach.medal.champion': 'Πρωταθλητής', 'ach.medal.sharpshooter': 'Στόχος', 'ach.medal.lionheart': 'Καρδιά λιονταριού',
+    'ach.medal.zen': 'Ζεν', 'ach.medal.comeback': 'Ανατροπή', 'ach.medal.highRoller': 'Μεγάλο σκορ',
+    'ach.medal.soClose': 'Παρά λίγο', 'ach.medal.woodenSpoon': 'Ξύλινο κουτάλι', 'ach.medal.regular': 'Τακτικός',
+    'ach.rule.champion': '{count} νίκες', 'ach.rule.sharpshooter': '{count} σωστές αναγγελίες στη σειρά',
+    'ach.rule.lionheart': '{count} αναγγελίες 4 ή περισσότερων που βγήκαν', 'ach.rule.zen': '{count} αναγγελίες 0 που βγήκαν',
+    'ach.rule.comeback': '{count} νίκες ενώ ήταν τελευταίος στη μέση', 'ach.rule.highRoller': '{count} πόντοι σε ένα παιχνίδι',
+    'ach.rule.soClose': '{count} αναγγελίες που χάθηκαν για ένα', 'ach.rule.woodenSpoon': '{count} παιχνίδια που τελείωσε τελευταίος',
+    'ach.rule.regular': '{count} παιχνίδια',
     // @@END
 }
