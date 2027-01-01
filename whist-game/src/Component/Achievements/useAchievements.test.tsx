@@ -1,11 +1,16 @@
 import React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {act, render, screen, waitFor} from "@testing-library/react";
 import {AchievementLayer} from "./AchievementLayer";
 import {markPlayed, remember, useEndMedals} from "./useAchievements";
 import {loadCareerGames} from "../../Utils/careerData";
 import {GameRows} from "../../Utils/gamesApi";
 
 jest.mock("../../Utils/careerData", () => ({loadCareerGames: jest.fn()}))
+// the per-game fallback of loadHistory must not reach a real server
+jest.mock("../../Utils/gamesApi", () => ({...jest.requireActual("../../Utils/gamesApi"), getGames: jest.fn().mockRejectedValue(new Error('down'))}))
+
+// every answer here is an already-settled promise: a few turns of the microtask queue let the whole chain finish, with no clock
+const settle = () => act(async () => { for (let i = 0; i < 25; i++) await Promise.resolve() })
 
 // Ann wins game 9; her first win is bronze Champion, and only the end-of-game medals come on the end screen
 const finished = (status: GameRows['status']): GameRows => ({
@@ -30,22 +35,22 @@ test('the end-of-game medals of a game played here come on its end screen, once'
     expect(screen.getAllByTestId('achievement')).toHaveLength(1)
     unmount()
     render(<End id={9}/>)                                                  // the end screen opened again: not shown again
-    await new Promise((r) => setTimeout(r, 20))
+    await settle()
     expect(screen.queryByTestId('achievement')).toBeNull()
 })
 
 test('nothing comes for a game that was not played here (history, a link), one that is not finished, or a server that cannot answer', async () => {
     render(<End id={9}/>)
-    await new Promise((r) => setTimeout(r, 20))
+    await settle()
     expect(screen.queryByTestId('achievement')).toBeNull()
     markPlayed(9)
     render(<End id={9} done={false}/>)
-    await new Promise((r) => setTimeout(r, 20))
+    await settle()
     expect(screen.queryByTestId('achievement')).toBeNull()
     jest.spyOn(console, 'error').mockImplementation(() => {});
     (loadCareerGames as jest.Mock).mockRejectedValue(new Error('down'))
     render(<End id={9}/>)
-    await new Promise((r) => setTimeout(r, 20))
+    await settle()
     expect(screen.queryByTestId('achievement')).toBeNull()
 })
 
@@ -57,7 +62,7 @@ test('a medal from play that no card showed comes on the end screen; one that wa
         ;(loadCareerGames as jest.Mock).mockResolvedValue([game])
         const Probe = () => <p>{useEndMedals(9, true).map((e) => e.medal).join(',')}</p>
         const view = render(<Probe/>)
-        await new Promise((r) => setTimeout(r, 20))
+        await settle()
         const text = view.container.textContent ?? ''
         view.unmount()
         return text
